@@ -26,6 +26,7 @@ button{white-space:nowrap}
 #items article{padding:12px 20px;display:flex;align-items:center;gap:10px 16px}
 #items article+article{border-top:1px solid var(--line)}
 #items .preview{width:96px;height:54px;flex:none;border-radius:8px;overflow:hidden;background:var(--raised);position:relative;display:grid;place-items:center}
+#items .preview[title]{cursor:pointer}
 #items .preview img,#items .preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #items .text{flex:1;min-width:0}
 #items span{color:var(--text);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}

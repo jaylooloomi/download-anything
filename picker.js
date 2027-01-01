@@ -63,13 +63,15 @@ globalThis.pointSave = function(src,quick){
   async function send(msg){
     const reply=await chrome.runtime.sendMessage(msg)
     if(reply.error) throw Error(reply.error)
+    return reply
   }
   // The page saves its own blobs. Announcing them first lets the download center list them.
+  // The last argument is the saved element or a finished thumbnail.
   async function local(blob,name,el){
     const a=document.createElement('a')
     a.href=URL.createObjectURL(blob)
     a.download=name
-    await send({local:a.href,thumb:preview(el)}).catch(()=>{})
+    await send({local:a.href,thumb:typeof el==='string'?el:preview(el)}).catch(()=>{})
     a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),60000)
   }
@@ -81,7 +83,7 @@ globalThis.pointSave = function(src,quick){
       const url=el.currentSrc||el.src||el.href
       if(url && (el.tagName!=='A'||hls(url)||/\.(mp4|webm|mov|mp3)([?#]|$)/i.test(url))) links.add(url)
     }
-    return [...links].filter(url=>/^(blob:|https?:)/.test(url))
+    return [...links].filter(url=>/^(blob:|https?:)/.test(url)&&!globalThis.pointSaveIsPage?.(url))
   }
   function place(x,y){
     const {offsetWidth:w,offsetHeight:h}=menu
@@ -205,7 +207,7 @@ globalThis.pointSave = function(src,quick){
     const youtube=/(^|\.)youtube(?:-nocookie)?\.com$/.test(location.hostname)
     const video=el?.tagName==='VIDEO'
     const sources=[...el?.querySelectorAll('source[src]')||[]].map(node=>node.src)
-      .filter(link=>/^https?:/.test(link))
+      .filter(link=>/^https?:/.test(link)&&!globalThis.pointSaveIsPage?.(link))
     const links=[...new Set([...sources,...resources().filter(hls)])]
     if(links.length) return list(links,t('candidates'))
     panel(video?(youtube?t('foundYoutube'):t('foundVideo')):t('noDirect'))
@@ -295,11 +297,14 @@ globalThis.pointSave = function(src,quick){
       place(x+6,y+6)
       return
     }
+    if(item.el?.tagName==='VIDEO' && globalThis.pointSaveIsPage?.(item.url)) return mediaFallback(item.el)
     btn(menu,item.url?t('download'):t('downloadAs','png'),item.url?()=>save(item.url,item.el):async()=>{
       events.abort()
       ring.hidden=menu.hidden=bar.hidden=true
       await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)))
-      await send({rect:area})
+      const {image,thumb}=await send({rect:area})
+      const bytes=Uint8Array.from(atob(image.split(',')[1]),c=>c.charCodeAt(0))
+      await local(new Blob([bytes],{type:'image/png'}),'PointSave-'+Date.now()+'.png',thumb)
       done(t('screenshotSent'))
     })
     const button=menu.lastChild

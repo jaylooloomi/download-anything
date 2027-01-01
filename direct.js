@@ -5,7 +5,13 @@ window.addEventListener('contextmenu', event => {
   const media = path.find(el => el.matches?.('video, img, audio')) ||
     document.elementsFromPoint(event.clientX, event.clientY).find(el => el.matches('video'))
   const url = media?.currentSrc || media?.src
-  if (!url || !/^(https?:|blob:|data:(image|audio|video)\/)/i.test(url)) return
+  if (media?.tagName === 'VIDEO' && globalThis.pointSaveIsPage(url)) {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    globalThis.pointSave(null, {fallback:true, el:media})
+    return
+  }
+  if (!url || globalThis.pointSaveIsPage(url) || !/^(https?:|blob:|data:(image|audio|video)\/)/i.test(url)) return
   event.preventDefault()
   event.stopImmediatePropagation()
   globalThis.pointSave(null, {url, el:media, x:event.clientX, y:event.clientY})

@@ -148,5 +148,7 @@
   "recordFailed": {"message": "Recording did not start. Allow sharing of this tab. $1"},
   "fileRemoved": {"message": "File removed"},
   "convertingMp4": {"message": "Converting to MP4…"},
-  "keptTs": {"message": "Saved as TS because MP4 can't hold this format. VLC can play it."}
+  "keptTs": {"message": "Saved as TS because MP4 can't hold this format. VLC can play it."},
+  "openFile": {"message": "Open"},
+  "gotPage": {"message": "The site sent a web page instead of a media file, so it was cancelled. Play the video, then pick a source under Media"}
 }

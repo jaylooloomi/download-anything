@@ -45,8 +45,7 @@ async function crop(tab, rect) {
   const scale = Math.min(1,192/canvas.width,192/canvas.height)
   const small = new OffscreenCanvas(Math.max(1,canvas.width*scale),Math.max(1,canvas.height*scale))
   small.getContext('2d').drawImage(canvas,0,0,small.width,small.height)
-  await download(await encode(await canvas.convertToBlob()),'PointSave-'+Date.now()+'.png',
-    {thumb:await encode(await small.convertToBlob({type:'image/jpeg'})),site:new URL(tab.url).hostname})
+  return {image:await encode(await canvas.convertToBlob()),thumb:await encode(await small.convertToBlob({type:'image/jpeg'}))}
 }
 
 async function openVideo(href,tabId){
@@ -59,9 +58,16 @@ async function center(url,info){
   if(url) await chrome.storage.session.set({[key]:{url,...info}})
   await chrome.tabs.create({url:chrome.runtime.getURL('center.html')+(url?'#'+key:'')})
 }
-async function download(url,filename,info) {
+async function download(url,info) {
   if(!/^(https?:\/\/|data:(image|video|audio)\/)/i.test(url)) throw Error(t('badSource'))
-  const id = await chrome.downloads.download({url,...(filename?{filename}:{})})
+  const id = await chrome.downloads.download({url})
+  const [{mime}] = await chrome.downloads.search({id})
+  if(/^(text\/html|application\/xhtml\+xml)/i.test(mime)){
+    await chrome.downloads.cancel(id).catch(()=>{})
+    await chrome.downloads.removeFile(id).catch(()=>{})
+    await chrome.downloads.erase({id})
+    throw Error(t('gotPage'))
+  }
   await remember(id,info)
 }
 async function run(tab,url,frameId=0){
@@ -105,8 +111,8 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
     const info={thumb:msg.thumb,site:new URL(sender.tab.url).hostname}
     if(msg.local) return chrome.storage.session.set({['local-'+msg.local]:info})
     if(msg.center) return center(msg.url,info)
-    return download(msg.url,undefined,info)
+    return download(msg.url,info)
   }
-  task().then(()=>reply({}),e=>reply({error:e.message}))
+  task().then(result=>reply(result||{}),e=>reply({error:e.message}))
   return true
 })

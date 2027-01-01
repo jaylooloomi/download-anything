@@ -7,3 +7,5 @@ globalThis.pointSaveVideoId = href => {
     return /^[\w-]{11}$/.test(id||'')?id:''
   }catch{return ''}
 }
+// An empty or placeholder source resolves to the page itself, which is not media.
+globalThis.pointSaveIsPage=url=>/html/.test(document.contentType)&&String(url).split('#')[0]===location.href.split('#')[0]

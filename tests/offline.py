@@ -84,8 +84,9 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as p:
     page.set_default_timeout(45000)
     page.add_init_script("const messages="+(root/'_locales/zh_TW/messages.json').read_text(encoding='utf-8')+"""
 chrome.i18n={getUILanguage:()=>'zh-TW',getMessage:(key,values=[])=>messages[key].message.replace(/\\$(\\d)/g,(_,n)=>values[n-1])};chrome.storage={local:{set:async()=>{},get:async()=>({}),remove:async()=>{}}};chrome.runtime={id:"test"};chrome.declarativeNetRequest={updateSessionRules:async()=>{}};chrome.downloads={
-      download:async({url,filename})=>{window.saved=(await (await fetch(url)).blob()).size;const a=document.createElement('a');a.href=url;a.download=filename;a.click();return 123},
-      search:async()=>{await new Promise(r=>setTimeout(r,1500));return [{state:'complete',fileSize:window.saved}]}}""")
+      onCreated:{listeners:new Set(),addListener(f){this.listeners.add(f)},removeListener(f){this.listeners.delete(f)}},
+      search:async()=>{await new Promise(r=>setTimeout(r,1500));return [{state:'complete',fileSize:window.saved}]}}
+const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=async function(){window.saved=(await (await fetch(this.href)).blob()).size;click.call(this);for(const f of [...chrome.downloads.onCreated.listeners]) f({id:123,url:this.href})}""")
     page.goto(f'http://127.0.0.1:{server.server_port}/youtube.html#{video_id}')
     page.locator('#cancel').click()
     assert page.locator('#status').inner_text()=='已取消'

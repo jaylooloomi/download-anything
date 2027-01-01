@@ -148,5 +148,7 @@
   "recordFailed": {"message": "录制未启动，请允许共享当前标签页。$1"},
   "fileRemoved": {"message": "文件已移除"},
   "convertingMp4": {"message": "正在转成 MP4…"},
-  "keptTs": {"message": "已存成 TS，这个视频的格式无法放进 MP4，可用 VLC 播放"}
+  "keptTs": {"message": "已存成 TS，这个视频的格式无法放进 MP4，可用 VLC 播放"},
+  "openFile": {"message": "打开"},
+  "gotPage": {"message": "网站返回的是网页，不是媒体文件，已取消。请先播放视频，再从“媒体”选择来源"}
 }

@@ -33,10 +33,11 @@ function createRow(f,info){
   text.className='text'
   actions.className='actions'
   text.append(name,meta)
-  node.append(preview(f,info),text,actions)
+  const picture=preview(f,info)
+  node.append(picture,text,actions)
   let site=info?.site||''
   if(!site) try{site=new URL(/^https?:/.test(f.referrer)?f.referrer:f.finalUrl).hostname}catch{}
-  return {node,name,meta,actions,site:site.replace(/^www\./,'')}
+  return {node,preview:picture,name,meta,actions,site:site.replace(/^www\./,'')}
 }
 function updateRow(row,f){
   const file=f.filename.split(/[\\/]/).pop()
@@ -54,10 +55,21 @@ function updateRow(row,f){
   if(row.mode===mode) return
   row.mode=mode
   row.actions.replaceChildren()
+  row.preview.onclick=null
+  row.preview.removeAttribute('title')
   if(active){
     button(row.actions,f.paused?t('resume'):t('pause'),()=>chrome.downloads[f.paused?'resume':'pause'](f.id))
     button(row.actions,t('cancel'),()=>chrome.downloads.cancel(f.id))
-  }else if(f.state==='complete'&&!removed) button(row.actions,t('showFile'),()=>chrome.downloads.show(f.id))
+  }else if(f.state==='complete'&&!removed){
+    // Without an extension the system can't tell which app to use.
+    if(/\.\w{1,5}$/.test(file)){
+      const open=()=>chrome.downloads.open(f.id).catch(e=>{row.meta.textContent=e.message})
+      button(row.actions,t('openFile'),open)
+      row.preview.onclick=open
+      row.preview.title=t('openFile')
+    }
+    button(row.actions,t('showFile'),()=>chrome.downloads.show(f.id))
+  }
 }
 async function refresh(){
   const known=new Set(await chrome.storage.local.getKeys())
@@ -132,7 +144,7 @@ async function start(url,info){
     }
     $('#abort').parentElement.hidden=true
     link=URL.createObjectURL(blob)
-    const id=await chrome.downloads.download({url:link,filename:'PointSave-'+Date.now()+'.'+ext})
+    const id=await saveAs(link,'PointSave-'+Date.now()+'.'+ext)
     await remember(id,info)
     status(t('handedToChrome'))
     let file

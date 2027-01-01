@@ -2,7 +2,7 @@
 async function inspectVideos(action) {
   const state = globalThis.psMedia ||= { entries:new WeakMap(), next:0 }
   const videos = [...document.querySelectorAll('video')]
-  const source = v => v.currentSrc || v.src || v.querySelector('source[src]')?.src || ''
+  const source = v => [v.currentSrc, v.src, v.querySelector('source[src]')?.src].find(url => url && !globalThis.pointSaveIsPage?.(url)) || ''
   if(action){
     const video=videos.find(v=>state.entries.get(v)?.id===action.id)
     if(!video || source(video)!==state.entries.get(video).url) return false

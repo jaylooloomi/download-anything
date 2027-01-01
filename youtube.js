@@ -217,7 +217,7 @@ button.onclick=async()=>{
     const name=$('#title').textContent.replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,96).trim()
     url=URL.createObjectURL(new Blob([result],{type:'video/mp4'}))
     status(t('savingMp4'))
-    downloadId=await chrome.downloads.download({url,filename:'PointSave - '+name+' - '+v.height+'p.mp4'})
+    downloadId=await saveAs(url,'PointSave - '+name+' - '+v.height+'p.mp4')
     await remember(downloadId,{thumb:'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg',site:'youtube.com'})
     for(;;){
       const [file]=await chrome.downloads.search({id:downloadId})
