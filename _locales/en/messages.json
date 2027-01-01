@@ -185,5 +185,6 @@
   "deleteAllTitle": {"message": "Delete these $1 files?"},
   "thumbSize": {"message": "Thumbnail size"},
   "searchFiles": {"message": "Search files"},
-  "noMatches": {"message": "No matching files"}
+  "noMatches": {"message": "No matching files"},
+  "menu": {"message": "Menu"}
 }

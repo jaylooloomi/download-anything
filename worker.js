@@ -12,7 +12,7 @@ async function notice(tab, message) {
   try {
     await chrome.scripting.executeScript({target:{tabId:tab.id}, args:[message], func: text => {
       const box = document.createElement('div')
-      box.style.cssText = 'all:initial;position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:2147483647;color-scheme:light dark;background:light-dark(#30362e,#e4e9df);color:light-dark(#fff,#1b211a);border-radius:10px;padding:12px 18px;font:14px system-ui;pointer-events:none'
+      box.style.cssText = 'all:initial;position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:2147483647;color-scheme:light dark;background:light-dark(#303134,#e8eaed);color:light-dark(#fff,#202124);border-radius:10px;padding:12px 18px;font:14px system-ui;pointer-events:none'
       box.textContent = text
       document.documentElement.append(box)
       setTimeout(()=>box.remove(),4000)

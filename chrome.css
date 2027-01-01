@@ -1,16 +1,19 @@
+/* The neutral colors of Chrome's own settings and extension pages. */
 :root{
   color-scheme:light dark;
-  --page:light-dark(#f7faf5,#171c16);
-  --panel:light-dark(#fff,#222a20);
-  --raised:light-dark(#e5eee1,#364133);
-  --text:light-dark(#1b211a,#e4e9df);
-  --sub:light-dark(#454e42,#c3cabb);
-  --line:light-dark(#d4ddcf,#465142);
-  --accent:light-dark(#286b2a,#9cd694);
-  --on:light-dark(#fff,#06390a);
+  --page:light-dark(#f8f9fa,#202124);
+  --panel:light-dark(#fff,#292a2d);
+  --raised:light-dark(#e8eaed,#3c4043);
+  --text:light-dark(#202124,#e8eaed);
+  --sub:light-dark(#5f6368,#bdc1c6);
+  --line:light-dark(#dadce0,#3f4145);
+  --accent:light-dark(#1a73e8,#8ab4f8);
+  --on:light-dark(#fff,#202124);
+  --selected:light-dark(#d2e3fc,#8ab4f8);
+  --on-selected:light-dark(#174ea6,#202124);
+  --tint:light-dark(#e8f0fe,#33415a);
   --hover:color-mix(in srgb,var(--text) 8%,transparent);
-  --selected:light-dark(#d2edcd,#2f512d);
-  --muted:light-dark(#596453,#aab5a5)
+  --muted:light-dark(#5f6368,#9aa0a6)
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}

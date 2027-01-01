@@ -205,6 +205,7 @@ const chips=new Map([['all','filterAll','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13
     button($('#filters'),t(label),()=>{filter=type;shown=page();refresh()})
     const chip=$('#filters').lastChild
     chip.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>')
+    chip.title=t(label)
     return [type,chip]
   }))
 // Whether an entry belongs to the chosen type and the search text. Deleting all relies on it, too.
@@ -277,6 +278,17 @@ $('#size').oninput=()=>{
   refresh()
 }
 narrow.onchange=setSize
+// Collapsed, the menu still shows an icon for each type.
+function setMenu(open){
+  document.body.classList.toggle('menu',open)
+  $('#menu').setAttribute('aria-expanded',open)
+}
+$('#menu').onclick=()=>{
+  const open=!document.body.classList.contains('menu')
+  localStorage.menu=open?'open':''
+  setMenu(open)
+}
+setMenu(localStorage.menu==='open')
 function setView(){
   setSize()
   document.body.classList.toggle('wall',wall)

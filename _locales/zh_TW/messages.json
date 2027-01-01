@@ -185,5 +185,6 @@
   "deleteAllTitle": {"message": "要刪除這 $1 個檔案嗎？"},
   "thumbSize": {"message": "縮圖大小"},
   "searchFiles": {"message": "搜尋檔案"},
-  "noMatches": {"message": "沒有符合的檔案"}
+  "noMatches": {"message": "沒有符合的檔案"},
+  "menu": {"message": "選單"}
 }

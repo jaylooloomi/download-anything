@@ -10,23 +10,23 @@ globalThis.pointSave = function(src,quick){
   const ui=host.attachShadow({mode:'closed'})
   ui.innerHTML=`<style>
   :host{color-scheme:light dark}
-  *{box-sizing:border-box;font:14px/1.5 "Google Sans",Roboto,"Segoe UI",${t('cjkFont')},system-ui,sans-serif;color:light-dark(#1b211a,#e4e9df)}
-  div,section{color-scheme:light dark;position:fixed;background:light-dark(#fff,#222a20);border-radius:14px;box-shadow:0 2px 6px #0002,0 6px 20px #0003;outline:1px solid light-dark(#d4ddcf,#465142)}
+  *{box-sizing:border-box;font:14px/1.5 "Google Sans",Roboto,"Segoe UI",${t('cjkFont')},system-ui,sans-serif;color:light-dark(#202124,#e8eaed)}
+  div,section{color-scheme:light dark;position:fixed;background:light-dark(#fff,#292a2d);border-radius:14px;box-shadow:0 2px 6px #0002,0 6px 20px #0003;outline:1px solid light-dark(#dadce0,#3f4145)}
   section{pointer-events:auto;padding:8px;max-width:96vw;max-height:90vh;overflow:auto}
   #bar{top:14px;left:0;right:0;margin:auto;width:fit-content;padding:8px 14px;text-align:center}
   #bar button{white-space:nowrap}
-  #ring{background:transparent;outline:3px solid light-dark(#286b2a,#9cd694);outline-offset:-3px;border-radius:5px;box-shadow:none}
+  #ring{background:transparent;outline:3px solid light-dark(#1a73e8,#8ab4f8);outline-offset:-3px;border-radius:5px;box-shadow:none}
   #menu{width:310px;overflow-wrap:anywhere}
   b,p{display:block;padding:8px 12px;margin:0}
   b{font-weight:600}
   button{border:0;background:transparent;border-radius:22px;margin:0;padding:8px 13px;cursor:pointer;font-weight:500}
-  #bar button{color:light-dark(#286b2a,#9cd694)}
+  #bar button{color:light-dark(#1a73e8,#8ab4f8)}
   #menu button{display:block;width:100%;text-align:left;border-radius:6px}
   #menu.single{width:max-content;padding:5px;border-radius:10px}
   #menu.single button{width:auto;white-space:nowrap;padding:7px 13px;display:flex;gap:12px;align-items:center}
   #menu.single button:before{content:'';width:16px;height:16px;background:currentColor;clip-path:polygon(44% 0,56% 0,56% 54%,78% 32%,87% 41%,50% 78%,13% 41%,22% 32%,44% 54%,44% 0,0 0,0 100%,100% 100%,100% 89%,0 89%,0 0)}
-  button:hover{background:light-dark(#edf2eb,#364133)}
-  button:focus-visible{outline:2px solid light-dark(#286b2a,#9cd694);outline-offset:-2px}
+  button:hover{background:light-dark(#f1f3f4,#3c4043)}
+  button:focus-visible{outline:2px solid light-dark(#1a73e8,#8ab4f8);outline-offset:-2px}
   </style><div id="ring" hidden></div><section id="bar"></section><section id="menu" hidden></section>`
   document.documentElement.append(host)
   const $=id=>ui.getElementById(id)

@@ -185,5 +185,6 @@
   "deleteAllTitle": {"message": "이 파일 $1개를 삭제할까요?"},
   "thumbSize": {"message": "미리보기 크기"},
   "searchFiles": {"message": "파일 검색"},
-  "noMatches": {"message": "일치하는 파일이 없습니다"}
+  "noMatches": {"message": "일치하는 파일이 없습니다"},
+  "menu": {"message": "메뉴"}
 }

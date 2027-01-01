@@ -8,7 +8,7 @@ article+article,#cards:not(:empty)+#shorts,#shorts article:first-child{margin-to
 .selecting article{cursor:pointer;grid-template-columns:72px minmax(0,1fr) 28px;padding:10px 16px}
 .selecting .cover{height:54px}
 .selecting .site{margin-bottom:2px}
-.selecting article:has(.check:checked){background:var(--selected)}
+.selecting article:has(.check:checked){background:var(--tint)}
 .selecting article:has(.check:disabled){opacity:.5;cursor:default}
 #batchBar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px 8px;margin-top:8px;border-top:1px solid var(--line);white-space:nowrap}
 #batchBar label{display:flex;align-items:center;gap:8px;cursor:pointer}

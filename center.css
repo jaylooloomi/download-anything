@@ -1,6 +1,13 @@
 /* The layout follows chrome://extensions: search on top, types on the left, cards in the middle. */
-body{display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
+body{display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
 header{grid-column:1/-1;position:sticky;top:0;z-index:3;gap:16px}
+body.menu{grid-template-columns:232px minmax(0,1fr)}
+#menu{width:40px;height:40px;padding:0;margin:0 -4px 0 -8px;flex:none}
+#menu svg{color:var(--sub)}
+@media(min-width:861px){
+  body:not(.menu) aside{padding-right:0}
+  body:not(.menu) #filters button{width:48px;margin:0 12px 4px;padding:0;justify-content:center;border-radius:20px;font-size:0;gap:0}
+}
 h1{margin:0;font-size:22px;white-space:nowrap}
 #search{flex:1;max-width:680px;margin:0 auto;height:40px;display:flex;align-items:center;gap:12px;padding:0 16px;border-radius:20px;background:light-dark(#e9ebee,#292a2d);cursor:text}
 #search svg{width:20px;height:20px;color:var(--sub)}
@@ -102,7 +109,8 @@ nav button:focus-visible{outline-offset:-3px}
 #task progress{display:block;border:0;padding:0;border-radius:0}
 @media(max-width:520px){#items article{flex-wrap:wrap}#items .actions{width:100%;justify-content:flex-end}}
 @media(max-width:860px){
-  body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr}
+  #menu{display:none}
+  body,body.menu{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr}
   aside{position:static;padding:12px 16px 0}
   #filters{display:flex;flex-wrap:wrap;gap:8px}
   #filters button{width:auto;height:32px;padding:0 14px 0 10px;gap:8px;border-radius:16px;font-size:13px}

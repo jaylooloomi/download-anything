@@ -185,5 +185,6 @@
   "deleteAllTitle": {"message": "この $1 個のファイルを削除しますか？"},
   "thumbSize": {"message": "サムネイルのサイズ"},
   "searchFiles": {"message": "ファイルを検索"},
-  "noMatches": {"message": "一致するファイルはありません"}
+  "noMatches": {"message": "一致するファイルはありません"},
+  "menu": {"message": "メニュー"}
 }
