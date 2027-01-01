@@ -26,6 +26,10 @@ async function inspectVideos(action) {
   const hls=/\.m3u8([?#]|$)/i
   const playlist=videos.length && (performance.getEntriesByType('resource').some(r=>hls.test(r.name)) ||
     [...document.links].some(a=>hls.test(a.href)))
+  // During an ad, the player metadata describes the ad and not the requested video.
+  const youtube=globalThis.pointSaveVideoId?.(location.href)||''
+  const watch=youtube && document.title.replace(/^\(\d+\)\s*/,'').match(/^(.+) - YouTube$/)?.[1]
+  const advert=!!watch && !!metadata?.title && metadata.title.trim()!==watch.trim()
   const result=[]
   for(const [index,v] of videos.entries()){
     const url=source(v)
@@ -49,8 +53,8 @@ async function inspectVideos(action) {
       window===window.top && navigator.mediaDevices?.getDisplayMedia?'record':'visit'
     const main=videos.length===1 || !v.paused
     const label=v.title || v.getAttribute('aria-label') || v.closest('figure')?.querySelector('figcaption')?.textContent
-    const title=label || (main && metadata?.title) || (document.title||location.hostname)+(videos.length>1?' · '+(index+1):'')
-    let image=v.poster || (main && (metadata?.artwork?.[0]?.src || poster))
+    const title=watch || label || (main && metadata?.title) || (document.title||location.hostname)+(videos.length>1?' · '+(index+1):'')
+    let image=youtube?'https://i.ytimg.com/vi/'+youtube+'/mqdefault.jpg':v.poster || (main && (metadata?.artwork?.[0]?.src || poster))
     if(!image && v.readyState>=2 && !entry.attempted){
       entry.attempted=true
       try{
@@ -64,9 +68,9 @@ async function inspectVideos(action) {
     try{image=image?new URL(image,location.href).href:entry.frame}catch{image=null}
     const thumb=/^(https?:|data:image\/(png|jpeg|webp|gif|avif);)/i.test(image) && image.length<180000?image:''
     const duration=Number.isFinite(v.duration)?v.duration:0
-    result.push({id:entry.id,youtube:globalThis.pointSaveVideoId?.(location.href)||'',
+    result.push({id:entry.id,youtube,
       site:location.hostname.replace(/^www\./,''),title:title.trim().slice(0,200),thumb,
-      artist:main && metadata?.artist || '',mode,paused:v.paused,position:v.currentTime,duration,
+      artist:main && !advert && metadata?.artist || '',mode,paused:v.paused,position:v.currentTime,duration,
       format:hls.test(url)?'HLS':v.videoHeight?v.videoHeight+'p':''})
   }
   return result

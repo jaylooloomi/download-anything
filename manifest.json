@@ -1,14 +1,15 @@
 {
   "manifest_version": 3,
   "name": "點選下載 PointSave",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "在 Chrome 內選畫質、合併 MP4。支援各分頁影片面板、右鍵下載、HLS、截圖及區域錄影。",
   "permissions": [
     "activeTab",
     "scripting",
     "contextMenus",
     "downloads",
-    "storage"
+    "storage",
+    "declarativeNetRequestWithHostAccess"
   ],
   "background": {
     "service_worker": "worker.js"

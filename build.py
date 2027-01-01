@@ -12,10 +12,10 @@ if '--offline' not in sys.argv:
     wheel=vendor/'yt_dlp-2026.12.12-py3-none-any.whl'
     wheel.replace(vendor/'yt-dlp.zip')
 assert hashlib.sha256((vendor/'yt-dlp.zip').read_bytes()).hexdigest()=='76b13e5485f34841bf10807be1103bb9d8e0551c0aef9aedbfd0e8eb69d9d974'
-for folder,names in [('pyodide','pyodide.mjs pyodide.asm.mjs pyodide.asm.wasm pyodide-lock.json python_stdlib.zip'),('@ffmpeg/core/dist/umd','ffmpeg-core.js ffmpeg-core.wasm')]:
+for folder,names in [('pyodide','pyodide.mjs pyodide.asm.mjs pyodide.asm.wasm pyodide-lock.json python_stdlib.zip')]:
     for name in names.split():
         shutil.copyfile(root/'node_modules'/folder/name,vendor/name)
-with ZipFile(root.parent/'PointSave-2.0.1.zip','w',ZIP_DEFLATED) as z:
+with ZipFile(root.parent/'PointSave-2.1.0.zip','w',ZIP_DEFLATED) as z:
     for pattern in ['*.js','*.html','*.css','*.png','manifest.json','README*','NOTICE*','extract.py','vendor/*','licenses/*']:
         for f in sorted(root.glob(pattern)):
             if f.is_file():z.write(f,'PointSave/'+str(f.relative_to(root)))

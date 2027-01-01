@@ -37,8 +37,9 @@ self.onmessage=async({data:id})=>{
     postMessage(JSON.parse(await py.runPythonAsync('inspect_video(requested_id)')))
   }catch(error){
     const message=String(error)
+    console.error('PointSave yt-dlp:',message)
     if(lastFailure) return postMessage({error:'查詢 YouTube 失敗（'+lastFailure+'）。請確認網路與影片存取權限。'})
     postMessage({error:/TransportError|Unable to download|HTTP Error|Sign in|not available|Unsupported video|DownloadError|ExtractorError/i.test(message)?
-      '無法取得這支影片的公開來源。請確認網路、影片權限或稍後重試。':'無法載入下載元件或解析影片，請確認已安裝完整 v2.0 套件。'})
+      '無法取得這支影片的公開來源。請確認網路、影片權限或稍後重試。':'無法載入下載元件或解析影片，請確認已安裝完整套件。'})
   }
 }

@@ -6,7 +6,6 @@ main{max-width:600px}
 .state{color:var(--sub);font-size:13px}
 .state progress{display:block;margin-top:12px}
 
-#more{margin-right:auto}
 .controls{flex-wrap:wrap}
 progress:indeterminate{background:var(--line)}
 progress:indeterminate::-webkit-progress-bar{background:linear-gradient(90deg,transparent 0%,var(--accent) 50%,transparent 100%) no-repeat 0 0/45% 100%,var(--line);animation:waiting 1.4s linear infinite}
