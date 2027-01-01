@@ -1,4 +1,4 @@
-# PointSave 2.5 · Download Anything
+# PointSave 2.6 · Download Anything
 
 ## 看得到，就能下載。
 
@@ -82,6 +82,14 @@
 
 ![下載中心按時間列出縮圖、檔名、大小、格式、來源網站和顯示檔案按鈕](docs/images/center-2.2.1.png)
 
+### 檔案牆
+
+按下載中心右上角的 **「檔案牆」**，會用整面縮圖顯示下載的檔案。點縮圖可以開啟，滑鼠移上去會顯示檔名和開啟、顯示檔案、刪除按鈕。按「清單」可以切換回來，下次開啟會沿用上次的選擇。
+
+![檔案牆](docs/images/wall.png)
+
+### 清單內容
+
 下載中心從 Chrome 最近 200 筆下載中列出 PointSave 項目，先顯示 10 筆，往下捲動會載入更多。已刪除或移走的檔案不會顯示。上方的標籤可以依影片、圖片、音訊、其他篩選。按垃圾桶圖示可以刪除檔案，確認後會從電腦永久刪除，不會移到資源回收筒。從 2.2.1 起，Blob 和錄影檔也會列在這裡。若要找舊版儲存的 Blob 或錄影檔，請在網址列輸入 `chrome://downloads/` 查看。
 
 ## 更多操作
@@ -125,7 +133,7 @@ PointSave 2.1.0 於 2027 年 1 月 2 日在 Windows 11 的 Google Chrome 159.0.8
 | y8iD9BsZ4f8 | 2160p AV1 + AAC | 64.3 MiB | 542.9 秒 | 23 秒（期間注入 403 與斷線） |
 | y8iD9BsZ4f8 | 360p，經 yt-dlp 備援 | 11.3 MiB | 542.9 秒 | 3 秒 |
 
-2.2.0 再次從兩支影片下載成功，並補測錄影、截圖、批次存圖及五種語言的介面。以上檔案均經 FFmpeg 完整解碼且沒有錯誤。完整紀錄見 [2.5.0 驗證報告](docs/verification-2.5.0.md)、[2.4.0 驗證報告](docs/verification-2.4.0.md)、[2.3.0 驗證報告](docs/verification-2.3.0.md)、[2.2.0 驗證報告](docs/verification-2.2.0.md) 與 [2.1.0 驗證報告](docs/verification-2.1.0.md)。
+2.2.0 再次從兩支影片下載成功，並補測錄影、截圖、批次存圖及五種語言的介面。以上檔案均經 FFmpeg 完整解碼且沒有錯誤。完整紀錄見 [2.6.0 驗證報告](docs/verification-2.6.0.md)、[2.5.0 驗證報告](docs/verification-2.5.0.md)、[2.4.0 驗證報告](docs/verification-2.4.0.md)、[2.3.0 驗證報告](docs/verification-2.3.0.md)、[2.2.0 驗證報告](docs/verification-2.2.0.md) 與 [2.1.0 驗證報告](docs/verification-2.1.0.md)。
 
 ## 開發與離線測試
 

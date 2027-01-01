@@ -6,6 +6,7 @@ function button(parent,text,fn){
   parent.append(el)
 }
 const rows=new Map()
+let wall=localStorage.view==='wall'
 const dates=new Intl.DateTimeFormat(chrome.i18n.getUILanguage(),{dateStyle:'medium',timeStyle:'short'})
 const size=bytes=>bytes>=2**30?(bytes/2**30).toFixed(2)+' GiB':bytes>=2**20?(bytes/2**20).toFixed(1)+' MiB':Math.ceil(bytes/1024)+' KiB'
 const fileIcon='<svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5"/></svg>'
@@ -31,6 +32,19 @@ function preview(f,info){
     context.drawImage(media,0,0,16,16)
     if(context.getImageData(0,0,16,16).data.every(value=>value>250)) media.src=web
   }
+  media.addEventListener(image?'load':'loadeddata',()=>{
+    const width=media.naturalWidth||media.videoWidth,height=media.naturalHeight||media.videoHeight
+    if(!width||!height) return
+    box.parentElement?.style.setProperty('--ratio',Math.min(2.4,Math.max(0.65,width/height)))
+    box.parentElement?.classList.add('pictured')
+    // Small pictures of earlier versions would look blurred on the wall.
+    if(wall&&width<300&&type.startsWith('image/')&&web&&media.src!==web){
+      const sharp=new Image()
+      sharp.referrerPolicy='no-referrer'
+      sharp.onload=()=>{media.src=web}
+      sharp.src=web
+    }
+  })
   media.src=image||web+'#t=1'
   box.append(media)
   return box
@@ -42,10 +56,16 @@ function createRow(f,info){
   actions.className='actions'
   text.append(name,meta)
   const picture=preview(f,info)
+  node.dataset.type=typeOf(f)
   node.append(picture,text,actions)
   let site=info?.site||''
   if(!site) try{site=new URL(/^https?:/.test(f.referrer)?f.referrer:f.finalUrl).hostname}catch{}
   return {node,preview:picture,name,meta,actions,site:site.replace(/^www\./,'')}
+}
+// The wall has room only for icons, so there the text is just a tooltip.
+function icon(el,path){
+  el.title=el.textContent
+  el.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>')
 }
 function bin(row,label,fn){
   button(row.actions,'',fn)
@@ -81,6 +101,7 @@ function updateRow(row,f){
   row.key=key
   row.name.textContent=row.name.title=file||t('downloading')
   const active=f.state==='in_progress'
+  row.node.classList.toggle('active',f.state!=='complete')
   const state=f.state==='interrupted'?t('interrupted'):active?t(f.paused?'paused':'downloading'):''
   const total=active&&f.totalBytes>0?' / '+size(f.totalBytes):''
   row.meta.textContent=[state,dates.format(new Date(f.startTime)),size(f.bytesReceived)+total,
@@ -99,10 +120,12 @@ function updateRow(row,f){
     if(/\.\w{1,5}$/.test(file)){
       const open=()=>chrome.downloads.open(f.id).catch(e=>{row.meta.textContent=e.message})
       button(row.actions,t('openFile'),open)
+      icon(row.actions.lastChild,'M13 4h7v7m-9 2 9-9M9 5H4v15h15v-5')
       row.preview.onclick=open
       row.preview.title=t('openFile')
     }
     button(row.actions,t('showFile'),()=>chrome.downloads.show(f.id))
+    icon(row.actions.lastChild,'M3 6h7l2 2h9v11H3z')
     bin(row,t('deleteFile'),()=>askDelete(f.id,file))
   }else bin(row,t('removeEntry'),()=>forget(f.id))
 }
@@ -118,16 +141,16 @@ function typeOf(f){
 }
 let filter='all'
 // Show a few rows and add more when the end of the list comes near.
-const page=10
-let shown=page,hasMore=false
+const page=()=>wall?40:10
+let shown=page(),hasMore=false
 const nearEnd=new IntersectionObserver(([entry])=>{
   if(!entry.isIntersecting||!hasMore) return
-  shown+=page
+  shown+=page()
   refresh()
 },{rootMargin:'300px'})
 const chips=new Map([['all','filterAll'],['video','filterVideo'],['image','filterImage'],['audio','filterAudio'],['other','filterOther']]
   .map(([type,label])=>{
-    button($('#filters'),t(label),()=>{filter=type;shown=page;refresh()})
+    button($('#filters'),t(label),()=>{filter=type;shown=page();refresh()})
     return [type,$('#filters').lastChild]
   }))
 // Offers only types in the list, and nothing when there is just one.
@@ -181,6 +204,22 @@ async function update(){
   nearEnd.unobserve($('#listEnd'))
   nearEnd.observe($('#listEnd'))
 }
+function setView(){
+  document.body.classList.toggle('wall',wall)
+  $('#viewWall').setAttribute('aria-pressed',wall)
+  $('#viewList').setAttribute('aria-pressed',!wall)
+  shown=page()
+}
+for(const view of ['List','Wall']) $('#view'+view).onclick=()=>{
+  wall=view==='Wall'
+  localStorage.view=view.toLowerCase()
+  for(const row of rows.values()) row.node.remove()
+  rows.clear()
+  scrollTo(0,0)
+  setView()
+  refresh()
+}
+setView()
 refresh()
 setInterval(refresh,2000)
 chrome.downloads.onChanged.addListener(change=>{if(change.exists||change.state) refresh()})

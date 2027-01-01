@@ -177,5 +177,7 @@
   "deleteTitle": {"message": "要删除这个文件吗？"},
   "deleteNote": {"message": "文件会从电脑永久删除，不会移到回收站。"},
   "delete": {"message": "删除"},
-  "deleteFailed": {"message": "无法删除，文件可能正在使用"}
+  "deleteFailed": {"message": "无法删除，文件可能正在使用"},
+  "viewList": {"message": "列表"},
+  "viewWall": {"message": "文件墙"}
 }

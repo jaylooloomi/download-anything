@@ -177,5 +177,7 @@
   "deleteTitle": {"message": "要刪除這個檔案嗎？"},
   "deleteNote": {"message": "檔案會從電腦永久刪除，不會移到資源回收筒。"},
   "delete": {"message": "刪除"},
-  "deleteFailed": {"message": "無法刪除，檔案可能正在使用中"}
+  "deleteFailed": {"message": "無法刪除，檔案可能正在使用中"},
+  "viewList": {"message": "清單"},
+  "viewWall": {"message": "檔案牆"}
 }

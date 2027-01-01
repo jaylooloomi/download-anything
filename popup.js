@@ -72,7 +72,7 @@ main.addEventListener('click',event=>{
 $('#batchBar').onsubmit=async event=>{
   event.preventDefault()
   const items=chosen().map(({item})=>({id:item.id,youtube:item.youtube,mode:item.mode,tabId:item.tabId,documentId:item.documentId,
-    title:item.title,site:item.site,thumb:item.thumb.length>60000?'':item.thumb}))
+    title:item.title,site:item.site,thumb:item.thumb.length>45000?'':item.thumb}))
   const key=crypto.randomUUID()
   await chrome.storage.session.set({[key]:{items,max:Number($('#max').value)}})
   await chrome.tabs.create({url:chrome.runtime.getURL('center.html')+'#'+key})

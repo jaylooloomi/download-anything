@@ -177,5 +177,7 @@
   "deleteTitle": {"message": "Delete this file?"},
   "deleteNote": {"message": "It will be permanently deleted from your computer and won't go to the Recycle Bin."},
   "delete": {"message": "Delete"},
-  "deleteFailed": {"message": "Couldn't delete the file. It may be in use."}
+  "deleteFailed": {"message": "Couldn't delete the file. It may be in use."},
+  "viewList": {"message": "List"},
+  "viewWall": {"message": "Wall"}
 }

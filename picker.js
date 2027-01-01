@@ -159,14 +159,15 @@ globalThis.pointSave = function(src,quick){
     const width=el?.videoWidth||el?.naturalWidth||el?.width,height=el?.videoHeight||el?.naturalHeight||el?.height
     if(width&&height&&(el.tagName==='VIDEO'?el.readyState>=2:el.complete!==false)){
       try{
-        const canvas=document.createElement('canvas'),scale=Math.min(1,192/width,192/height)
+        const canvas=document.createElement('canvas'),scale=Math.min(1,400/width,400/height)
         canvas.width=Math.max(1,width*scale)
         canvas.height=Math.max(1,height*scale)
         const context=canvas.getContext('2d')
         context.fillStyle='#fff'
         if(el.tagName==='IMG') context.fillRect(0,0,canvas.width,canvas.height)
         context.drawImage(el,0,0,canvas.width,canvas.height)
-        return canvas.toDataURL('image/jpeg',0.75)
+        const fine=canvas.toDataURL('image/jpeg',0.75)
+        return fine.length>40000?canvas.toDataURL('image/jpeg',0.4):fine
       }catch{}
     }
     return el?.poster||(el?.tagName==='IMG'?el.currentSrc||el.src:'')
@@ -234,6 +235,7 @@ globalThis.pointSave = function(src,quick){
     }
   }
   async function batch(){
+    ring.hidden=true
     const links=[...new Set(Array.from(document.images,i=>i.currentSrc||i.src).filter(Boolean))]
     panel(t('pageImages',links.length))
     if(links.length) btn(menu,t('downloadAll'),async()=>{

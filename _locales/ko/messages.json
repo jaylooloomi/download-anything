@@ -177,5 +177,7 @@
   "deleteTitle": {"message": "이 파일을 삭제할까요?"},
   "deleteNote": {"message": "컴퓨터에서 영구적으로 삭제되며 휴지통으로 이동하지 않습니다."},
   "delete": {"message": "삭제"},
-  "deleteFailed": {"message": "삭제할 수 없습니다. 파일이 사용 중일 수 있습니다"}
+  "deleteFailed": {"message": "삭제할 수 없습니다. 파일이 사용 중일 수 있습니다"},
+  "viewList": {"message": "목록"},
+  "viewWall": {"message": "갤러리"}
 }

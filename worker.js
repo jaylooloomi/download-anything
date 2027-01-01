@@ -42,7 +42,7 @@ async function crop(tab, rect) {
     reader.onerror = reject
     reader.readAsDataURL(blob)
   })
-  const scale = Math.min(1,192/canvas.width,192/canvas.height)
+  const scale = Math.min(1,400/canvas.width,400/canvas.height)
   const small = new OffscreenCanvas(Math.max(1,canvas.width*scale),Math.max(1,canvas.height*scale))
   small.getContext('2d').drawImage(canvas,0,0,small.width,small.height)
   return {image:await encode(await canvas.convertToBlob()),thumb:await encode(await small.convertToBlob({type:'image/jpeg'}))}

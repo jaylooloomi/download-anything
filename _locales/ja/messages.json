@@ -177,5 +177,7 @@
   "deleteTitle": {"message": "このファイルを削除しますか？"},
   "deleteNote": {"message": "パソコンから完全に削除されます。ごみ箱には移動しません。"},
   "delete": {"message": "削除"},
-  "deleteFailed": {"message": "削除できません。ファイルが使用中の可能性があります"}
+  "deleteFailed": {"message": "削除できません。ファイルが使用中の可能性があります"},
+  "viewList": {"message": "リスト"},
+  "viewWall": {"message": "ウォール"}
 }
