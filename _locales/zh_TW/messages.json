@@ -186,5 +186,6 @@
   "thumbSize": {"message": "縮圖大小"},
   "searchFiles": {"message": "搜尋檔案"},
   "noMatches": {"message": "沒有符合的檔案"},
-  "menu": {"message": "選單"}
+  "menuOpen": {"message": "展開選單"},
+  "menuClose": {"message": "收合選單"}
 }

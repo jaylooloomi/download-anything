@@ -186,5 +186,6 @@
   "thumbSize": {"message": "サムネイルのサイズ"},
   "searchFiles": {"message": "ファイルを検索"},
   "noMatches": {"message": "一致するファイルはありません"},
-  "menu": {"message": "メニュー"}
+  "menuOpen": {"message": "メニューを開く"},
+  "menuClose": {"message": "メニューを閉じる"}
 }

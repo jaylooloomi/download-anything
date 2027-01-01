@@ -34,6 +34,8 @@ async function inspectVideos(action) {
     return true
   }
   const metadata=navigator.mediaSession?.metadata
+  // Some sites title a song without an artist "Song - undefined".
+  const clean=text=>text?.replace(/\s+[-–—|·]\s+(undefined|null)\s*$/,'')
   const poster=document.querySelector('meta[property="og:image"]')?.content
   const hls=/\.m3u8([?#]|$)/i
   const playlist=videos.length && (performance.getEntriesByType('resource').some(r=>hls.test(r.name)) ||
@@ -68,7 +70,7 @@ async function inspectVideos(action) {
       window===window.top && navigator.mediaDevices?.getDisplayMedia?'record':'visit'
     const main=shown.length===1 || !v.paused
     const label=v.title || v.getAttribute('aria-label') || v.closest('figure')?.querySelector('figcaption')?.textContent
-    const title=watch || label || (main && metadata?.title) || (document.title||location.hostname)+(shown.length>1?' · '+(index+1):'')
+    const title=watch || label || (main && clean(metadata?.title)) || (clean(document.title)||location.hostname)+(shown.length>1?' · '+(index+1):'')
     let image=youtube?'https://i.ytimg.com/vi/'+youtube+'/mqdefault.jpg':v.poster || (main && (metadata?.artwork?.[0]?.src || poster))
     if(!audio && !image && v.readyState>=2 && !entry.attempted){
       entry.attempted=true
@@ -100,7 +102,7 @@ async function inspectVideos(action) {
       let thumb=metadata?.artwork?.[0]?.src||poster||''
       try{thumb=thumb&&new URL(thumb,location.href).href}catch{thumb=''}
       result.push({id:state.sounds.get(url),youtube:'',audio:true,remote:true,site:location.hostname.replace(/^www\./,''),
-        title:((url===urls.at(-1)&&metadata?.title||document.title||location.hostname)+(urls.length>1?' · '+name:'')).slice(0,200),
+        title:((url===urls.at(-1)&&clean(metadata?.title)||clean(document.title)||location.hostname)+(urls.length>1?' · '+name:'')).slice(0,200),
         thumb:/^https?:/.test(thumb)?thumb:'',artist:url===urls.at(-1)&&metadata?.artist||'',mode:'download',
         paused:true,position:0,duration:0,format:hls.test(url)?'HLS':name.split('.').pop().toUpperCase().slice(0,5)})
     }

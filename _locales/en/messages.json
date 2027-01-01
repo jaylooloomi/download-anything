@@ -186,5 +186,6 @@
   "thumbSize": {"message": "Thumbnail size"},
   "searchFiles": {"message": "Search files"},
   "noMatches": {"message": "No matching files"},
-  "menu": {"message": "Menu"}
+  "menuOpen": {"message": "Expand menu"},
+  "menuClose": {"message": "Collapse menu"}
 }

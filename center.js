@@ -70,11 +70,6 @@ function createRow(f,info){
   if(!site) try{site=new URL(/^https?:/.test(f.referrer)?f.referrer:f.finalUrl).hostname}catch{}
   return {node,preview:picture,name,meta,actions,site:site.replace(/^www\./,''),source:sourceOf(f,info,site)}
 }
-// The wall has room only for icons, so there the text is just a tooltip.
-function icon(el,path){
-  el.title=el.textContent
-  el.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>')
-}
 function iconButton(row,label,path,fn){
   button(row.actions,'',fn)
   const el=row.actions.lastChild
@@ -161,13 +156,11 @@ function updateRow(row,f){
     // Without an extension the system can't tell which app to use.
     if(/\.\w{1,5}$/.test(file)){
       const open=()=>chrome.downloads.open(f.id).catch(e=>{row.meta.textContent=e.message})
-      button(row.actions,t('openFile'),open)
-      icon(row.actions.lastChild,'M13 4h7v7m-9 2 9-9M9 5H4v15h15v-5')
+      iconButton(row,t('openFile'),'M14 4h6v6m-9 3 9-9M10 5H7a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-3',open)
       row.preview.onclick=open
       row.preview.title=t('openFile')
     }
-    button(row.actions,t('showFile'),()=>chrome.downloads.show(f.id))
-    icon(row.actions.lastChild,'M3 6h7l2 2h9v11H3z')
+    iconButton(row,t('showFile'),'M3.5 7.5a2 2 0 0 1 2-2h4l2.3 2.5h6.7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z',()=>chrome.downloads.show(f.id))
     sourceButton(row)
     bin(row,t('deleteFile'),()=>askDelete(f.id,file))
   }else{
@@ -193,6 +186,12 @@ const thumbHeight=()=>Math.max(64,$('#size').value*(narrow.matches?0.65:1))
 // Small thumbnails need more entries to fill the window.
 const page=()=>wall?Math.max(40,Math.ceil(innerWidth*innerHeight*1.5/(thumbHeight()**2*1.3))):10
 $('#size').value=localStorage.thumbSize||200
+// Color the bar up to the middle of the 12 px handle.
+function fillBar(){
+  const {value,min,max}=$('#size'),part=(value-min)/(max-min)
+  $('#size').style.setProperty('--fill',`calc(${part*100}% + ${6-part*12}px)`)
+}
+fillBar()
 let shown=page(),hasMore=false
 const nearEnd=new IntersectionObserver(([entry])=>{
   if(!entry.isIntersecting||!hasMore) return
@@ -278,6 +277,7 @@ function setSize(){
 }
 $('#size').oninput=()=>{
   localStorage.thumbSize=$('#size').value
+  fillBar()
   setSize()
   shown=Math.max(shown,page())
   refresh()
@@ -287,6 +287,8 @@ narrow.onchange=setSize
 function setMenu(open){
   document.body.classList.toggle('menu',open)
   $('#menu').setAttribute('aria-expanded',open)
+  $('#menu').title=t(open?'menuClose':'menuOpen')
+  $('#menu').setAttribute('aria-label',$('#menu').title)
 }
 $('#menu').onclick=()=>{
   const open=!document.body.classList.contains('menu')

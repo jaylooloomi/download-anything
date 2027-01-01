@@ -2,8 +2,12 @@
 body{display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
 header{grid-column:1/-1;position:sticky;top:0;z-index:3;gap:16px}
 body.menu{grid-template-columns:232px minmax(0,1fr)}
-#menu{width:40px;height:40px;padding:0;margin:0 -4px 0 -8px;flex:none}
-#menu svg{color:var(--sub)}
+/* Always show the scrollbar, so nothing moves sideways when the content gets shorter. */
+html{overflow-y:scroll}
+#menu{display:flex;width:40px;height:40px;padding:0;margin:0 16px 4px}
+.menu #menu{margin:0 0 4px auto}
+#menu svg{width:22px;height:22px;stroke-width:1.6;color:var(--sub)}
+body:not(.menu) #menu .arrow{transform:rotate(180deg);transform-origin:15px 12px}
 @media(min-width:861px){
   body:not(.menu) aside{padding-right:0}
   body:not(.menu) #filters button{width:48px;margin:0 12px 4px;padding:0;justify-content:center;border-radius:20px;font-size:0;gap:0}
@@ -25,7 +29,10 @@ section:not(#recent){border-radius:12px;box-shadow:0 1px 3px #0004}
 #sizer svg{width:15px;height:15px;stroke-width:2}
 #sizer input+svg{width:23px;height:23px;stroke-width:1.6}
 #sizer .solid{fill:currentColor;stroke:none}
-#sizer input{width:150px;margin:0;accent-color:var(--accent);cursor:pointer}
+#sizer input{width:150px;height:24px;margin:0;appearance:none;background:none;cursor:pointer}
+#sizer input::-webkit-slider-runnable-track{height:2px;border-radius:1px;background:linear-gradient(var(--accent) 0 0) 0/var(--fill,50%) 100% no-repeat light-dark(#c4c7cc,#5f6368)}
+#sizer input::-webkit-slider-thumb{appearance:none;width:12px;height:12px;margin-top:-5px;border-radius:50%;background:var(--accent)}
+#sizer input:hover::-webkit-slider-thumb,#sizer input:active::-webkit-slider-thumb{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 20%,transparent)}
 .wall #sizer{display:flex}
 #deleteAll{flex:none;height:32px;padding:0 16px;font-size:13px}
 #filters button{display:flex;width:100%;height:40px;padding:0 24px;gap:20px;justify-content:flex-start;border-radius:0 20px 20px 0;color:var(--text);font-weight:500}
@@ -66,8 +73,6 @@ dialog::backdrop{background:#0007}
 dialog p:empty{display:none}
 dialog p{margin:12px 0 6px;color:var(--text)}
 dialog .controls{margin-top:20px}
-#items .actions svg{display:none}
-#items .icon svg{display:block!important}
 nav{flex:none;display:flex;border:1px solid var(--line);border-radius:20px;overflow:hidden}
 nav button{border-radius:0;padding:6px 14px;font-size:13px;color:var(--sub)}
 nav button+button{border-left:1px solid var(--line)}
