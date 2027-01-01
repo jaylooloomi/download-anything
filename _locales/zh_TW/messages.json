@@ -189,5 +189,6 @@
   "menuOpen": {"message": "展開選單"},
   "menuClose": {"message": "收合選單"},
   "pet": {"message": "小寵物"},
-  "feedPet": {"message": "餵牠吃飼料"}
+  "feedPet": {"message": "餵牠吃小魚"},
+  "petPages": {"message": "在所有網頁顯示"}
 }

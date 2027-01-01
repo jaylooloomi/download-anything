@@ -189,5 +189,6 @@
   "menuOpen": {"message": "展开菜单"},
   "menuClose": {"message": "收起菜单"},
   "pet": {"message": "小宠物"},
-  "feedPet": {"message": "喂它吃粮"}
+  "feedPet": {"message": "喂它吃小鱼"},
+  "petPages": {"message": "在所有网页显示"}
 }

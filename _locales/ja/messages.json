@@ -189,5 +189,6 @@
   "menuOpen": {"message": "メニューを開く"},
   "menuClose": {"message": "メニューを閉じる"},
   "pet": {"message": "ペット"},
-  "feedPet": {"message": "ごはんをあげる"}
+  "feedPet": {"message": "魚をあげる"},
+  "petPages": {"message": "すべてのページに表示"}
 }

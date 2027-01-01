@@ -111,13 +111,14 @@ async function askDelete(id,name){
 }
 // Deletes what the filter shows, also entries further down that are not loaded yet.
 // Running downloads stay, and so do files that can't be deleted.
+let deleting=false
 $('#deleteAll').onclick=async()=>{
   const files=(await listed()).filter(f=>f.state!=='in_progress'&&matches(f))
   if(!files.length) return
   const title=files.length===1?t('deleteTitle'):t('deleteAllTitle',files.length)
   const scope=[filter==='all'?'':chips.get(filter).textContent,query&&'“'+query+'”'].filter(Boolean).join(' · ')
   if(!await confirmDelete(title,scope)) return
-  $('#deleteAll').disabled=true
+  deleting=$('#deleteAll').disabled=true
   try{
     for(const f of files){
       try{
@@ -127,7 +128,7 @@ $('#deleteAll').onclick=async()=>{
       }catch(e){console.warn('PointSave delete:',e.message)}
     }
   }finally{
-    $('#deleteAll').disabled=false
+    deleting=false
     await refresh()
   }
 }
@@ -235,7 +236,7 @@ async function update(){
   const all=await listed(known)
   for(const [type,chip] of chips) chip.setAttribute('aria-pressed',type===filter)
   const matching=all.filter(matches)
-  $('#deleteAll').hidden=!matching.length
+  $('#deleteAll').disabled=deleting||!matching.some(f=>f.state!=='in_progress')
   const files=matching.slice(0,shown)
   hasMore=matching.length>files.length
   const list=$('#items')

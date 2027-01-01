@@ -70,7 +70,7 @@ async function inspectVideos(action) {
       window===window.top && navigator.mediaDevices?.getDisplayMedia?'record':'visit'
     const main=shown.length===1 || !v.paused
     const label=v.title || v.getAttribute('aria-label') || v.closest('figure')?.querySelector('figcaption')?.textContent
-    const title=watch || label || (main && clean(metadata?.title)) || (clean(document.title)||location.hostname)+(shown.length>1?' · '+(index+1):'')
+    const title=watch || clean(label) || (main && clean(metadata?.title)) || (clean(document.title)||location.hostname)+(shown.length>1?' · '+(index+1):'')
     let image=youtube?'https://i.ytimg.com/vi/'+youtube+'/mqdefault.jpg':v.poster || (main && (metadata?.artwork?.[0]?.src || poster))
     if(!audio && !image && v.readyState>=2 && !entry.attempted){
       entry.attempted=true

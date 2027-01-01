@@ -189,5 +189,6 @@
   "menuOpen": {"message": "Expand menu"},
   "menuClose": {"message": "Collapse menu"},
   "pet": {"message": "Pet"},
-  "feedPet": {"message": "Feed the cat"}
+  "feedPet": {"message": "Feed the cat a fish"},
+  "petPages": {"message": "Show on every page"}
 }

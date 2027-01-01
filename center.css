@@ -122,58 +122,22 @@ nav button:focus-visible{outline-offset:-3px}
 #items .empty{padding:28px 22px}
 #task progress{display:block;border:0;padding:0;border-radius:0}
 @media(max-width:520px){#items article{flex-wrap:wrap}#items .actions{width:100%;justify-content:flex-end}}
-/* A light rim keeps the cat visible on dark pages. */
-#cat{position:fixed;left:0;bottom:0;z-index:4;width:60px;height:42px;cursor:pointer;transition:transform .13s linear;--fur:#1d1d22;--rim:light-dark(transparent,#c4c7cc);filter:drop-shadow(1px 0 var(--rim)) drop-shadow(-1px 0 var(--rim)) drop-shadow(0 -1px var(--rim))}
-#cat svg{display:block;width:100%;height:100%;overflow:visible;fill:#17171a;stroke:none}
-#cat.left svg{transform:scaleX(-1)}
-#cat :is(.trunk,.fur){fill:var(--fur)}
-#cat :is(.tail,.leg,.line){fill:none;stroke:var(--fur);stroke-width:8;stroke-linecap:round}
-#cat .leg{stroke-width:10}
-#cat .line{stroke:#9aa0a6;stroke-width:2}
-#cat .pink{fill:#f48fb1}
-#cat .cheek{fill:#f48fb1;opacity:.6}
-#cat .iris{fill:#ffe082}
-#cat .shine{fill:#fff}
-#cat :is(.leg,.head,.trunk,.tail){transition:transform .13s linear}
-#cat .leg{transform-box:fill-box;transform-origin:50% 0}
-#cat .tail{transform-box:fill-box;transform-origin:100% 100%}
-#cat .closed,#cat:is([data-pose=blink],[data-pose=sleep],[data-pose^=eat]) .open{display:none}
-#cat:is([data-pose=blink],[data-pose=sleep],[data-pose^=eat]) .closed{display:inline}
-#cat[data-pose^=walk] .head{transform:translate(8px,0)}
-#cat[data-pose^=walk] .face{transform:translate(4px,0)}
-#cat[data-pose=walk2] .head{transform:translate(8px,2px)}
-#cat:is([data-pose=walk1],[data-pose=walk2]) .tail{transform:rotate(8deg)}
-#cat[data-pose=walk2] .tail{transform:rotate(-4deg)}
-#cat[data-pose=walk1] .a,#cat[data-pose=walk2] .b{transform:rotate(24deg)}
-#cat[data-pose=walk1] .b,#cat[data-pose=walk2] .a{transform:rotate(-24deg)}
-#cat:is([data-pose=sit],[data-pose=blink]) .head{transform:translate(0,6px)}
-#cat:is([data-pose=sit],[data-pose=blink]) .trunk{transform:translate(0,3px)}
-#cat[data-pose=sleep] .head{transform:translate(6px,25px)}
-#cat[data-pose=sleep] .trunk{transform:translate(-6px,4px)}
-#cat[data-pose=eat1] .head{transform:translate(22px,20px)}
-#cat[data-pose=eat2] .head{transform:translate(22px,24px)}
-/* The food lies in front of the cat. Neither food nor hearts take clicks. */
-.food,.heart{position:fixed;z-index:5;pointer-events:none}
-.food{bottom:1px;width:26px;height:15px;filter:drop-shadow(0 0 .6px #0009)}
-.heart{bottom:46px;width:16px;height:15px}
-.food svg,.heart svg{display:block;fill:none;stroke:none;width:100%;height:100%}
-.food:not(.eaten) .bones,.eaten .whole{display:none}
-.food{animation:drop .35s ease-in}
-.heart{animation:rise 1.2s ease-out forwards}
-@keyframes drop{from{transform:translateY(-90px)}}
-@keyframes rise{to{transform:translateY(-22px);opacity:0}}
-@media(prefers-reduced-motion:reduce){.food,.heart{animation:none}#cat,#cat *{transition:none!important}}
 main{padding-bottom:52px}
 aside{display:flex;flex-direction:column;box-sizing:border-box;height:calc(100vh - 56px)}
-#pet{flex:none;align-self:flex-start;margin:auto 0 36px 9px;height:40px;padding:0 13px;gap:24px;color:var(--sub);font-weight:500;white-space:nowrap}
-#pet svg{width:22px;height:22px;stroke-width:1.6}
+#pet{margin-top:auto}
+#petPages{margin-bottom:36px}
+.pet{flex:none;align-self:flex-start;margin:0 0 4px 9px;height:40px;padding:0 13px;gap:24px;color:var(--sub);font-weight:500;white-space:nowrap}
+.pet svg{width:22px;height:22px;stroke-width:1.6}
 #pet[aria-pressed=true] svg{fill:currentColor}
-body:not(.menu) #pet{width:48px;padding:0;gap:0}
-body:not(.menu) #pet span{display:none}
+#petPages[aria-pressed=true]{color:var(--accent)}
+.pet:disabled{opacity:.4}
+body:not(.menu) .pet{width:48px;padding:0;gap:0}
+body:not(.menu) .pet span{display:none}
 @media(max-width:860px){
   aside{height:auto;flex-flow:row wrap;gap:8px}
-  #pet,body:not(.menu) #pet{margin:0;width:32px;height:32px;padding:0;gap:0}
-  #pet span{display:none}
+  #pet,#petPages{margin:0}
+  .pet,body:not(.menu) .pet{width:32px;height:32px;padding:0;gap:0}
+  .pet span{display:none}
   #menu{display:none}
   #menu+svg{display:block}
   #page,.menu #page{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}

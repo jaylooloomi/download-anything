@@ -189,5 +189,6 @@
   "menuOpen": {"message": "메뉴 펼치기"},
   "menuClose": {"message": "메뉴 접기"},
   "pet": {"message": "펫"},
-  "feedPet": {"message": "밥 주기"}
+  "feedPet": {"message": "생선 주기"},
+  "petPages": {"message": "모든 페이지에 표시"}
 }
