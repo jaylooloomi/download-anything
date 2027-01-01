@@ -1,0 +1,12 @@
+// Leave the browser menu available on Shift + right-click and outside media.
+window.addEventListener('contextmenu', event => {
+  if (!event.isTrusted || event.shiftKey || !chrome.runtime?.id || globalThis.psClose) return
+  const path = event.composedPath()
+  const media = path.find(el => el.matches?.('video, img, audio')) ||
+    document.elementsFromPoint(event.clientX, event.clientY).find(el => el.matches('video'))
+  const url = media?.currentSrc || media?.src
+  if (!url || !/^(https?:|blob:|data:(image|audio|video)\/)/i.test(url)) return
+  event.preventDefault()
+  event.stopImmediatePropagation()
+  globalThis.pointSave(null, {url, x:event.clientX, y:event.clientY})
+}, true)

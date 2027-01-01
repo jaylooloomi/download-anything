@@ -1,4 +1,4 @@
-globalThis.pointSave = function(src){
+globalThis.pointSave = function(src,quick){
   if(globalThis.psClose){
     if(globalThis.psRecording) return
     globalThis.psClose()
@@ -33,10 +33,10 @@ globalThis.pointSave = function(src){
     clearTimeout(timer)
     cancelAnimationFrame(raf)
     stream?.getTracks().forEach(t=>t.stop())
-    globalThis.psRecording=false
+    if(!quick) globalThis.psRecording=false
     events.abort()
     host.remove()
-    delete globalThis.psClose
+    if(globalThis.psClose===close) delete globalThis.psClose
   }
   function btn(parent,text,fn){
     const b=document.createElement('button')
@@ -45,6 +45,8 @@ globalThis.pointSave = function(src){
     parent.append(b)
   }
   function done(message){
+    if(!host.isConnected) return
+    if(quick && globalThis.psClose===close) delete globalThis.psClose
     events.abort()
     ring.hidden=menu.hidden=true
     bar.hidden=false
@@ -76,7 +78,7 @@ globalThis.pointSave = function(src){
   function panel(text,x=innerWidth/2-155,y=90){
     drag=null
     menu.className=''
-    bar.hidden=false
+    bar.hidden=!!quick
     menu.replaceChildren()
     const title=document.createElement('b')
     title.textContent=text
@@ -95,7 +97,7 @@ globalThis.pointSave = function(src){
       btn(menu,label+' · '+new URL(url).pathname.split('/').pop().slice(-54),()=>save(url))
       menu.lastChild.title=url.split('?')[0]
     }
-    btn(menu,'返回',reset)
+    btn(menu,quick?'關閉':'返回',quick?close:reset)
   }
   function mimeExt(value){
     const mime=value.split(';')[0].toLowerCase()
@@ -208,7 +210,7 @@ globalThis.pointSave = function(src){
   }
   function options(r,x,y,item={}){
     area=r
-    show(r)
+    if(!quick) show(r)
     if(recordingMode){record();return}
     panel('',x,y)
     menu.className='single'
@@ -269,6 +271,15 @@ globalThis.pointSave = function(src){
       recorder.addEventListener('stop',()=>window.removeEventListener('keydown',onKey,true))
       recorder.start(1000)
     }catch(e){close();alert('錄影未啟動，請允許分享目前分頁。'+e.message)}
+  }
+  if(quick){
+    options(null,quick.x,quick.y,quick)
+    listen('pointerdown',e=>{if(e.target!==host) close()})
+    listen('keydown',e=>{if(e.key==='Escape') close()})
+    listen('scroll',e=>{if(e.target!==host) close()})
+    listen('blur',e=>{if(e.target===window) close()})
+    listen('resize',close)
+    return
   }
   reset()
   if(src){save(src);return}
