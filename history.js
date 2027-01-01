@@ -96,3 +96,15 @@ function intoFolder(item,suggest){
   suggest({filename:folders.get(key)+'/'+item.filename.split(/[\\/]/).pop(),conflictAction:'uniquify'})
   unsort(key)
 }
+const inFolder=(file,folder)=>file.filename.split(/[\\/]/).at(-2)===folder
+// Whether any of the sent files went elsewhere. Chrome sets the path shortly after
+// a download starts, so give the last ones a moment.
+async function outsideFolder(folder,sent){
+  for(let tries=0;;tries++){
+    const found=await Promise.all(sent.map(({id,url})=>chrome.downloads.search(id===undefined?{url}:{id})))
+    const files=found.map(([file])=>file)
+    if(files.some(file=>file?.filename&&!inFolder(file,folder))) return true
+    if(tries===20||files.every(file=>file?.filename||file?.state==='interrupted')) return false
+    await new Promise(done=>setTimeout(done,250))
+  }
+}

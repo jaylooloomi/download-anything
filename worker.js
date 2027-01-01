@@ -97,11 +97,12 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
       return crop(sender.tab,msg.rect)
     }
     const info={thumb:msg.thumb,site:new URL(sender.tab.url).hostname}
+    if(msg.checkFolder) return {outside:await outsideFolder(msg.checkFolder,msg.sent)}
     if(msg.newFolder) return {folder:folderName()}
     if(/^PointSave [\d -]+$/.test(msg.folder)) sortInto(msg.folder,msg.local||msg.url)
     if(msg.local) return chrome.storage.session.set({['local-'+msg.local]:info})
     if(msg.center) return center(msg.url,info)
-    return download(msg.url,info).then(()=>{})
+    return {id:await download(msg.url,info)}
   }
   task().then(result=>reply(result||{}),e=>reply({error:e.message}))
   return true

@@ -155,7 +155,7 @@ async function runBatch(jobs,max){
   await Promise.all([...files.map(entry=>attempt(...entry)),(async()=>{for(const entry of queue) await attempt(...entry)})()])
   busy=false
   const saved=batch.jobs.filter(job=>job.file)
-  const sorted=saved.filter(job=>job.file.filename.split(/[\\/]/).at(-2)===batch.folder)
+  const sorted=saved.filter(job=>inFolder(job.file,batch.folder))
   $('#batchNote').textContent=sorted.length===saved.length?t('savedInFolder',batch.folder):t('folderBlocked')
   $('#batchNote').hidden=$('#batchShow').hidden=!saved.length
   $('#batchShow').onclick=()=>chrome.downloads.show((sorted[0]||saved[0]).file.id)

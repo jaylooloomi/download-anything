@@ -50,7 +50,7 @@ globalThis.pointSave = function(src,quick){
     b.onclick=e=>{if(e.isTrusted) Promise.resolve().then(fn).catch(error=>done(error.message))}
     parent.append(b)
   }
-  function done(message){
+  function done(message,time=3600){
     if(!host.isConnected) return
     if(quick && globalThis.psClose===close) delete globalThis.psClose
     events.abort()
@@ -58,7 +58,7 @@ globalThis.pointSave = function(src,quick){
     bar.hidden=false
     bar.textContent=message
     clearTimeout(timer)
-    timer=setTimeout(close,3600)
+    timer=setTimeout(close,time)
   }
   async function send(msg){
     const reply=await chrome.runtime.sendMessage(msg)
@@ -74,6 +74,7 @@ globalThis.pointSave = function(src,quick){
     await send({local:a.href,folder,thumb:typeof el==='string'?el:preview(el)}).catch(()=>{})
     a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+    return {url:a.href}
   }
   const hls=url=>/\.m3u8(?:[?#]|$)/i.test(url)
   function resources(){
@@ -172,6 +173,7 @@ globalThis.pointSave = function(src,quick){
     }
     return el?.poster||(el?.tagName==='IMG'?el.currentSrc||el.src:'')
   }
+  // Returns what identifies the download: its id, or the address of a blob.
   async function file(url,el=elementFor(url),folder){
     if(url.startsWith('blob:')){
       const r=await fetch(url)
@@ -179,8 +181,9 @@ globalThis.pointSave = function(src,quick){
       const blob=await r.blob()
       if(!blob.size) throw Error(t('blobEmpty'))
       const ext=mimeExt(blob.type)||'bin'
-      await local(blob,'PointSave-'+Date.now()+'.'+ext,el,folder)
-    }else await send({url,center:hls(url),folder,thumb:preview(el||document.querySelector('video'))})
+      return local(blob,'PointSave-'+Date.now()+'.'+ext,el,folder)
+    }
+    return send({url,center:hls(url),folder,thumb:preview(el||document.querySelector('video'))})
   }
   function elementFor(url){
     return [...document.querySelectorAll('video,audio,img')].find(el=>(el.currentSrc||el.src)===url)
@@ -242,12 +245,16 @@ globalThis.pointSave = function(src,quick){
       events.abort()
       menu.hidden=true
       let count=0
+      const sent=[]
       const {folder}=await send({newFolder:true})
       for(const url of links){
-        try{await file(url,undefined,folder);count++}catch{}
+        try{sent.push(await file(url,undefined,folder));count++}catch{}
         bar.textContent=t('sentCount',count,links.length)
       }
-      done(bar.textContent)
+      const text=bar.textContent
+      const {outside}=await send({checkFolder:folder,sent}).catch(()=>({}))
+      if(outside) done(text+' · '+t('folderBlocked'),9000)
+      else done(text)
     })
     btn(menu,t('cancel'),reset)
   }
