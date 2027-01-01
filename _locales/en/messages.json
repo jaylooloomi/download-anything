@@ -188,5 +188,6 @@
   "noMatches": {"message": "No matching files"},
   "menuOpen": {"message": "Expand menu"},
   "menuClose": {"message": "Collapse menu"},
-  "pet": {"message": "Pet"}
+  "pet": {"message": "Pet"},
+  "feedPet": {"message": "Feed the cat"}
 }

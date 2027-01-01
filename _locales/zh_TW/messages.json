@@ -188,5 +188,6 @@
   "noMatches": {"message": "沒有符合的檔案"},
   "menuOpen": {"message": "展開選單"},
   "menuClose": {"message": "收合選單"},
-  "pet": {"message": "小寵物"}
+  "pet": {"message": "小寵物"},
+  "feedPet": {"message": "餵牠吃飼料"}
 }

@@ -188,5 +188,6 @@
   "noMatches": {"message": "일치하는 파일이 없습니다"},
   "menuOpen": {"message": "메뉴 펼치기"},
   "menuClose": {"message": "메뉴 접기"},
-  "pet": {"message": "펫"}
+  "pet": {"message": "펫"},
+  "feedPet": {"message": "밥 주기"}
 }

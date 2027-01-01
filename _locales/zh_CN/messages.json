@@ -188,5 +188,6 @@
   "noMatches": {"message": "没有符合的文件"},
   "menuOpen": {"message": "展开菜单"},
   "menuClose": {"message": "收起菜单"},
-  "pet": {"message": "小宠物"}
+  "pet": {"message": "小宠物"},
+  "feedPet": {"message": "喂它吃粮"}
 }

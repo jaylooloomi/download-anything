@@ -1,4 +1,4 @@
-PointSave 2.10 · Download Anything
+PointSave 2.11 · Download Anything
 
 選取網頁上的影片、圖片或音訊，按一下「下載（.副檔名）」儲存。支援未加密 HLS、一般 Blob、批次存圖、截圖與區域錄影。
 
