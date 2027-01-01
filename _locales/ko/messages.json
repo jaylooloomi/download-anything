@@ -187,5 +187,6 @@
   "searchFiles": {"message": "파일 검색"},
   "noMatches": {"message": "일치하는 파일이 없습니다"},
   "menuOpen": {"message": "메뉴 펼치기"},
-  "menuClose": {"message": "메뉴 접기"}
+  "menuClose": {"message": "메뉴 접기"},
+  "pet": {"message": "펫"}
 }

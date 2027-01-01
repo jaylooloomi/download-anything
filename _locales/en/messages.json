@@ -187,5 +187,6 @@
   "searchFiles": {"message": "Search files"},
   "noMatches": {"message": "No matching files"},
   "menuOpen": {"message": "Expand menu"},
-  "menuClose": {"message": "Collapse menu"}
+  "menuClose": {"message": "Collapse menu"},
+  "pet": {"message": "Pet"}
 }

@@ -197,7 +197,7 @@ const nearEnd=new IntersectionObserver(([entry])=>{
   if(!entry.isIntersecting||!hasMore) return
   shown+=page()
   refresh()
-},{rootMargin:'300px'})
+},{root:$('#page'),rootMargin:'300px'})
 // Outlined shapes turn solid when chosen. Parts with the class "cut" stay visible on them.
 const chips=new Map([
   ['all','filterAll','<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'],
@@ -269,11 +269,11 @@ async function update(){
 function setSize(){
   const list=$('#items'),top=$('#tools').getBoundingClientRect().bottom
   // Keep the entries in view that the user is looking at.
-  const first=scrollY>0&&[...list.children].find(el=>el.getBoundingClientRect().bottom>top)
+  const first=$('#page').scrollTop>0&&[...list.children].find(el=>el.getBoundingClientRect().bottom>top)
   const before=first&&first.getBoundingClientRect().top
   list.style.setProperty('--size',thumbHeight()+'px')
   list.classList.toggle('compact',thumbHeight()<128)
-  if(first) scrollBy(0,first.getBoundingClientRect().top-before)
+  if(first) $('#page').scrollBy(0,first.getBoundingClientRect().top-before)
 }
 $('#size').oninput=()=>{
   localStorage.thumbSize=$('#size').value
@@ -308,7 +308,7 @@ for(const view of ['List','Wall']) $('#view'+view).onclick=()=>{
   localStorage.view=view.toLowerCase()
   for(const row of rows.values()) row.node.remove()
   rows.clear()
-  scrollTo(0,0)
+  $('#page').scrollTo(0,0)
   setView()
   refresh()
 }
@@ -389,3 +389,5 @@ async function init(){
   else if(job) await start(job.url,job)
 }
 init()
+// Lets the arrow keys scroll right away, as on any page.
+$('#page').focus({preventScroll:true})
