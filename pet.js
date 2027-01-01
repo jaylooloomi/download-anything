@@ -27,14 +27,17 @@
     cat.style.transform=`translateX(${Math.round(x)}px)`
     cat.classList.toggle('left',way<0)
   }
-  function pixels(name,rows,color,left,bottom){
-    const el=document.createElement('canvas'),pen=el.getContext('2d')
+  // A little fish, of which only the bones are left in the end.
+  const fish=`<svg viewBox="0 0 48 28"><g class="whole"><path fill="#ff8a65" d="M12 14 3 5.5q-2-1.5-2 1v15q0 2.5 2 1z"/><path fill="#ffab91" d="M8 14Q17 2 30 3.5 44 5 46.5 14 44 23 30 24.5 17 26 8 14z"/>
+    <path fill="#ffe0d6" d="M13 18.5Q28 23 45.5 17 42 23.5 30 24.5 20 25.3 13 18.5z"/><path fill="none" stroke="#ff8a65" stroke-width="2" stroke-linecap="round" d="M31 8q-4 6 0 11M24 9q-3.5 5 0 9M18 11q-2 3 0 6"/>
+    <circle cx="38.5" cy="11.5" r="2.6" fill="#2b2b30"/><circle cx="39.4" cy="10.6" r=".9" fill="#fff"/><circle cx="36" cy="16.5" r="1.8" fill="#f48fb1"/></g>
+    <g class="bones" fill="none" stroke="#e8eaed" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14h22M16 9v10M22 8v12M28 9v10M9 14 3 8v12z"/><path fill="#e8eaed" d="M33 8q9-1 12 6-3 7-12 6z"/><circle cx="38.5" cy="12.5" r="1.3" fill="#2b2b30" stroke="none"/></g></svg>`
+  const love='<svg viewBox="0 0 20 18"><path fill="#f48fb1" d="M10 17C-6 7 4-3 10 4c6-7 16 3 0 13z"/></svg>'
+  function put(name,picture,left){
+    const el=document.createElement('div')
     el.className=name
-    el.width=rows[0].length
-    el.height=rows.length
-    el.style.cssText=`left:${Math.round(left)}px;bottom:${bottom}px;width:${el.width*scale}px;height:${el.height*scale}px`
-    pen.fillStyle=color
-    rows.forEach((row,y)=>[...row].forEach((dot,x)=>{if(dot==='#') pen.fillRect(x,y,1,1)}))
+    el.innerHTML=picture
+    el.style.left=Math.round(left)+'px'
     document.body.append(el)
     return el
   }
@@ -43,25 +46,26 @@
     if(food.length>=5) return
     const room=document.querySelector('#page').clientWidth,middle=x+width/2
     const side=middle<room/2?1:-1
-    const at=still.matches?middle+way*11:Math.min(Math.max(middle+side*random(80,200),12),room-12)
-    food.push({at,el:pixels('food',['.##.','####'],'#c98a4b',at-6,0)})
+    const at=still.matches?middle+way*26:Math.min(Math.max(middle+side*random(80,200),12),room-12)
+    food.push({at,el:put('food',fish,at-13)})
   }
   function eat(){
     const {at,el}=food[0]
     if(!eating){
       way=at>x+width/2?1:-1
-      const goal=still.matches?x:at-(way>0?41:19),distance=goal-x
+      const goal=still.matches?x:at-(way>0?56:4),distance=goal-x
       if(Math.abs(distance)>1){
         x+=Math.sign(distance)*Math.min(Math.abs(distance),scale*2)
         return draw(step%2?'walk1':'walk2')
       }
-      eating=14
+      eating=16
     }
     draw(eating%4<2?'eat1':'eat2')
+    el.classList.toggle('eaten',eating<8)
     if(--eating) return
     el.remove()
     food.shift()
-    const heart=pixels('heart',['.#.#.','#####','#####','.###.','..#..'],'#f48fb1',x+width/2-8,48)
+    const heart=put('heart',love,x+width/2-8)
     setTimeout(()=>heart.remove(),1200)
     act='sit'
     left=12
