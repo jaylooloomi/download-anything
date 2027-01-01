@@ -182,5 +182,6 @@
   "viewWall": {"message": "Files"},
   "openSource": {"message": "Open source page"},
   "deleteAll": {"message": "Delete all"},
-  "deleteAllTitle": {"message": "Delete these $1 files?"}
+  "deleteAllTitle": {"message": "Delete these $1 files?"},
+  "thumbSize": {"message": "Thumbnail size"}
 }

@@ -23,6 +23,11 @@ button{white-space:nowrap}
 #choices small{margin-left:auto}
 #tools{display:flex;align-items:flex-start;gap:12px;padding-top:0;border-top:0}
 #filters{display:flex;flex-wrap:wrap;gap:8px}
+#filters{flex:1}
+#sizer{display:none;align-items:center;gap:8px;height:32px;color:var(--sub)}
+#sizer svg{width:16px;height:16px;flex:none}
+#sizer input{width:150px;margin:0;accent-color:var(--accent);cursor:pointer}
+.wall #sizer{display:flex}
 #deleteAll{flex:none;margin-left:auto;height:32px;padding:0 12px;font-size:13px}
 #filters button{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--sub)}
 #filters button[aria-pressed=true]{border-color:transparent;background:var(--selected);color:var(--text)}
@@ -72,7 +77,7 @@ nav button:focus-visible{outline-offset:-3px}
 .wall #tools{position:sticky;top:0;z-index:2;padding:8px 0 12px;background:var(--page)}
 .wall #items{display:flex;flex-wrap:wrap;gap:6px;border:0}
 .wall #items:after{content:'';flex:1e6 1 0}
-.wall #items article{--ratio:1.5;--size:200px;position:relative;height:var(--size);flex:calc(var(--ratio)*100) 1 calc(var(--ratio)*var(--size));max-width:calc(var(--ratio)*var(--size)*1.6);min-width:160px;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--panel)}
+.wall #items article{--ratio:1.5;position:relative;height:var(--size);flex:calc(var(--ratio)*100) 1 calc(var(--ratio)*var(--size));max-width:calc(var(--ratio)*var(--size)*1.6);min-width:160px;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--panel)}
 .wall #items .preview{position:absolute;inset:0;width:auto;height:auto;border-radius:0;background:var(--panel)}
 .wall #items .preview>svg{width:34px;height:34px;margin-bottom:34px}
 .wall #items .preview[title]:hover img,.wall #items .preview[title]:hover video{filter:brightness(1.06)}
@@ -88,9 +93,17 @@ nav button:focus-visible{outline-offset:-3px}
 .wall #items .actions svg{display:block;width:17px;height:17px}
 .wall #items article:is(:hover,:focus-within,.active) :is(.text,.actions){opacity:1}
 .wall #items .active .actions button:not(.icon){width:auto;padding:0 12px;font-size:12px}
+.wall #items.compact{gap:4px}
+.wall #items.compact article{min-width:62px;border-radius:7px}
+.wall #items.compact .text{display:none}
+.wall #items.compact .actions{top:4px;right:4px;gap:2px;width:50px;flex-wrap:wrap;justify-content:flex-end}
+.wall #items.compact .actions button{width:24px;height:24px}
+.wall #items.compact .actions svg{width:14px;height:14px}
+.wall #items.compact .preview>svg{width:24px;height:24px;margin:0}
+.wall #items.compact [data-type=video].pictured .preview:after{width:20px;height:20px;top:auto;left:4px;bottom:4px}
 .wall #items .empty{width:100%}
 @media(hover:none){.wall #items article :is(.text,.actions){opacity:1!important}}
-@media(max-width:520px){header small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}nav{flex:none}.wall #items{display:grid;grid-template-columns:1fr 1fr}.wall #items:after{content:none}.wall #items .empty{grid-column:1/-1}.wall #items article{--size:130px;min-width:0;max-width:none}.wall #items .actions{top:5px;right:5px;gap:2px}.wall [data-type=video].pictured .preview:after{top:auto;bottom:50px}nav button{padding:6px 11px}nav span{display:none}.wall main{margin:10px}}
+@media(max-width:520px){header small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}nav{flex:none}.wall #items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(var(--size)*1.1)),1fr))}.wall #items:after{content:none}.wall #items .empty{grid-column:1/-1}.wall #items article{min-width:0;max-width:none}.wall #items .actions{top:5px;right:5px;gap:2px}.wall [data-type=video].pictured .preview:after{top:auto;bottom:50px}nav button{padding:6px 11px}nav span{display:none}.wall #tools{flex-wrap:wrap}#sizer{order:1;width:100%}#sizer input{flex:1}.wall main{margin:10px}}
 @media(prefers-reduced-motion:reduce){.wall #items *{transition:none!important}}
 #items .pictured .preview>svg{display:none}
 /* Logos are often plain black or white, so the backdrop must suit both. */

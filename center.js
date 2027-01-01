@@ -186,7 +186,12 @@ function typeOf(f){
 }
 let filter='all'
 // Show a few rows and add more when the end of the list comes near.
-const page=()=>wall?40:10
+const narrow=matchMedia('(max-width:520px)')
+// Height of a row of thumbnails. Small windows use smaller ones for the same setting.
+const thumbHeight=()=>Math.max(64,$('#size').value*(narrow.matches?0.65:1))
+// Small thumbnails need more entries to fill the window.
+const page=()=>wall?Math.max(40,Math.ceil(innerWidth*innerHeight*1.5/(thumbHeight()**2*1.3))):10
+$('#size').value=localStorage.thumbSize||200
 let shown=page(),hasMore=false
 const nearEnd=new IntersectionObserver(([entry])=>{
   if(!entry.isIntersecting||!hasMore) return
@@ -254,7 +259,24 @@ async function update(){
   nearEnd.unobserve($('#listEnd'))
   nearEnd.observe($('#listEnd'))
 }
+function setSize(){
+  const list=$('#items'),top=$('#tools').getBoundingClientRect().bottom
+  // Keep the entries in view that the user is looking at.
+  const first=scrollY>0&&[...list.children].find(el=>el.getBoundingClientRect().bottom>top)
+  const before=first&&first.getBoundingClientRect().top
+  list.style.setProperty('--size',thumbHeight()+'px')
+  list.classList.toggle('compact',thumbHeight()<128)
+  if(first) scrollBy(0,first.getBoundingClientRect().top-before)
+}
+$('#size').oninput=()=>{
+  localStorage.thumbSize=$('#size').value
+  setSize()
+  shown=Math.max(shown,page())
+  refresh()
+}
+narrow.onchange=setSize
 function setView(){
+  setSize()
   document.body.classList.toggle('wall',wall)
   $('#viewWall').setAttribute('aria-pressed',wall)
   $('#viewList').setAttribute('aria-pressed',!wall)

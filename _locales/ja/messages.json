@@ -182,5 +182,6 @@
   "viewWall": {"message": "ファイル"},
   "openSource": {"message": "元のページを開く"},
   "deleteAll": {"message": "すべて削除"},
-  "deleteAllTitle": {"message": "この $1 個のファイルを削除しますか？"}
+  "deleteAllTitle": {"message": "この $1 個のファイルを削除しますか？"},
+  "thumbSize": {"message": "サムネイルのサイズ"}
 }

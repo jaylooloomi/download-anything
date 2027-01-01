@@ -182,5 +182,6 @@
   "viewWall": {"message": "파일"},
   "openSource": {"message": "원본 페이지 열기"},
   "deleteAll": {"message": "모두 삭제"},
-  "deleteAllTitle": {"message": "이 파일 $1개를 삭제할까요?"}
+  "deleteAllTitle": {"message": "이 파일 $1개를 삭제할까요?"},
+  "thumbSize": {"message": "미리보기 크기"}
 }

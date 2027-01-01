@@ -182,5 +182,6 @@
   "viewWall": {"message": "檔案"},
   "openSource": {"message": "開啟來源網頁"},
   "deleteAll": {"message": "全部刪除"},
-  "deleteAllTitle": {"message": "要刪除這 $1 個檔案嗎？"}
+  "deleteAllTitle": {"message": "要刪除這 $1 個檔案嗎？"},
+  "thumbSize": {"message": "縮圖大小"}
 }

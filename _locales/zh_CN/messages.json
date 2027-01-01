@@ -182,5 +182,6 @@
   "viewWall": {"message": "文件"},
   "openSource": {"message": "打开来源网页"},
   "deleteAll": {"message": "全部删除"},
-  "deleteAllTitle": {"message": "要删除这 $1 个文件吗？"}
+  "deleteAllTitle": {"message": "要删除这 $1 个文件吗？"},
+  "thumbSize": {"message": "缩略图大小"}
 }
