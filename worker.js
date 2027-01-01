@@ -45,10 +45,10 @@ async function crop(tab, rect) {
   await download(url,'PointSave-'+Date.now()+'.png')
 }
 
-async function openVideo(href){
+async function openVideo(href,tabId){
   const id=pointSaveVideoId(href)
   if(!id) throw Error('無法識別影片網址')
-  await chrome.tabs.create({url:chrome.runtime.getURL('youtube.html')+'#'+id})
+  await chrome.tabs.create({url:chrome.runtime.getURL('youtube.html')+'?source='+tabId+'#'+id})
 }
 async function center(url){
   const key=crypto.randomUUID()
@@ -71,7 +71,7 @@ chrome.contextMenus.onClicked.addListener((info,tab)=>{
   if(info.menuItemId==='center') return center()
   if(info.menuItemId==='hls') return center(info.linkUrl)
   if(info.menuItemId==='save' && info.mediaType==='video' && pointSaveVideoId(info.frameUrl||info.pageUrl))
-    return openVideo(info.frameUrl||info.pageUrl)
+    return openVideo(info.frameUrl||info.pageUrl,tab.id)
   if(info.menuItemId==='save'&&info.srcUrl) return run(tab,info.srcUrl,info.frameId)
   return run(tab)
 })
@@ -84,7 +84,7 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
   }
   if(!sender.tab) return
   const task=async()=>{
-    if(msg.youtube) return openVideo(sender.url)
+    if(msg.youtube) return openVideo(sender.url,sender.tab.id)
     if(msg.rect){
       if(sender.frameId!==0) throw Error('請從最外層網頁框選')
       return crop(sender.tab,msg.rect)

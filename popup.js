@@ -24,7 +24,7 @@ async function act(card,type){
   card.working=true
   try{
     if(type==='save' && item.youtube){
-      return await chrome.tabs.create({url:chrome.runtime.getURL('youtube.html')+'#'+item.youtube})
+      return await chrome.tabs.create({url:chrome.runtime.getURL('youtube.html')+'?source='+item.tabId+'#'+item.youtube})
     }
     if(type==='visit'||(type==='save' && item.mode==='visit')) return await visit(item)
     if(type==='save') await chrome.scripting.executeScript({target,files:['picker.js']})

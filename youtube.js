@@ -2,10 +2,11 @@ const id=location.hash.slice(1)
 const $=sel=>document.querySelector(sel)
 const limit=512*1024*1024
 const button=$('#download'),cancel=$('#cancel'),progress=$('progress')
-let selected,worker,timer,downloadId,url
+let selected,worker,timer,elapsed,downloadId,url,pageResult
 const controller=new AbortController()
 function status(text){$('#status').textContent=text}
 function stop(){
+  clearInterval(elapsed)
   clearTimeout(timer)
   worker?.terminate()
   controller.abort()
@@ -13,6 +14,7 @@ function stop(){
 }
 function fail(text){
   stop()
+  $('#more').hidden=true
   status(text)
   progress.hidden=true
   button.disabled=true
@@ -24,7 +26,7 @@ cancel.onclick=()=>{
   if(downloadId!=null) chrome.downloads.cancel(downloadId).catch(()=>{})
   fail('已取消')
 }
-function choose(formats){
+function available(formats){
   const tracks=formats.filter(f=>{
     try{
       const u=new URL(f.url)
@@ -44,6 +46,9 @@ function choose(formats){
     if((choices.get(v.height)?.score??-1)<score)
       choices.set(v.height,{v,a,bytes,score})
   }
+  return choices
+}
+function choose(choices){
   if(!choices.size) return fail('找不到可直接下載的 MP4 影音組合。此影片可能只有受限或分段來源。')
   const list=$('#choices')
   for(const [height,item] of [...choices].sort((a,b)=>b[0]-a[0])){
@@ -66,18 +71,98 @@ function choose(formats){
   if(first) first.click()
   else fail('所有畫質均超過 512 MiB。')
 }
-function inspect(){
+// Inspect metadata for the requested video only. Never evaluate page scripts.
+function pageFormats(id){
+  if(!/(^|\.)youtube(?:-nocookie)?\.com$/.test(location.hostname)) return
+  for(const script of document.scripts){
+    const text=script.textContent.trimStart()
+    const match=text.match(/^(?:var\s+)?ytInitialPlayerResponse\s*=\s*/)
+    if(!match) continue
+    let data
+    try{data=JSON.parse(text.slice(match[0].length).split(/;\s*(?:var |window\.|$)/,1)[0])}catch{continue}
+    if(data.videoDetails?.videoId!==id || data.videoDetails.isLiveContent ||
+       data.playabilityStatus?.status!=='OK') continue
+    const {formats=[],adaptiveFormats=[]}=data.streamingData||{}
+    const tracks=[]
+    for(const f of [...formats,...adaptiveFormats]){
+      if(!f.url || f.drmFamilies || f.signatureCipher || f.cipher || f.isDrc) continue
+      const type=f.mimeType||''
+      const audio=type.startsWith('audio/mp4')
+      if(!audio && !type.startsWith('video/mp4')) continue
+      const codec=type.match(/codecs="([^"]+)"/)?.[1]||''
+      const acodec=codec.split(',').map(c=>c.trim()).find(c=>c.startsWith('mp4a'))
+      if(audio && !acodec) continue
+      tracks.push({url:f.url,ext:audio?'m4a':'mp4',height:f.height,fps:f.fps,
+        vcodec:audio?'none':codec.split(',')[0],acodec:acodec||'none',
+        filesize:Number(f.contentLength)||0,tbr:f.bitrate/1000,
+        language_preference:f.audioTrack?.audioIsDefault?1:0})
+    }
+    return {title:data.videoDetails.title,formats:tracks}
+  }
+}
+async function inspect(skipPage=false){
   if(!/^[\w-]{11}$/.test(id)) return fail('影片網址無效')
-  worker=new Worker('extract.js',{type:'module'})
-  timer=setTimeout(()=>fail('讀取影片逾時，請稍後再試。'),120000)
-  worker.onerror=()=>fail('載入 yt-dlp 失敗，請確認安裝套件完整。')
-  worker.onmessage=({data})=>{
-    if(data.stage) return status(data.stage)
+  const start=performance.now()
+  let current
+  function stage(step,text){
     clearTimeout(timer)
-    worker.terminate()
-    if(data.error) return fail(data.error)
+    current=()=>status(step+'/4　'+text+' · '+Math.floor((performance.now()-start)/1000)+' 秒')
+    current()
+    timer=setTimeout(()=>lookupError('步驟 '+step+' 逾時，請稍後再試。'),step===4?45000:60000)
+  }
+  function finish(){
+    clearTimeout(timer)
+    clearInterval(elapsed)
+    worker?.terminate()
+  }
+  elapsed=setInterval(()=>current(),1000)
+  stage(1,'正在檢查影片頁面')
+  const tabId=Number(new URLSearchParams(location.search).get('source'))
+  if(!skipPage && tabId>0 && chrome.scripting){
+    try{
+      const frames=await Promise.race([
+        chrome.scripting.executeScript({target:{tabId,allFrames:true},func:pageFormats,args:[id]}),
+        new Promise(resolve=>setTimeout(()=>resolve([]),1400))
+      ])
+      if(controller.signal.aborted) return
+      for(const {result} of frames){
+        if(!result?.formats?.length) continue
+        const choices=available(result.formats)
+        if(![...choices.values()].some(x=>x.bytes<=limit)) continue
+        finish()
+        pageResult=result
+        $('#title').textContent=result.title
+        choose(choices)
+        $('#more').hidden=false
+        $('#more').onclick=()=>{
+          $('#more').hidden=true
+          $('#choices').replaceChildren()
+          button.disabled=true
+          progress.hidden=false
+          inspect(true)
+        }
+        return
+      }
+    }catch{} // A navigation or a closed source tab still permits a fresh lookup.
+  }
+  if(controller.signal.aborted) return
+  function lookupError(text){
+    if(!pageResult) return fail(text)
+    finish()
+    choose(available(pageResult.formats))
+    status(text+' 已保留原先的畫質。')
+  }
+  stage(2,'正在啟動下載元件')
+  try{worker=new Worker('extract.js',{type:'module'})}
+  catch{return lookupError('無法啟動下載元件，請重新載入外掛。')}
+  worker.onerror=()=>lookupError('載入 yt-dlp 失敗，請確認安裝套件完整。')
+  worker.onmessage=({data})=>{
+    if(controller.signal.aborted) return
+    if(data.stage) return stage(data.step,data.stage)
+    finish()
+    if(data.error) return lookupError(data.error)
     $('#title').textContent=data.title
-    choose(data.formats)
+    choose(available([...(pageResult?.formats||[]),...data.formats]))
   }
   worker.postMessage(id)
 }
@@ -129,6 +214,7 @@ async function merge(v,a){
   })
 }
 button.onclick=async()=>{
+  $('#more').hidden=true
   button.disabled=true
   for(const option of $('#choices').children) option.disabled=true
   progress.hidden=false
