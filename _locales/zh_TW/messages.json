@@ -146,5 +146,7 @@
   "areaTooSmall": {"message": "選取範圍太小"},
   "shareThisTab": {"message": "請選擇目前分頁"},
   "recordFailed": {"message": "錄影未啟動，請允許分享目前分頁。$1"},
-  "fileRemoved": {"message": "檔案已移除"}
+  "fileRemoved": {"message": "檔案已移除"},
+  "convertingMp4": {"message": "正在轉成 MP4…"},
+  "keptTs": {"message": "已存成 TS，這個影片的格式無法放進 MP4，可用 VLC 播放"}
 }

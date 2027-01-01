@@ -146,5 +146,7 @@
   "areaTooSmall": {"message": "The selected area is too small."},
   "shareThisTab": {"message": "Choose the current tab."},
   "recordFailed": {"message": "Recording did not start. Allow sharing of this tab. $1"},
-  "fileRemoved": {"message": "File removed"}
+  "fileRemoved": {"message": "File removed"},
+  "convertingMp4": {"message": "Converting to MP4…"},
+  "keptTs": {"message": "Saved as TS because MP4 can't hold this format. VLC can play it."}
 }

@@ -1,7 +1,7 @@
 const id=location.hash.slice(1)
 const $=sel=>document.querySelector(sel)
 const button=$('#download'),cancel=$('#cancel'),progress=$('progress')
-let selected,worker,elapsed,downloadId,url,folder,release,busy=false
+let selected,worker,elapsed,downloadId,url,folder,busy=false
 const controller=new AbortController()
 const {signal}=controller
 const wait=ms=>new Promise(done=>setTimeout(done,ms))
@@ -10,18 +10,6 @@ const human=bytes=>bytes>=2**30?(bytes/2**30).toFixed(2)+' GiB':(bytes/2**20).to
 function status(text){$('#status').textContent=text}
 addEventListener('beforeunload',event=>{if(busy) event.preventDefault()})
 
-// Each job keeps its tracks in a private folder, guarded by a lock so that
-// another tab can clear leftovers of a closed or crashed page.
-async function storage(){
-  const root=await navigator.storage.getDirectory()
-  const jobs=await root.getDirectoryHandle('jobs',{create:true})
-  for await(const name of jobs.keys())
-    await navigator.locks.request(name,{ifAvailable:true},lock=>lock&&jobs.removeEntry(name,{recursive:true})).catch(()=>{})
-  const name='job-'+crypto.randomUUID()
-  await new Promise((ready,reject)=>navigator.locks.request(name,()=>new Promise(done=>{release=done;ready()})).catch(reject))
-  const handle=await jobs.getDirectoryHandle(name,{create:true})
-  return {file:track=>handle.getFileHandle(track,{create:true}),clear:()=>jobs.removeEntry(name,{recursive:true})}
-}
 async function stop(){
   busy=false
   clearInterval(elapsed)
@@ -30,8 +18,7 @@ async function stop(){
   if(url) URL.revokeObjectURL(url)
   const old=folder
   url=folder=undefined
-  await old?.clear().catch(()=>{})
-  release?.()
+  await old?.clear()
 }
 function fail(text){
   stop()
@@ -206,7 +193,7 @@ button.onclick=async()=>{
     const {v,a,bytes}=selected
     const {quota,usage}=await navigator.storage.estimate()
     if(bytes>quota-usage) throw Error(t('diskFull'))
-    folder=await storage()
+    folder=await jobStorage()
     let done=0,shown=0
     const start=performance.now()
     const advance=count=>{

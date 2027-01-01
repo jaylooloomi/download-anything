@@ -1,4 +1,4 @@
-# PointSave 2.2 · Download Anything
+# PointSave 2.3 · Download Anything
 
 ## 看得到，就能下載。
 
@@ -81,7 +81,7 @@
 | 想做什麼 | 怎麼操作 |
 | --- | --- |
 | 一次儲存整頁圖片 | 點「批次存圖」。外掛會下載本頁 `img` 元素的目前來源，排除重複網址。Chrome 可能會詢問多檔下載權限。 |
-| 下載串流影片 | 先播放影片，再點「媒體」確認來源。也可在 M3U8 連結上按右鍵選「下載（.m3u8）」。 |
+| 下載串流影片 | 先播放影片，再點「媒體」確認來源。也可在 M3U8 連結上按右鍵選「下載（.mp4）」。 |
 | 擷取部分畫面 | 按住滑鼠左鍵拖曳框選範圍，放開後點「下載（.png）」。 |
 | 錄下接下來的片段 | 點「錄影」，點選或框選區域，分享**目前分頁**。按 Esc 或停止分享即可儲存 WebM。 |
 
@@ -90,7 +90,7 @@
 
 - **來源與 Blob**　「媒體」會掃描頁面元素與瀏覽器保留的資源紀錄，可能包含廣告或其他影片。一般 Blob 可直接儲存。影片 Blob 無法讀取時，會列出播放器提供的來源或 M3U8。失效的圖片 Blob 會嘗試讀取來源或轉存 PNG。跨框架、已釋放或未保留的來源可能找不到。
 - **影片面板**　「來源」在原分頁列出候選連結。「錄製」會切回原分頁，確認後才開始錄影。「前往」可回到無法直接操作的播放器。
-- **HLS**　多種畫質會開啟新分頁供選擇，單一畫質自動合併。保持分頁開啟直到完成。未加密隨選影片依原始容器輸出 TS 或分段 MP4，TS 可用 VLC 播放。合併使用記憶體，總量上限 1 GiB。直播、加密或 DRM、音畫分離、時間軸中斷及部分需登入的串流不支援。
+- **HLS**　多種畫質會開啟新分頁供選擇，單一畫質自動合併。保持分頁開啟直到完成。未加密隨選影片會在 Chrome 內直接存成 MP4，不重新編碼。少數 MP4 無法容納的編碼會保留為 TS，可用 VLC 播放。合併使用記憶體，總量上限 1 GiB。直播、加密或 DRM、音畫分離、時間軸中斷及部分需登入的串流不支援。
 - **錄影**　僅適用於支援螢幕分享的安全頁面。錄影只包含開始錄製後的內容，分享音訊會包含整個分頁的聲音。錄製期間請保持分頁可見，避免縮放、捲動或調整視窗大小。錄影暫存於記憶體，適合短片。
 
 </details>
@@ -114,10 +114,10 @@ PointSave 2.1.0 於 2027 年 1 月 2 日在 Windows 11 的 Google Chrome 159.0.8
 | y8iD9BsZ4f8 | 2160p AV1 + AAC | 64.3 MiB | 542.9 秒 | 23 秒（期間注入 403 與斷線） |
 | y8iD9BsZ4f8 | 360p，經 yt-dlp 備援 | 11.3 MiB | 542.9 秒 | 3 秒 |
 
-2.2.0 再次從兩支影片下載成功，並補測錄影、截圖、批次存圖及五種語言的介面。以上檔案均經 FFmpeg 完整解碼且沒有錯誤。完整紀錄見 [2.2.0 驗證報告](docs/verification-2.2.0.md) 與 [2.1.0 驗證報告](docs/verification-2.1.0.md)。
+2.2.0 再次從兩支影片下載成功，並補測錄影、截圖、批次存圖及五種語言的介面。以上檔案均經 FFmpeg 完整解碼且沒有錯誤。完整紀錄見 [2.3.0 驗證報告](docs/verification-2.3.0.md)、[2.2.0 驗證報告](docs/verification-2.2.0.md) 與 [2.1.0 驗證報告](docs/verification-2.1.0.md)。
 
 ## 開發與離線測試
 
 使用 Python 3.11 以上和 Node.js 20 以上執行 `python build.py`，從鎖定版本的 npm 和 PyPI 建立安裝 ZIP。已附上 vendor 目錄的版本可直接載入，不需執行建置。第三方授權與來源列於 [NOTICE.md](NOTICE.md)。
 
-測試需要 FFmpeg 與 ffprobe。執行 `node tests/startup.cjs`（畫質查詢）與 `node tests/remux.cjs`（影音合併）與 `node tests/locales.cjs`（翻譯完整性）。另安裝 Python Playwright 與 Chrome 後，可執行 `python tests/offline.py`。測試在暫存資料夾將網路請求導向本機樣本，不連線到 YouTube，不修改發布程式。
+測試需要 FFmpeg 與 ffprobe。執行 `node tests/startup.cjs`（畫質查詢）與 `node tests/remux.cjs`（影音合併）與 `node tests/locales.cjs`（翻譯完整性）與 `node tests/convert.cjs`（HLS 轉 MP4）。另安裝 Python Playwright 與 Chrome 後，可執行 `python tests/offline.py`。測試在暫存資料夾將網路請求導向本機樣本，不連線到 YouTube，不修改發布程式。

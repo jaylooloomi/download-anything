@@ -140,7 +140,7 @@ globalThis.pointSave = function(src,quick){
           const types=await Promise.all(children.map(v=>probe(new URL(v,response.url),false)))
           return types.every(v=>v===types[0])?types[0]:undefined
         }
-        if(/^#EXTINF:/m.test(text)) return /^#EXT-X-MAP:/m.test(text)?'mp4':'ts'
+        if(/^#EXTINF:/m.test(text)) return 'mp4'
       }
       return probe(url,true)
     }

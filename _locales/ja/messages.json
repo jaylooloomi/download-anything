@@ -146,5 +146,7 @@
   "areaTooSmall": {"message": "選択範囲が小さすぎます。"},
   "shareThisTab": {"message": "現在のタブを選んでください。"},
   "recordFailed": {"message": "録画を開始できませんでした。このタブの共有を許可してください。$1"},
-  "fileRemoved": {"message": "ファイルは削除済み"}
+  "fileRemoved": {"message": "ファイルは削除済み"},
+  "convertingMp4": {"message": "MP4 に変換中…"},
+  "keptTs": {"message": "この動画の形式は MP4 に対応していないため TS で保存しました。VLC で再生できます。"}
 }

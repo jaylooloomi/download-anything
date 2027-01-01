@@ -41,7 +41,7 @@ class Fixture(SimpleHTTPRequestHandler):
         self.do_GET()
 
 def prepare(folder):
-    for name in ['youtube.html','chrome.css','pages.css','youtube.css','48.png','extract.py','innertube.js','remux.js','i18n.js','history.js']:
+    for name in ['youtube.html','chrome.css','pages.css','youtube.css','48.png','extract.py','innertube.js','remux.js','i18n.js','history.js','storage.js']:
         shutil.copy(root/name,folder)
     shutil.copytree(root/'vendor',folder/'vendor')
     # Redirect only the two network boundaries inside the temporary test copy.

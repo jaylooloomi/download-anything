@@ -90,7 +90,11 @@ async function refresh(){
 }
 refresh()
 setInterval(refresh,2000)
+let busy=false
+addEventListener('beforeunload',event=>{if(busy) event.preventDefault()})
 async function start(url,info){
+  let folder,link
+  busy=true
   $('#task').hidden=false
   const controller=new AbortController()
   const signal=controller.signal
@@ -110,19 +114,42 @@ async function start(url,info){
       $('progress').value=n/total
       status(t('mergedSegments',n,total,(size/1048576).toFixed(1)))
     },signal)
-    const link=URL.createObjectURL(result.blob)
-    const id=await chrome.downloads.download({url:link,filename:'PointSave-'+Date.now()+'.'+result.ext})
+    status(t('convertingMp4'))
+    $('progress').value=0
+    folder=await jobStorage()
+    let {blob,ext}=result,converted=false
+    try{
+      const handle=await folder.file('output')
+      const writable=await handle.createWritable()
+      converted=await convertToMp4(blob,writable,part=>{$('progress').value=part},signal)
+      if(converted){
+        blob=new Blob([await handle.getFile()],{type:'video/mp4'})
+        ext='mp4'
+      }else await writable.abort()
+    }catch(e){
+      if(signal.aborted) throw e
+      console.warn('PointSave convert:',e.message)
+    }
+    $('#abort').parentElement.hidden=true
+    link=URL.createObjectURL(blob)
+    const id=await chrome.downloads.download({url:link,filename:'PointSave-'+Date.now()+'.'+ext})
     await remember(id,info)
     status(t('handedToChrome'))
-    const timer=setInterval(async()=>{
-      const [file]=await chrome.downloads.search({id})
-      if(file?.state==='in_progress') return
-      clearInterval(timer)
-      URL.revokeObjectURL(link)
-      status(file?.state==='complete'?t('downloadDone'):t('downloadStopped'))
-    },700)
+    let file
+    do{
+      await new Promise(done=>setTimeout(done,700));
+      [file]=await chrome.downloads.search({id})
+    }while(file?.state==='in_progress')
+    status(file?.state!=='complete'?t('downloadStopped'):ext==='ts'?t('keptTs'):t('downloadDone'))
   }catch(e){status(signal.aborted?t('cancelled'):e.message)}
-  finally{$('#abort').parentElement.hidden=true;$('#choices').replaceChildren();$('progress').hidden=true}
+  finally{
+    $('#abort').parentElement.hidden=true
+    $('#choices').replaceChildren()
+    $('progress').hidden=true
+    if(link) URL.revokeObjectURL(link)
+    await folder?.clear()
+    busy=false
+  }
 }
 async function init(){
   const key=location.hash.slice(1)

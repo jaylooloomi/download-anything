@@ -5,7 +5,7 @@ chrome.runtime.onInstalled.addListener(async () => {
   chrome.contextMenus.create({id:'save', title:t('download'), contexts:['video','image','audio']})
   chrome.contextMenus.create({id:'pick', title:t('menuPick'), contexts:['all']})
   chrome.contextMenus.create({id:"center",title:t('downloadCenter'),contexts:["all"]})
-  chrome.contextMenus.create({id:"hls",title:t('downloadAs','m3u8'),contexts:["link"],targetUrlPatterns:["*://*/*.m3u8*","*://*/*.M3U8*"]})
+  chrome.contextMenus.create({id:"hls",title:t('downloadAs','mp4'),contexts:["link"],targetUrlPatterns:["*://*/*.m3u8*","*://*/*.M3U8*"]})
 })
 
 async function notice(tab, message) {
