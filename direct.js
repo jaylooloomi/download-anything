@@ -8,5 +8,5 @@ window.addEventListener('contextmenu', event => {
   if (!url || !/^(https?:|blob:|data:(image|audio|video)\/)/i.test(url)) return
   event.preventDefault()
   event.stopImmediatePropagation()
-  globalThis.pointSave(null, {url, x:event.clientX, y:event.clientY})
+  globalThis.pointSave(null, {url, el:media, x:event.clientX, y:event.clientY})
 }, true)

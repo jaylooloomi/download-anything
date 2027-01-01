@@ -149,11 +149,56 @@ globalThis.pointSave = function(src,quick){
       local(blob,'PointSave-'+Date.now()+'.'+ext)
     }else await send({url,center:hls(url)})
   }
-  async function save(url){
+  function elementFor(url){
+    return [...document.querySelectorAll('video,audio,img')].find(el=>(el.currentSrc||el.src)===url)
+  }
+  function imageSource(el){
+    if(el?.tagName!=='IMG') return
+    const original=el.dataset.canonicalSrc
+    if(location.hostname==='github.com' && /^https:\/\/[^?#]+\.(png|jpe?g|webp|gif|avif)(?:[?#]|$)/i.test(original)) return original
+    if(/^https?:/.test(el.src)) return el.src
+  }
+  async function recoverImage(el,url){
+    if((el.currentSrc||el.src)!==url) throw Error('圖片已變更，請重新選取')
+    const original=imageSource(el)
+    if(original) return file(original)
+    if(!el.naturalWidth) throw Error('尚未載入圖片')
+    const canvas=document.createElement('canvas')
+    canvas.width=el.naturalWidth
+    canvas.height=el.naturalHeight
+    canvas.getContext('2d').drawImage(el,0,0)
+    const png=await new Promise(resolve=>canvas.toBlob(resolve))
+    if(!png) throw Error('圖片轉存失敗')
+    local(png,'PointSave-'+Date.now()+'.png')
+  }
+  function mediaFallback(el){
+    const youtube=/(^|\.)youtube(?:-nocookie)?\.com$/.test(location.hostname)
+    const video=el?.tagName==='VIDEO'
+    const sources=[...el?.querySelectorAll('source[src]')||[]].map(node=>node.src)
+      .filter(link=>/^https?:/.test(link))
+    const links=[...new Set([...sources,...resources().filter(hls)])]
+    if(links.length) return list(links,'無法直接讀取 Blob，請確認候選來源')
+    panel(video?(youtube?'已偵測到 YouTube 影片':'已偵測到影片'):'無法直接下載此媒體')
+    const note=document.createElement('p')
+    note.textContent='播放器的 Blob 無法直接讀取，也沒找到可下載的檔案或 M3U8。分段播放的影片可能沒有單一 MP4 網址。'
+    menu.append(note)
+    if(video && window.top===window && navigator.mediaDevices?.getDisplayMedia){
+      btn(menu,'錄製播放區域（WebM）',()=>{
+        area=rect(el.getBoundingClientRect())
+        return record()
+      })
+      menu.append('請分享目前分頁，按 Esc 結束。只會錄下接下來播放的內容。')
+    }
+    btn(menu,'關閉',close)
+  }
+  async function save(url,el=elementFor(url)){
     try{await file(url);done(hls(url)?'請在下載管理中心查看串流':'已送出下載，請查看 Chrome 下載清單')}
     catch(e){
-      if(url.startsWith('blob:')) list(resources().filter(hls),'Blob 無法讀取，請確認串流來源')
-      else done(e.message)
+      if(!url.startsWith('blob:')) return done(e.message)
+      if(el?.tagName==='IMG'){
+        try{await recoverImage(el,url);done('已送出圖片下載')}
+        catch{done('無法讀取原圖，請重新載入或框選截圖')}
+      }else mediaFallback(el)
     }
   }
   async function batch(){
@@ -216,7 +261,7 @@ globalThis.pointSave = function(src,quick){
     menu.className='single'
     menu.replaceChildren()
     bar.hidden=true
-    btn(menu,item.url?'下載':'下載（.png）',item.url?()=>save(item.url):async()=>{
+    btn(menu,item.url?'下載':'下載（.png）',item.url?()=>save(item.url,item.el):async()=>{
       events.abort()
       ring.hidden=menu.hidden=bar.hidden=true
       await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)))
@@ -228,7 +273,13 @@ globalThis.pointSave = function(src,quick){
     menu.style.top=Math.max(2,Math.min(y+6,innerHeight-56))+'px'
     if(item.url) format(item.url).then(ext=>{
       if(ext) button.textContent='下載（.'+ext+'）'
-    }).catch(()=>{})
+    }).catch(async()=>{
+      if(item.url.startsWith('blob:') && item.el?.tagName==='IMG'){
+        const original=imageSource(item.el)
+        const ext=original?await format(original):'png'
+        if(ext) button.textContent='下載（.'+ext+'）'
+      }
+    })
 
   }
   async function record(){
