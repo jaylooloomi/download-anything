@@ -71,6 +71,14 @@ async function run(tab,url,frameId=0){
     await chrome.scripting.executeScript({target,func:src=>globalThis.pointSave(src),args:[url||null]})
   }catch{await notice(tab,t('pageBlocked'))}
 }
+// Files saved by a page do not carry the extension's id, so match the announced address.
+chrome.downloads.onCreated.addListener(async item=>{
+  const key='local-'+item.url
+  const info=item.url.startsWith('blob:') && (await chrome.storage.session.get(key))[key]
+  if(!info) return
+  await remember(item.id,info)
+  await chrome.storage.session.remove(key)
+})
 chrome.commands.onCommand.addListener((name,tab)=>{if(name==='picker' && tab) run(tab)})
 chrome.contextMenus.onClicked.addListener((info,tab)=>{
   if(info.menuItemId==='center') return center()
@@ -95,6 +103,7 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
       return crop(sender.tab,msg.rect)
     }
     const info={thumb:msg.thumb,site:new URL(sender.tab.url).hostname}
+    if(msg.local) return chrome.storage.session.set({['local-'+msg.local]:info})
     if(msg.center) return center(msg.url,info)
     return download(msg.url,undefined,info)
   }

@@ -27,7 +27,6 @@
   "mergeProgress": {"message": "병합 진행률"},
   "cancelMerge": {"message": "병합 취소"},
   "recentDownloads": {"message": "최근 다운로드"},
-  "centerHint": {"message": "Blob 및 녹화 파일은 Chrome 다운로드 목록에서 확인하세요."},
   "downloading": {"message": "다운로드 중"},
   "interrupted": {"message": "중단됨"},
   "noRecent": {"message": "최근 다운로드 기록이 없습니다"},

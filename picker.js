@@ -64,10 +64,12 @@ globalThis.pointSave = function(src,quick){
     const reply=await chrome.runtime.sendMessage(msg)
     if(reply.error) throw Error(reply.error)
   }
-  function local(blob,name){
+  // The page saves its own blobs. Announcing them first lets the download center list them.
+  async function local(blob,name,el){
     const a=document.createElement('a')
     a.href=URL.createObjectURL(blob)
     a.download=name
+    await send({local:a.href,thumb:preview(el)}).catch(()=>{})
     a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),60000)
   }
@@ -152,7 +154,7 @@ globalThis.pointSave = function(src,quick){
   }
   // A small picture for the download center. Cross-origin media can't be drawn.
   function preview(el){
-    const width=el?.videoWidth||el?.naturalWidth,height=el?.videoHeight||el?.naturalHeight
+    const width=el?.videoWidth||el?.naturalWidth||el?.width,height=el?.videoHeight||el?.naturalHeight||el?.height
     if(width&&height&&(el.tagName!=='VIDEO'||el.readyState>=2)){
       try{
         const canvas=document.createElement('canvas'),scale=Math.min(1,192/width,192/height)
@@ -174,7 +176,7 @@ globalThis.pointSave = function(src,quick){
       const blob=await r.blob()
       if(!blob.size) throw Error(t('blobEmpty'))
       const ext=mimeExt(blob.type)||'bin'
-      local(blob,'PointSave-'+Date.now()+'.'+ext)
+      await local(blob,'PointSave-'+Date.now()+'.'+ext,el)
     }else await send({url,center:hls(url),thumb:preview(el||document.querySelector('video'))})
   }
   function elementFor(url){
@@ -197,7 +199,7 @@ globalThis.pointSave = function(src,quick){
     canvas.getContext('2d').drawImage(el,0,0)
     const png=await new Promise(resolve=>canvas.toBlob(resolve))
     if(!png) throw Error(t('imageFailed'))
-    local(png,'PointSave-'+Date.now()+'.png')
+    await local(png,'PointSave-'+Date.now()+'.png',el)
   }
   function mediaFallback(el){
     const youtube=/(^|\.)youtube(?:-nocookie)?\.com$/.test(location.hostname)
@@ -345,7 +347,7 @@ globalThis.pointSave = function(src,quick){
       const chunks=[]
       recorder.ondataavailable=e=>{if(e.data.size) chunks.push(e.data)}
       recorder.onstop=()=>{
-        if(chunks.length) local(new Blob(chunks,{type:'video/webm'}),'PointSave-'+Date.now()+'.webm')
+        if(chunks.length) local(new Blob(chunks,{type:'video/webm'}),'PointSave-'+Date.now()+'.webm',canvas)
         close()
       }
       const stop=()=>{if(recorder.state==='recording') recorder.stop()}

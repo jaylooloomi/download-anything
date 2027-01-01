@@ -27,7 +27,6 @@
   "mergeProgress": {"message": "合併進度"},
   "cancelMerge": {"message": "取消合併"},
   "recentDownloads": {"message": "近期下載"},
-  "centerHint": {"message": "Blob 和錄影檔案請到 Chrome 下載清單查看。"},
   "downloading": {"message": "下載中"},
   "interrupted": {"message": "已中斷"},
   "noRecent": {"message": "近期沒有外掛下載紀錄"},

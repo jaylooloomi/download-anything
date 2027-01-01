@@ -60,19 +60,24 @@ function updateRow(row,f){
   }else if(f.state==='complete'&&!removed) button(row.actions,t('showFile'),()=>chrome.downloads.show(f.id))
 }
 async function refresh(){
+  const known=new Set(await chrome.storage.local.getKeys())
   const files=(await chrome.downloads.search({orderBy:['-startTime'],limit:200}))
-    .filter(f=>f.byExtensionId===chrome.runtime.id).slice(0,40)
+    .filter(f=>f.byExtensionId===chrome.runtime.id||known.has('download-'+f.id)).slice(0,40)
   const list=$('#items')
   for(const [id,row] of rows) if(!files.some(f=>f.id===id)){row.node.remove();rows.delete(id)}
-  const fresh=files.filter(f=>!rows.has(f.id))
+  // A preview may be stored just after its row first appeared.
+  const fresh=files.filter(f=>!rows.has(f.id)||!rows.get(f.id).known&&known.has('download-'+f.id))
   if(fresh.length){
     const stored=await chrome.storage.local.get(fresh.map(f=>'download-'+f.id))
-    for(const f of fresh.reverse()){
-      if(rows.has(f.id)) continue
-      const row=createRow(f,stored['download-'+f.id])
-      rows.set(f.id,row)
-      list.prepend(row.node)
+    for(const f of fresh){
+      rows.get(f.id)?.node.remove()
+      const info=stored['download-'+f.id]
+      rows.set(f.id,{...createRow(f,info),known:!!info})
     }
+    files.forEach((f,i)=>{
+      const {node}=rows.get(f.id)
+      if(list.children[i]!==node) list.insertBefore(node,list.children[i]||null)
+    })
   }
   for(const f of files) updateRow(rows.get(f.id),f)
   let empty=list.querySelector('.empty')

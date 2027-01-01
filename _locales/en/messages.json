@@ -27,7 +27,6 @@
   "mergeProgress": {"message": "Merge progress"},
   "cancelMerge": {"message": "Cancel merge"},
   "recentDownloads": {"message": "Recent downloads"},
-  "centerHint": {"message": "Blob files and recordings are listed in Chrome's own downloads page."},
   "downloading": {"message": "Downloading"},
   "interrupted": {"message": "Interrupted"},
   "noRecent": {"message": "No recent downloads from PointSave"},

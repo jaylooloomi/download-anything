@@ -27,7 +27,6 @@
   "mergeProgress": {"message": "結合の進行状況"},
   "cancelMerge": {"message": "結合をキャンセル"},
   "recentDownloads": {"message": "最近のダウンロード"},
-  "centerHint": {"message": "Blob と録画のファイルは Chrome のダウンロード一覧で確認できます。"},
   "downloading": {"message": "ダウンロード中"},
   "interrupted": {"message": "中断"},
   "noRecent": {"message": "最近のダウンロードはありません"},
