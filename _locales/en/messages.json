@@ -146,9 +146,16 @@
   "areaTooSmall": {"message": "The selected area is too small."},
   "shareThisTab": {"message": "Choose the current tab."},
   "recordFailed": {"message": "Recording did not start. Allow sharing of this tab. $1"},
-  "fileRemoved": {"message": "File removed"},
   "convertingMp4": {"message": "Converting to MP4…"},
   "keptTs": {"message": "Saved as TS because MP4 can't hold this format. VLC can play it."},
   "openFile": {"message": "Open"},
-  "gotPage": {"message": "The site sent a web page instead of a media file, so it was cancelled. Play the video, then pick a source under Media"}
+  "gotPage": {"message": "The site sent a web page instead of a media file, so it was cancelled. Play the video, then pick a source under Media"},
+  "filterLabel": {"message": "Filter by type"},
+  "filterAll": {"message": "All"},
+  "filterVideo": {"message": "Videos"},
+  "filterImage": {"message": "Images"},
+  "filterAudio": {"message": "Audio"},
+  "filterOther": {"message": "Other"},
+  "maybeAds": {"message": "Likely ads"},
+  "shortCount": {"message": "$1 s or less · $2"}
 }

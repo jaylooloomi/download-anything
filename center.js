@@ -41,17 +41,16 @@ function createRow(f,info){
 }
 function updateRow(row,f){
   const file=f.filename.split(/[\\/]/).pop()
-  const removed=f.state==='complete'&&!f.exists
-  const key=[file,f.state,f.paused,f.bytesReceived,removed].join('|')
+  const key=[file,f.state,f.paused,f.bytesReceived].join('|')
   if(row.key===key) return
   row.key=key
   row.name.textContent=row.name.title=file||t('downloading')
   const active=f.state==='in_progress'
-  const state=removed?t('fileRemoved'):f.state==='interrupted'?t('interrupted'):active?t(f.paused?'paused':'downloading'):''
+  const state=f.state==='interrupted'?t('interrupted'):active?t(f.paused?'paused':'downloading'):''
   const total=active&&f.totalBytes>0?' / '+size(f.totalBytes):''
   row.meta.textContent=[state,dates.format(new Date(f.startTime)),size(f.bytesReceived)+total,
     file.match(/\.(\w{1,5})$/)?.[1].toUpperCase(),row.site].filter(Boolean).join(' · ')
-  const mode=[f.state,f.paused,removed].join()
+  const mode=[f.state,f.paused].join()
   if(row.mode===mode) return
   row.mode=mode
   row.actions.replaceChildren()
@@ -60,7 +59,7 @@ function updateRow(row,f){
   if(active){
     button(row.actions,f.paused?t('resume'):t('pause'),()=>chrome.downloads[f.paused?'resume':'pause'](f.id))
     button(row.actions,t('cancel'),()=>chrome.downloads.cancel(f.id))
-  }else if(f.state==='complete'&&!removed){
+  }else if(f.state==='complete'){
     // Without an extension the system can't tell which app to use.
     if(/\.\w{1,5}$/.test(file)){
       const open=()=>chrome.downloads.open(f.id).catch(e=>{row.meta.textContent=e.message})
@@ -71,10 +70,43 @@ function updateRow(row,f){
     button(row.actions,t('showFile'),()=>chrome.downloads.show(f.id))
   }
 }
-async function refresh(){
+const types={
+  video:/^(mp4|webm|m4v|mov|mkv|avi|ts|m2ts|ogv|flv|3gp)$/,
+  image:/^(jpe?g|jfif|png|webp|avif|svg|bmp|gif|ico|tiff?|heic)$/,
+  audio:/^(mp3|m4a|ogg|oga|wav|flac|aac|opus|weba)$/
+}
+function typeOf(f){
+  const ext=f.filename.match(/\.(\w{1,5})$/)?.[1].toLowerCase()||''
+  return Object.keys(types).find(type=>types[type].test(ext))||
+    Object.keys(types).find(type=>f.mime?.startsWith(type+'/'))||'other'
+}
+let filter='all'
+const chips=new Map([['all','filterAll'],['video','filterVideo'],['image','filterImage'],['audio','filterAudio'],['other','filterOther']]
+  .map(([type,label])=>{
+    button($('#filters'),t(label),()=>{filter=type;refresh()})
+    return [type,$('#filters').lastChild]
+  }))
+// Offers only types in the list, and nothing when there is just one.
+function updateFilters(files){
+  const found=new Set(files.map(typeOf))
+  if(filter!=='all'&&!found.has(filter)) filter='all'
+  $('#filters').hidden=found.size<2&&filter==='all'
+  for(const [type,chip] of chips){
+    chip.hidden=type!=='all'&&!found.has(type)
+    chip.setAttribute('aria-pressed',type===filter)
+  }
+}
+// One at a time, so that a click during an update can't add a row twice.
+let queue=Promise.resolve()
+function refresh(){return queue=queue.then(update).catch(e=>console.warn('PointSave list:',e.message))}
+async function update(){
   const known=new Set(await chrome.storage.local.getKeys())
-  const files=(await chrome.downloads.search({orderBy:['-startTime'],limit:200}))
-    .filter(f=>f.byExtensionId===chrome.runtime.id||known.has('download-'+f.id)).slice(0,40)
+  const all=(await chrome.downloads.search({orderBy:['-startTime'],limit:200}))
+    .filter(f=>f.byExtensionId===chrome.runtime.id||known.has('download-'+f.id))
+    // Leave out finished files that were deleted or moved.
+    .filter(f=>f.state!=='complete'||f.exists)
+  updateFilters(all)
+  const files=all.filter(f=>filter==='all'||typeOf(f)===filter).slice(0,40)
   const list=$('#items')
   for(const [id,row] of rows) if(!files.some(f=>f.id===id)){row.node.remove();rows.delete(id)}
   // A preview may be stored just after its row first appeared.
@@ -102,6 +134,7 @@ async function refresh(){
 }
 refresh()
 setInterval(refresh,2000)
+chrome.downloads.onChanged.addListener(change=>{if(change.exists||change.state) refresh()})
 let busy=false
 addEventListener('beforeunload',event=>{if(busy) event.preventDefault()})
 async function start(url,info){

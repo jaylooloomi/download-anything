@@ -1,6 +1,26 @@
 const $=selector=>document.querySelector(selector)
 const cards=new Map()
 const main=$('main')
+const shorts=$('#shorts')
+const shortLimit=15
+// Previews and ads last a few seconds. They share one row, unless a lone short video is all there is.
+function group(){
+  const all=[...cards.values()]
+  const isShort=({item})=>!item.youtube&&item.duration>0&&item.duration<=shortLimit
+  const count=all.filter(isShort).length
+  const fold=count>1||count<all.length
+  for(const card of all){
+    const parent=fold&&isShort(card)?shorts.lastElementChild:$('#cards')
+    if(card.parentNode===parent) continue
+    if(card.item.tabId===active) parent.prepend(card)
+    else parent.append(card)
+  }
+  const folded=fold?count:0
+  shorts.hidden=!folded
+  shorts.querySelector('small').textContent=t('shortCount',shortLimit,folded)
+  $('#count').textContent=t('videoCount',all.length-folded||all.length)
+}
+shorts.ontoggle=()=>{if(shorts.open) shorts.scrollIntoView({block:'start',behavior:'smooth'})}
 let active, busy=false, messageTimer
 function notify(text){
   $('#message').textContent=text
@@ -101,16 +121,15 @@ async function scan(){
             if(!cards.has(key)){
               const card=createCard()
               cards.set(key,card)
-              if(tab.id===active) main.prepend(card)
-              else main.append(card)
             }
             update(cards.get(key),{...video,...(video.youtube?{mode:'download',format:'MP4'}:{}),documentId,tabId:tab.id,windowId:tab.windowId})
           }
         }
+        group()
       }catch{} // Chrome internal pages, revoked access and closed tabs.
     }))
     for(const [key,card] of cards) if(!seen.has(key)){card.remove();cards.delete(key)}
-    $('#count').textContent=t('videoCount',cards.size)
+    group()
     if(!cards.size && !main.querySelector('p')){
       const empty=document.createElement('p')
       empty.textContent=t('noVideos')

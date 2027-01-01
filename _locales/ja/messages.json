@@ -146,9 +146,16 @@
   "areaTooSmall": {"message": "選択範囲が小さすぎます。"},
   "shareThisTab": {"message": "現在のタブを選んでください。"},
   "recordFailed": {"message": "録画を開始できませんでした。このタブの共有を許可してください。$1"},
-  "fileRemoved": {"message": "ファイルは削除済み"},
   "convertingMp4": {"message": "MP4 に変換中…"},
   "keptTs": {"message": "この動画の形式は MP4 に対応していないため TS で保存しました。VLC で再生できます。"},
   "openFile": {"message": "開く"},
-  "gotPage": {"message": "メディアではなくウェブページが返されたため中止しました。動画を再生してから「メディア」で選択してください"}
+  "gotPage": {"message": "メディアではなくウェブページが返されたため中止しました。動画を再生してから「メディア」で選択してください"},
+  "filterLabel": {"message": "種類で絞り込む"},
+  "filterAll": {"message": "すべて"},
+  "filterVideo": {"message": "動画"},
+  "filterImage": {"message": "画像"},
+  "filterAudio": {"message": "音声"},
+  "filterOther": {"message": "その他"},
+  "maybeAds": {"message": "広告の可能性"},
+  "shortCount": {"message": "$1 秒以内 · $2 件"}
 }

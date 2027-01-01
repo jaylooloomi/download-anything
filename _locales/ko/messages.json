@@ -146,9 +146,16 @@
   "areaTooSmall": {"message": "선택한 영역이 너무 작습니다."},
   "shareThisTab": {"message": "현재 탭을 선택하세요."},
   "recordFailed": {"message": "녹화가 시작되지 않았습니다. 현재 탭 공유를 허용하세요. $1"},
-  "fileRemoved": {"message": "파일이 삭제됨"},
   "convertingMp4": {"message": "MP4로 변환 중…"},
   "keptTs": {"message": "이 동영상 형식은 MP4에 담을 수 없어 TS로 저장했습니다. VLC로 재생할 수 있습니다."},
   "openFile": {"message": "열기"},
-  "gotPage": {"message": "미디어 파일이 아닌 웹페이지가 전송되어 취소했습니다. 동영상을 재생한 뒤 ‘미디어’에서 선택하세요"}
+  "gotPage": {"message": "미디어 파일이 아닌 웹페이지가 전송되어 취소했습니다. 동영상을 재생한 뒤 ‘미디어’에서 선택하세요"},
+  "filterLabel": {"message": "유형별 필터"},
+  "filterAll": {"message": "전체"},
+  "filterVideo": {"message": "동영상"},
+  "filterImage": {"message": "이미지"},
+  "filterAudio": {"message": "오디오"},
+  "filterOther": {"message": "기타"},
+  "maybeAds": {"message": "광고일 수 있음"},
+  "shortCount": {"message": "$1초 이하 · $2개"}
 }

@@ -4,7 +4,10 @@
 <title data-i18n="videosTitle"></title>
 <link rel="stylesheet" href="chrome.css">
 <link rel="stylesheet" href="popup.css">
-<main data-i18n-aria-label="videosInTabs"></main>
+<main data-i18n-aria-label="videosInTabs">
+<div id="cards"></div>
+<details id="shorts" hidden><summary><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span data-i18n="maybeAds"></span><small></small><svg class="arrow" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary><div></div></details>
+</main>
 <template>
   <article>
     <button class="cover" data-i18n-title="goToTab" data-i18n-aria-label="goToTab"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 9 5 3-5 3z"/></svg><img alt="" referrerpolicy="no-referrer" hidden></button>

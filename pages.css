@@ -21,6 +21,10 @@ button{white-space:nowrap}
 #choices button[aria-pressed=true]:before{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 44%,transparent 48%)}
 #choices button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 #choices small{margin-left:auto}
+#filters{display:flex;flex-wrap:wrap;gap:8px;padding-top:0;border-top:0}
+#filters button{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--sub)}
+#filters button[aria-pressed=true]{padding-left:8px;border-color:transparent;background:var(--selected);color:var(--text)}
+#filters button[aria-pressed=true]:before{content:'';width:10px;height:5px;margin:-4px 2px 0 3px;border:solid;border-width:0 0 2px 2px;rotate:-45deg}
 #items{padding:0;color:var(--sub)}
 #items:empty{padding:20px}
 #items article{padding:12px 20px;display:flex;align-items:center;gap:10px 16px}

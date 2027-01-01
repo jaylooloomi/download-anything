@@ -1,4 +1,4 @@
-# PointSave 2.3 · Download Anything
+# PointSave 2.4 · Download Anything
 
 ## 看得到，就能下載。
 
@@ -43,6 +43,8 @@
 
 ![PointSave 面板列出兩個分頁的影片，每支影片右側都有下載按鈕](docs/images/popup.png)
 
+15 秒以內的影片常是廣告或預覽片段，會收在最下面的「可能是廣告」，點一下就能展開下載。
+
 面板開啟時每 2.5 秒更新一次。若找不到影片，先切回原分頁播放幾秒，再打開面板。休眠分頁、受限網頁和部分嵌入式播放器可能不會列出。
 
 ## YouTube 畫質
@@ -72,7 +74,7 @@
 
 ![下載中心按時間列出縮圖、檔名、大小、格式、來源網站和顯示檔案按鈕](docs/images/center-2.2.1.png)
 
-下載中心從 Chrome 最近 200 筆下載中列出最多 40 筆 PointSave 項目。從 2.2.1 起，Blob 和錄影檔也會列在這裡。若要找舊版儲存的 Blob 或錄影檔，請在網址列輸入 `chrome://downloads/` 查看。
+下載中心從 Chrome 最近 200 筆下載中列出最多 40 筆 PointSave 項目，已刪除或移走的檔案不會顯示。上方的標籤可以依影片、圖片、音訊、其他篩選。從 2.2.1 起，Blob 和錄影檔也會列在這裡。若要找舊版儲存的 Blob 或錄影檔，請在網址列輸入 `chrome://downloads/` 查看。
 
 ## 更多操作
 
@@ -115,7 +117,7 @@ PointSave 2.1.0 於 2027 年 1 月 2 日在 Windows 11 的 Google Chrome 159.0.8
 | y8iD9BsZ4f8 | 2160p AV1 + AAC | 64.3 MiB | 542.9 秒 | 23 秒（期間注入 403 與斷線） |
 | y8iD9BsZ4f8 | 360p，經 yt-dlp 備援 | 11.3 MiB | 542.9 秒 | 3 秒 |
 
-2.2.0 再次從兩支影片下載成功，並補測錄影、截圖、批次存圖及五種語言的介面。以上檔案均經 FFmpeg 完整解碼且沒有錯誤。完整紀錄見 [2.3.0 驗證報告](docs/verification-2.3.0.md)、[2.2.0 驗證報告](docs/verification-2.2.0.md) 與 [2.1.0 驗證報告](docs/verification-2.1.0.md)。
+2.2.0 再次從兩支影片下載成功，並補測錄影、截圖、批次存圖及五種語言的介面。以上檔案均經 FFmpeg 完整解碼且沒有錯誤。完整紀錄見 [2.4.0 驗證報告](docs/verification-2.4.0.md)、[2.3.0 驗證報告](docs/verification-2.3.0.md)、[2.2.0 驗證報告](docs/verification-2.2.0.md) 與 [2.1.0 驗證報告](docs/verification-2.1.0.md)。
 
 ## 開發與離線測試
 
