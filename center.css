@@ -129,10 +129,11 @@ aside{display:flex;flex-direction:column;box-sizing:border-box;height:calc(100vh
 #pet{flex:none;align-self:flex-start;margin:auto 0 36px 9px;height:40px;padding:0 13px;gap:24px;color:var(--sub);font-weight:500;white-space:nowrap}
 #pet svg{width:22px;height:22px;stroke-width:1.6}
 #pet[aria-pressed=true] svg{fill:currentColor}
+body:not(.menu) #pet{width:48px;padding:0;gap:0}
 body:not(.menu) #pet span{display:none}
 @media(max-width:860px){
   aside{height:auto;flex-flow:row wrap;gap:8px}
-  #pet{margin:0;height:32px;padding:0 7px}
+  #pet,body:not(.menu) #pet{margin:0;width:32px;height:32px;padding:0;gap:0}
   #pet span{display:none}
   #menu{display:none}
   #menu+svg{display:block}
