@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "點選下載 PointSave",
+  "version": "1.1.0",
+  "description": "右鍵下載媒體、合併未加密 HLS、批次存圖、框選截圖與錄影。",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "contextMenus",
+    "downloads",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_title": "點選下載｜開啟或關閉選擇器"
+  },
+  "icons": {
+    "16": "16.png",
+    "48": "48.png",
+    "128": "128.png"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      }
+    }
+  },
+  "minimum_chrome_version": "116",
+  "host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ]
+}
