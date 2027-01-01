@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<title>PointSave 影片</title>
+<link rel="stylesheet" href="popup.css">
+<header><strong>PointSave</strong><span id="count">正在尋找影片…</span>
+<button id="refresh" title="重新整理" aria-label="重新整理"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg></button></header>
+<main></main>
+<template>
+  <article>
+    <button class="cover" title="切換到影片分頁" aria-label="切換到影片分頁"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 9 5 3-5 3z"/></svg><img alt="" referrerpolicy="no-referrer" hidden></button>
+    <div class="details"><div class="site"></div><button class="title"></button><div class="info"></div></div>
+    <button class="save"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span></span></button>
+    <div class="transport"><button class="toggle"></button><progress max="1"></progress><span class="time"></span></div>
+  </article>
+</template>
+<div id="message" role="status" hidden></div>
+<footer>
+<button id="picker"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m2-9 9 3-4 2-2 4z"/></svg>選擇器</button>
+<button id="center"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7m7-6v8m-3-3 3 3 3-3"/></svg>下載中心</button>
+</footer>
+<script src="media.js"></script><script src="popup.js"></script>
+</html>

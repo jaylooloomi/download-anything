@@ -60,7 +60,7 @@ async function run(tab,url,frameId=0){
     await chrome.scripting.executeScript({target,func:src=>globalThis.pointSave(src),args:[url||null]})
   }catch{await notice(tab,'無法在此頁執行，請切換到一般網頁')}
 }
-chrome.action.onClicked.addListener(tab=>run(tab))
+chrome.commands.onCommand.addListener((name,tab)=>{if(name==='picker' && tab) run(tab)})
 chrome.contextMenus.onClicked.addListener((info,tab)=>{
   if(info.menuItemId==='center') return center()
   if(info.menuItemId==='hls') return center(info.linkUrl)
@@ -68,6 +68,12 @@ chrome.contextMenus.onClicked.addListener((info,tab)=>{
   return run(tab)
 })
 chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
+  if(sender.url===chrome.runtime.getURL('popup.html') && Number.isInteger(msg.focusTab)){
+    chrome.tabs.update(msg.focusTab,{active:true})
+      .then(tab=>chrome.windows.update(tab.windowId,{focused:true}))
+      .then(()=>reply({ok:true}),()=>reply({ok:false}))
+    return true
+  }
   if(!sender.tab) return
   const task=async()=>{
     if(msg.rect){

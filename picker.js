@@ -2,7 +2,7 @@ globalThis.pointSave = function(src,quick){
   if(globalThis.psClose){
     if(globalThis.psRecording) return
     globalThis.psClose()
-    if(!src) return
+    if(!src && !quick) return
   }
   const host=document.createElement('div')
   host.style.cssText='all:initial!important;position:fixed!important;inset:0!important;pointer-events:none!important;z-index:2147483647!important'
@@ -324,10 +324,11 @@ globalThis.pointSave = function(src,quick){
     }catch(e){close();alert('錄影未啟動，請允許分享目前分頁。'+e.message)}
   }
   if(quick){
-    options(null,quick.x,quick.y,quick)
+    if(quick.fallback) mediaFallback(quick.el)
+    else options(null,quick.x,quick.y,quick)
     listen('pointerdown',e=>{if(e.target!==host) close()})
     listen('keydown',e=>{if(e.key==='Escape') close()})
-    listen('scroll',e=>{if(e.target!==host) close()})
+    if(!quick.fallback) listen('scroll',e=>{if(e.target!==host) close()})
     listen('blur',e=>{if(e.target===window) close()})
     listen('resize',close)
     return

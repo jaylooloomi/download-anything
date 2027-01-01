@@ -1,0 +1,126 @@
+const $=selector=>document.querySelector(selector)
+const cards=new Map()
+const main=$('main')
+let active, busy=false, messageTimer
+function notify(text){
+  $('#message').textContent=text
+  $('#message').hidden=false
+  clearTimeout(messageTimer)
+  messageTimer=setTimeout(()=>$('#message').hidden=true,3800)
+}
+function clock(seconds){
+  const n=Math.max(0,Math.floor(seconds||0))
+  return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
+}
+async function visit(item){
+  const reply=await chrome.runtime.sendMessage({focusTab:item.tabId})
+  if(!reply?.ok) throw Error()
+  window.close()
+}
+async function act(card,type){
+  const item=card.item
+  const target={tabId:item.tabId,documentIds:[item.documentId]}
+  if(card.working) return
+  card.working=true
+  try{
+    if(type==='visit'||(type==='save' && item.mode==='visit')) return await visit(item)
+    if(type==='save') await chrome.scripting.executeScript({target,files:['picker.js']})
+    const [response]=await chrome.scripting.executeScript({target,func:inspectVideos,args:[{type,id:item.id,mode:item.mode}]})
+    if(!response?.result) throw Error()
+    if(type==='toggle') return scan()
+    if(item.mode!=='download') return await visit(item)
+    notify('已送出下載要求，請查看來源分頁或下載中心。')
+  }catch{notify('無法操作這支影片，請回到來源分頁確認播放狀態。')}
+  finally{card.working=false}
+}
+function createCard(){
+  const card=$('template').content.firstElementChild.cloneNode(true)
+  for(const selector of ['.cover','.title']) card.querySelector(selector).onclick=()=>act(card,'visit')
+  card.querySelector('.toggle').onclick=()=>act(card,'toggle')
+  card.querySelector('.save').onclick=()=>act(card,'save')
+  const img=card.querySelector('img')
+  img.onerror=()=>img.hidden=true
+  img.onload=()=>img.hidden=false
+  return card
+}
+function update(card,item){
+  const find=s=>card.querySelector(s)
+  const {title,site,artist,format,paused,position,duration,mode,thumb}=item
+  if(thumb!==card.item?.thumb){
+    const img=find('img')
+    img.hidden=true
+    if(thumb) img.src=thumb
+    else img.removeAttribute('src')
+  }
+  card.item=item
+  find('.site').textContent=site
+  find('.title').textContent=title
+  find('.title').title=title+' · 切換分頁'
+  find('.info').textContent=[artist,format,mode==='record'?'無直接檔案':paused?'已暫停':'播放中'].filter(Boolean).join(' · ')
+  const save=find('.save')
+  save.classList.toggle('alt',mode!=='download')
+  save.querySelector('span').textContent={download:'下載',sources:'來源',record:'錄製',visit:'前往'}[mode]
+  save.querySelector('path').setAttribute('d',{
+    download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+    record:'M12 4a8 8 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0',
+    sources:'M4 6h16M4 12h16M4 18h16',visit:'M5 19 19 5M6 5h13v13'
+  }[mode])
+  save.title={download:'下載影片',sources:'在來源分頁選擇串流',record:'前往分頁確認錄影，只錄製後續播放內容',visit:'切換到來源分頁'}[mode]
+  find('.toggle').textContent=paused?'▶':'❚❚'
+  find('.toggle').title=paused?'播放':'暫停'
+  find('progress').value=duration?position/duration:0
+  find('.time').textContent=clock(position)+(duration?' / '+clock(duration):'')
+}
+async function scan(){
+  if(busy) return
+  busy=true
+  $('#refresh').disabled=true
+  try{
+    const [current]=await chrome.tabs.query({active:true,currentWindow:true})
+    active=current?.id
+    const tabs=(await chrome.tabs.query({})).filter(t=>!t.discarded && !t.frozen && /^https?:/.test(t.url||''))
+    tabs.sort((a,b)=>Number(b.id===active)-Number(a.id===active))
+    const seen=new Set()
+    await Promise.all(tabs.map(async tab=>{
+      try{
+        const frames=await Promise.race([
+          chrome.scripting.executeScript({target:{tabId:tab.id,allFrames:true},func:inspectVideos}),
+          new Promise(resolve=>setTimeout(()=>resolve([]),4000))
+        ])
+        for(const {documentId,result} of frames){
+          for(const video of result||[]){
+            const key=tab.id+'/'+documentId+'/'+video.id
+            seen.add(key)
+            if(!cards.has(key)){
+              const card=createCard()
+              cards.set(key,card)
+              if(tab.id===active) main.prepend(card)
+              else main.append(card)
+            }
+            update(cards.get(key),{...video,documentId,tabId:tab.id,windowId:tab.windowId})
+          }
+        }
+      }catch{} // Chrome internal pages, revoked access and closed tabs.
+    }))
+    for(const [key,card] of cards) if(!seen.has(key)){card.remove();cards.delete(key)}
+    $('#count').textContent=cards.size+' 部影片'
+    if(!cards.size && !main.querySelector('p')){
+      const empty=document.createElement('p')
+      empty.textContent='尚未找到影片。請在一般網頁播放影片，再按右上角重新整理。'
+      main.append(empty)
+    }
+    if(cards.size) main.querySelector('p')?.remove()
+  }finally{busy=false;$('#refresh').disabled=false}
+}
+$('#refresh').onclick=scan
+$('#center').onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('center.html')})
+$('#picker').onclick=async()=>{
+  try{
+    const target={tabId:active}
+    await chrome.scripting.executeScript({target,files:['picker.js']})
+    await chrome.scripting.executeScript({target,func:()=>globalThis.pointSave()})
+    window.close()
+  }catch{notify('請在一般網頁使用選擇器。')}
+}
+scan()
+setInterval(scan,2500)
