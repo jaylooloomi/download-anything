@@ -21,7 +21,9 @@ button{white-space:nowrap}
 #choices button[aria-pressed=true]:before{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 44%,transparent 48%)}
 #choices button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 #choices small{margin-left:auto}
-#filters{display:flex;flex-wrap:wrap;gap:8px;padding-top:0;border-top:0}
+#tools{display:flex;align-items:flex-start;gap:12px;padding-top:0;border-top:0}
+#filters{display:flex;flex-wrap:wrap;gap:8px}
+#deleteAll{flex:none;margin-left:auto;height:32px;padding:0 12px;font-size:13px}
 #filters button{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--sub)}
 #filters button[aria-pressed=true]{border-color:transparent;background:var(--selected);color:var(--text)}
 #batchItems{padding:0;max-height:min(46vh,420px);overflow:auto;scrollbar-width:thin}
@@ -48,14 +50,15 @@ progress:indeterminate::-webkit-progress-bar{background:linear-gradient(90deg,tr
 #items .actions{display:flex;gap:8px;flex:none}
 #items button{background:var(--raised)}
 #items button:hover{background:var(--hover)}
-#items .bin{padding:0;width:36px;height:36px;background:none;color:var(--sub)}
-#items .bin:hover{background:var(--hover)}
+#items .icon{padding:0;width:36px;height:36px;background:none;color:var(--sub)}
+#items .icon:hover{background:var(--hover)}
 dialog{border:0;border-radius:16px;padding:22px 24px 16px;width:min(400px,calc(100vw - 32px));background:var(--panel);color:var(--text);box-shadow:0 8px 28px #0006}
 dialog::backdrop{background:#0007}
+dialog p:empty{display:none}
 dialog p{margin:12px 0 6px;color:var(--text)}
 dialog .controls{margin-top:20px}
 #items .actions svg{display:none}
-#items .bin svg{display:block!important}
+#items .icon svg{display:block!important}
 nav{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:20px;overflow:hidden}
 nav button{border-radius:0;padding:6px 14px;font-size:13px;color:var(--sub)}
 nav button+button{border-left:1px solid var(--line)}
@@ -66,10 +69,10 @@ nav button:focus-visible{outline-offset:-3px}
 .wall h1,.wall #recent h2{display:none}
 .wall section:not(#recent){max-width:680px;margin-inline:auto}
 .wall #recent{background:none;border-radius:0;overflow:visible}
-.wall #filters{position:sticky;top:0;z-index:2;padding:8px 0 12px;background:var(--page)}
+.wall #tools{position:sticky;top:0;z-index:2;padding:8px 0 12px;background:var(--page)}
 .wall #items{display:flex;flex-wrap:wrap;gap:6px;border:0}
 .wall #items:after{content:'';flex:1e6 1 0}
-.wall #items article{--ratio:1.5;--size:200px;position:relative;height:var(--size);flex:calc(var(--ratio)*100) 1 calc(var(--ratio)*var(--size));max-width:calc(var(--ratio)*var(--size)*1.6);min-width:130px;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--panel)}
+.wall #items article{--ratio:1.5;--size:200px;position:relative;height:var(--size);flex:calc(var(--ratio)*100) 1 calc(var(--ratio)*var(--size));max-width:calc(var(--ratio)*var(--size)*1.6);min-width:160px;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--panel)}
 .wall #items .preview{position:absolute;inset:0;width:auto;height:auto;border-radius:0;background:var(--panel)}
 .wall #items .preview>svg{width:34px;height:34px;margin-bottom:34px}
 .wall #items .preview[title]:hover img,.wall #items .preview[title]:hover video{filter:brightness(1.06)}
@@ -84,11 +87,14 @@ nav button:focus-visible{outline-offset:-3px}
 .wall #items .actions button:hover{background:#000d}
 .wall #items .actions svg{display:block;width:17px;height:17px}
 .wall #items article:is(:hover,:focus-within,.active) :is(.text,.actions){opacity:1}
-.wall #items .active .actions button:not(.bin){width:auto;padding:0 12px;font-size:12px}
+.wall #items .active .actions button:not(.icon){width:auto;padding:0 12px;font-size:12px}
 .wall #items .empty{width:100%}
 @media(hover:none){.wall #items article :is(.text,.actions){opacity:1!important}}
-@media(max-width:520px){header small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}nav{flex:none}.wall #items{display:grid;grid-template-columns:1fr 1fr}.wall #items:after{content:none}.wall #items .empty{grid-column:1/-1}.wall #items article{--size:130px;min-width:0;max-width:none}nav button{padding:6px 11px}nav span{display:none}.wall main{margin:10px}}
+@media(max-width:520px){header small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}nav{flex:none}.wall #items{display:grid;grid-template-columns:1fr 1fr}.wall #items:after{content:none}.wall #items .empty{grid-column:1/-1}.wall #items article{--size:130px;min-width:0;max-width:none}.wall #items .actions{top:5px;right:5px;gap:2px}.wall [data-type=video].pictured .preview:after{top:auto;bottom:50px}nav button{padding:6px 11px}nav span{display:none}.wall main{margin:10px}}
 @media(prefers-reduced-motion:reduce){.wall #items *{transition:none!important}}
+#items .pictured .preview>svg{display:none}
+/* Logos are often plain black or white, so the backdrop must suit both. */
+#items .preview .vector{object-fit:contain;padding:6%;background:#aab3a7}
 #items .empty{padding:28px 22px}
 #task progress{display:block;border:0;padding:0;border-radius:0}
 .hint{display:flex;gap:10px;align-items:flex-start;margin:16px 8px}

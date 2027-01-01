@@ -179,5 +179,8 @@
   "delete": {"message": "刪除"},
   "deleteFailed": {"message": "無法刪除，檔案可能正在使用中"},
   "viewList": {"message": "清單"},
-  "viewWall": {"message": "檔案牆"}
+  "viewWall": {"message": "檔案"},
+  "openSource": {"message": "開啟來源網頁"},
+  "deleteAll": {"message": "全部刪除"},
+  "deleteAllTitle": {"message": "要刪除這 $1 個檔案嗎？"}
 }

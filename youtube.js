@@ -220,7 +220,7 @@ button.onclick=async()=>{
     url=URL.createObjectURL(new Blob([result],{type:'video/mp4'}))
     status(t('savingMp4'))
     downloadId=await saveAs(url,fileName($('#title').textContent)+' - '+v.height+'p.mp4')
-    await remember(downloadId,{thumb:'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg',site:'youtube.com'})
+    await remember(downloadId,{thumb:'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg',site:'youtube.com',page:'https://www.youtube.com/watch?v='+id})
     const file=await follow(downloadId,f=>{progress.value=f.bytesReceived/result.size},signal)
     if(file.fileSize!==result.size) throw Error(t('sizeMismatch'))
     await stop()

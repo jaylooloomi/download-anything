@@ -24,7 +24,7 @@ function preview(f,info){
   media.onerror=()=>media.remove()
   if(image) media.alt=''
   else{media.preload='metadata';media.muted=true}
-  if(type.includes('svg')) media.style.objectFit='contain'
+  if(type.includes('svg')) media.className='vector'
   // Before 2.5.0, images that were still loading got a blank picture.
   if(type.startsWith('image/')&&web&&image.startsWith('data:')) media.onload=()=>{
     media.onload=null
@@ -35,6 +35,8 @@ function preview(f,info){
   media.addEventListener(image?'load':'loadeddata',()=>{
     const width=media.naturalWidth||media.videoWidth,height=media.naturalHeight||media.videoHeight
     if(!width||!height) return
+    // Stored pictures have a white background already.
+    if(media.className==='vector') media.style.background=media.src.startsWith('data:')?'#fff':''
     box.parentElement?.style.setProperty('--ratio',Math.min(2.4,Math.max(0.65,width/height)))
     box.parentElement?.classList.add('pictured')
     // Small pictures of earlier versions would look blurred on the wall.
@@ -49,6 +51,12 @@ function preview(f,info){
   box.append(media)
   return box
 }
+// Entries from before 2.7.0 know only the site, or the video in YouTube's picture address.
+function sourceOf(f,info,site){
+  const video=info?.thumb?.match(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]+)\//)?.[1]
+  return info?.page||video&&'https://www.youtube.com/watch?v='+video||
+    (/^https?:/.test(f.referrer)?f.referrer:'')||info?.site&&site.includes('.')&&'https://'+site||''
+}
 function createRow(f,info){
   const node=document.createElement('article')
   const text=document.createElement('div'),name=document.createElement('span'),meta=document.createElement('small'),actions=document.createElement('div')
@@ -60,39 +68,72 @@ function createRow(f,info){
   node.append(picture,text,actions)
   let site=info?.site||''
   if(!site) try{site=new URL(/^https?:/.test(f.referrer)?f.referrer:f.finalUrl).hostname}catch{}
-  return {node,preview:picture,name,meta,actions,site:site.replace(/^www\./,'')}
+  return {node,preview:picture,name,meta,actions,site:site.replace(/^www\./,''),source:sourceOf(f,info,site)}
 }
 // The wall has room only for icons, so there the text is just a tooltip.
 function icon(el,path){
   el.title=el.textContent
   el.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>')
 }
-function bin(row,label,fn){
+function iconButton(row,label,path,fn){
   button(row.actions,'',fn)
   const el=row.actions.lastChild
-  el.className='bin'
+  el.className='icon'
   el.title=label
   el.setAttribute('aria-label',label)
-  el.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 7h14M10 4h4M7 7l1 13h8l1-13M10.5 11v5m3-5v5"/></svg>'
+  el.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>'
+  return el
+}
+function bin(row,label,fn){
+  iconButton(row,label,'M5 7h14M10 4h4M7 7l1 13h8l1-13M10.5 11v5m3-5v5',fn).classList.add('bin')
+}
+function sourceButton(row){
+  if(row.source) iconButton(row,t('openSource')+'\n'+row.source,'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
+    ()=>chrome.tabs.create({url:row.source})).setAttribute('aria-label',t('openSource'))
 }
 async function forget(id){
   await chrome.downloads.erase({id})
   await chrome.storage.local.remove('download-'+id)
   await refresh()
 }
-// Chrome removes the file for good and not to the recycle bin, so ask first.
-function askDelete(id,name){
+// Chrome removes files for good and not to the recycle bin, so ask first.
+function confirmDelete(title,detail){
   const dialog=$('#confirm')
-  dialog.querySelector('p').textContent=name
+  $('#confirmTitle').textContent=title
+  dialog.querySelector('p').textContent=detail
   dialog.returnValue=''
-  dialog.onclose=async()=>{
-    if(dialog.returnValue!=='delete') return
-    const gone=await chrome.downloads.removeFile(id).then(()=>true,async()=>!(await chrome.downloads.search({id}))[0]?.exists)
-    if(gone) return forget(id)
-    const row=rows.get(id)
-    if(row) row.meta.textContent=t('deleteFailed')
-  }
   dialog.showModal()
+  return new Promise(done=>{dialog.onclose=()=>done(dialog.returnValue==='delete')})
+}
+// True once the file is gone, also if someone else removed it before.
+const removeFile=id=>chrome.downloads.removeFile(id)
+  .then(()=>true,async()=>!(await chrome.downloads.search({id}))[0]?.exists)
+async function askDelete(id,name){
+  if(!await confirmDelete(t('deleteTitle'),name)) return
+  if(await removeFile(id)) return forget(id)
+  const row=rows.get(id)
+  if(row) row.meta.textContent=t('deleteFailed')
+}
+// Deletes what the filter shows, also entries further down that are not loaded yet.
+// Running downloads stay, and so do files that can't be deleted.
+$('#deleteAll').onclick=async()=>{
+  const files=(await listed()).filter(f=>f.state!=='in_progress'&&(filter==='all'||typeOf(f)===filter))
+  if(!files.length) return
+  const title=files.length===1?t('deleteTitle'):t('deleteAllTitle',files.length)
+  if(!await confirmDelete(title,filter==='all'?'':chips.get(filter).textContent)) return
+  $('#deleteAll').disabled=true
+  try{
+    for(const f of files){
+      try{
+        if(f.state==='complete'&&!await removeFile(f.id)) continue
+        await chrome.downloads.erase({id:f.id})
+        await chrome.storage.local.remove('download-'+f.id)
+      }catch(e){console.warn('PointSave delete:',e.message)}
+    }
+  }finally{
+    $('#deleteAll').disabled=false
+    await refresh()
+  }
 }
 function updateRow(row,f){
   const file=f.filename.split(/[\\/]/).pop()
@@ -126,8 +167,12 @@ function updateRow(row,f){
     }
     button(row.actions,t('showFile'),()=>chrome.downloads.show(f.id))
     icon(row.actions.lastChild,'M3 6h7l2 2h9v11H3z')
+    sourceButton(row)
     bin(row,t('deleteFile'),()=>askDelete(f.id,file))
-  }else bin(row,t('removeEntry'),()=>forget(f.id))
+  }else{
+    sourceButton(row)
+    bin(row,t('removeEntry'),()=>forget(f.id))
+  }
 }
 const types={
   video:/^(mp4|webm|m4v|mov|mkv|avi|ts|m2ts|ogv|flv|3gp)$/,
@@ -157,6 +202,7 @@ const chips=new Map([['all','filterAll'],['video','filterVideo'],['image','filte
 function updateFilters(files){
   const found=new Set(files.map(typeOf))
   if(filter!=='all'&&!found.has(filter)) filter='all'
+  $('#tools').hidden=!files.length
   $('#filters').hidden=found.size<2&&filter==='all'
   for(const [type,chip] of chips){
     chip.hidden=type!=='all'&&!found.has(type)
@@ -166,12 +212,16 @@ function updateFilters(files){
 // One at a time, so that a click during an update can't add a row twice.
 let queue=Promise.resolve()
 function refresh(){return queue=queue.then(update).catch(e=>console.warn('PointSave list:',e.message))}
-async function update(){
-  const known=new Set(await chrome.storage.local.getKeys())
-  const all=(await chrome.downloads.search({orderBy:['-startTime'],limit:200}))
+async function listed(known){
+  known||=new Set(await chrome.storage.local.getKeys())
+  return (await chrome.downloads.search({orderBy:['-startTime'],limit:200}))
     .filter(f=>f.byExtensionId===chrome.runtime.id||known.has('download-'+f.id))
     // Leave out finished files that were deleted or moved.
     .filter(f=>f.state!=='complete'||f.exists)
+}
+async function update(){
+  const known=new Set(await chrome.storage.local.getKeys())
+  const all=await listed(known)
   updateFilters(all)
   const matching=all.filter(f=>filter==='all'||typeOf(f)===filter)
   const files=matching.slice(0,shown)

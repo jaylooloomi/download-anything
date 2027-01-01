@@ -179,5 +179,8 @@
   "delete": {"message": "삭제"},
   "deleteFailed": {"message": "삭제할 수 없습니다. 파일이 사용 중일 수 있습니다"},
   "viewList": {"message": "목록"},
-  "viewWall": {"message": "갤러리"}
+  "viewWall": {"message": "파일"},
+  "openSource": {"message": "원본 페이지 열기"},
+  "deleteAll": {"message": "모두 삭제"},
+  "deleteAllTitle": {"message": "이 파일 $1개를 삭제할까요?"}
 }

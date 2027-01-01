@@ -18,10 +18,13 @@ async function saveAs(url,filename){
   link.click()
   return created
 }
+// Pages opened in incognito leave no address behind.
+const pageOf=tab=>tab.incognito?'':tab.url
 // Preview and source page of each download. Chrome's own list has neither.
-async function remember(id,{thumb,site}={}){
+async function remember(id,{thumb,site,page}={}){
+  if(!/^https?:\/\//.test(page)||page.length>2000) page=''
   if(typeof thumb!=='string'||!/^(https?:\/\/|data:image\/(jpeg|png);)/.test(thumb)||thumb.length>45000) thumb=''
-  const save=thumb=>chrome.storage.local.set({['download-'+id]:{thumb,site:String(site||'').slice(0,100)}})
+  const save=thumb=>chrome.storage.local.set({['download-'+id]:{thumb,site:String(site||'').slice(0,100),page}})
   // The list still works without a picture if storage is full.
   await save(thumb).catch(()=>save(''))
   const number=key=>Number(key.slice(9))

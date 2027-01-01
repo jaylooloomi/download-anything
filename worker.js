@@ -76,7 +76,7 @@ chrome.downloads.onCreated.addListener(async item=>{
 chrome.commands.onCommand.addListener((name,tab)=>{if(name==='picker' && tab) run(tab)})
 chrome.contextMenus.onClicked.addListener((info,tab)=>{
   if(info.menuItemId==='center') return center()
-  if(info.menuItemId==='hls') return center(info.linkUrl)
+  if(info.menuItemId==='hls') return center(info.linkUrl,{site:new URL(tab.url).hostname,page:pageOf(tab)})
   if(info.menuItemId==='save' && info.mediaType==='video' && pointSaveVideoId(info.frameUrl||info.pageUrl))
     return openVideo(info.frameUrl||info.pageUrl,tab.id)
   if(info.menuItemId==='save'&&info.srcUrl) return run(tab,info.srcUrl,info.frameId)
@@ -96,7 +96,7 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
       if(sender.frameId!==0) throw Error(t('topFrameOnly'))
       return crop(sender.tab,msg.rect)
     }
-    const info={thumb:msg.thumb,site:new URL(sender.tab.url).hostname}
+    const info={thumb:msg.thumb,site:new URL(sender.tab.url).hostname,page:pageOf(sender.tab)}
     if(msg.checkFolder) return {outside:await outsideFolder(msg.checkFolder,msg.sent)}
     if(msg.newFolder) return {folder:folderName()}
     if(/^PointSave [\d -]+$/.test(msg.folder)) sortInto(msg.folder,msg.local||msg.url)

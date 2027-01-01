@@ -179,5 +179,8 @@
   "delete": {"message": "Delete"},
   "deleteFailed": {"message": "Couldn't delete the file. It may be in use."},
   "viewList": {"message": "List"},
-  "viewWall": {"message": "Wall"}
+  "viewWall": {"message": "Files"},
+  "openSource": {"message": "Open source page"},
+  "deleteAll": {"message": "Delete all"},
+  "deleteAllTitle": {"message": "Delete these $1 files?"}
 }

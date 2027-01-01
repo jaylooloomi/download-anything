@@ -179,5 +179,8 @@
   "delete": {"message": "削除"},
   "deleteFailed": {"message": "削除できません。ファイルが使用中の可能性があります"},
   "viewList": {"message": "リスト"},
-  "viewWall": {"message": "ウォール"}
+  "viewWall": {"message": "ファイル"},
+  "openSource": {"message": "元のページを開く"},
+  "deleteAll": {"message": "すべて削除"},
+  "deleteAllTitle": {"message": "この $1 個のファイルを削除しますか？"}
 }
