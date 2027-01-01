@@ -3,6 +3,8 @@ const {readFileSync}=require('node:fs')
 const assert=require('node:assert/strict')
 const path=require('node:path')
 const source=readFileSync(path.join(__dirname,'../innertube.js'),'utf8')
+const messages=JSON.parse(readFileSync(path.join(__dirname,'../_locales/zh_TW/messages.json'),'utf8'))
+const t=(key,...values)=>messages[key].message.replace(/\$(\d)/g,(_,n)=>values[n-1])
 const id='qNZjfDzFfjY'
 const video={height:720,fps:30,bitrate:9000,contentLength:'5',url:'https://example.googlevideo.com/v',mimeType:'video/mp4; codecs="avc1.4d401f"'}
 const audio={url:'https://example.googlevideo.com/a',bitrate:9000,mimeType:'audio/mp4; codecs="mp4a.40.2"',audioTrack:{audioIsDefault:true}}
@@ -13,7 +15,7 @@ async function lookup(data,{status=200,page='{"visitorData":"Cg%3D\\u003d"}'}={}
     calls.push({url,options})
     return calls.length===1?new Response(page):new Response(JSON.stringify(data),{status})
   }
-  const run=new Function('fetch',source+';return lookupVideo')(fetch)
+  const run=new Function('fetch','t',source+';return lookupVideo')(fetch,t)
   return {result:await run(id,new AbortController().signal),calls}
 }
 ;(async()=>{

@@ -14,7 +14,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--page);color:var(--text);font:400 14px/1.5 "Google Sans",Roboto,"Segoe UI","Microsoft JhengHei",system-ui,sans-serif}
+body{margin:0;background:var(--page);color:var(--text);font:400 14px/1.5 "Google Sans",Roboto,"Segoe UI",var(--cjk,system-ui),system-ui,sans-serif}
 button{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;border-radius:24px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 16px;transition:background-color .12s}
 button:hover{background:var(--hover)}
 button:active{background:color-mix(in srgb,var(--text) 14%,transparent)}

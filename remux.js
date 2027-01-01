@@ -1,7 +1,7 @@
 // Losslessly turns separate fragmented MP4 tracks into one regular MP4 with a
 // leading index. Media bytes are referenced as file slices, never loaded whole.
 async function remuxMp4(video,audio){
-  const bad=()=>{throw Error('影音格式無法合併，請改選其他畫質。')}
+  const bad=()=>{throw Error(t('muxFailed'))}
   const name=(view,at)=>String.fromCharCode(...new Uint8Array(view.buffer,view.byteOffset+at,4))
   function* boxes(view,start=0,end=view.byteLength){
     while(start+8<=end){

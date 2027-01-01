@@ -28,6 +28,7 @@ footer{margin:4px 12px 0}
 footer>div+div{border-top:1px solid var(--line)}
 footer>div:not(.meta) button{width:100%;justify-content:flex-start;gap:16px;border-radius:8px;padding:10px 10px}
 footer svg{color:var(--sub)}
+.save span,kbd,.time,#count{white-space:nowrap}
 kbd,#center svg:last-child,#refresh{margin-left:auto}
 kbd{font-family:inherit}
 .meta{padding:0 2px 0 10px;gap:14px}

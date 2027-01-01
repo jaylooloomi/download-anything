@@ -5,7 +5,7 @@ const assert=require('node:assert/strict')
 const os=require('node:os'),path=require('node:path')
 const source=readFileSync(path.join(__dirname,'../remux.js'),'utf8')
 // The second build treats every file as larger than 4 GB to cover 64-bit offsets.
-const builds=[source,source.replace('total>4e9','total>0')].map(s=>new Function(s+';return remuxMp4')())
+const builds=[source,source.replace('total>4e9','total>0')].map(s=>new Function('t',s+';return remuxMp4')(key=>key))
 assert.notEqual(source,source.replace('total>4e9','total>0'))
 const dir=mkdtempSync(path.join(os.tmpdir(),'pointsave-'))
 const at=name=>path.join(dir,name)
@@ -33,7 +33,7 @@ const packets=(file,stream)=>JSON.parse(execFileSync('ffprobe',['-v','error','-s
     }
     ffmpeg('-i',at('out.mp4'),'-f','null','-')
     }
-    await assert.rejects(builds[0](new Blob(['not an mp4 file']),new Blob([])))
+    await assert.rejects(builds[0](new Blob(['not an mp4 file']),new Blob([])),/muxFailed/)
     console.log('Remux passed.')
   }finally{rmSync(dir,{recursive:true})}
 })()

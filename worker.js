@@ -1,10 +1,11 @@
-importScripts('youtube-id.js')
+importScripts('youtube-id.js','history.js')
+const t=chrome.i18n.getMessage
 chrome.runtime.onInstalled.addListener(async () => {
   await chrome.contextMenus.removeAll()
-  chrome.contextMenus.create({id:'save', title:'下載', contexts:['video','image','audio']})
-  chrome.contextMenus.create({id:'pick', title:'開啟點選下載', contexts:['all']})
-  chrome.contextMenus.create({id:"center",title:"下載管理中心",contexts:["all"]})
-  chrome.contextMenus.create({id:"hls",title:"下載（.m3u8）",contexts:["link"],targetUrlPatterns:["*://*/*.m3u8*","*://*/*.M3U8*"]})
+  chrome.contextMenus.create({id:'save', title:t('download'), contexts:['video','image','audio']})
+  chrome.contextMenus.create({id:'pick', title:t('menuPick'), contexts:['all']})
+  chrome.contextMenus.create({id:"center",title:t('downloadCenter'),contexts:["all"]})
+  chrome.contextMenus.create({id:"hls",title:t('downloadAs','m3u8'),contexts:["link"],targetUrlPatterns:["*://*/*.m3u8*","*://*/*.M3U8*"]})
 })
 
 async function notice(tab, message) {
@@ -25,7 +26,7 @@ async function notice(tab, message) {
 async function crop(tab, rect) {
   const check = async () => {
     const [active] = await chrome.tabs.query({active:true, windowId:tab.windowId})
-    if (active?.id !== tab.id) throw new Error('已切換分頁，請重新選取')
+    if (active?.id !== tab.id) throw new Error(t('tabSwitched'))
   }
   await check()
   const data = await chrome.tabs.captureVisibleTab(tab.windowId,{format:'png'})
@@ -35,36 +36,40 @@ async function crop(tab, rect) {
   const canvas = new OffscreenCanvas(Math.round(rect.w*sx),Math.round(rect.h*sy))
   canvas.getContext('2d').drawImage(img,-Math.round(rect.x*sx),-Math.round(rect.y*sy))
   img.close()
-  const blob = await canvas.convertToBlob()
-  const url = await new Promise((resolve,reject)=>{
+  const encode = blob => new Promise((resolve,reject)=>{
     const reader = new FileReader()
     reader.onload = () => resolve(reader.result)
     reader.onerror = reject
     reader.readAsDataURL(blob)
   })
-  await download(url,'PointSave-'+Date.now()+'.png')
+  const scale = Math.min(1,192/canvas.width,192/canvas.height)
+  const small = new OffscreenCanvas(Math.max(1,canvas.width*scale),Math.max(1,canvas.height*scale))
+  small.getContext('2d').drawImage(canvas,0,0,small.width,small.height)
+  await download(await encode(await canvas.convertToBlob()),'PointSave-'+Date.now()+'.png',
+    {thumb:await encode(await small.convertToBlob({type:'image/jpeg'})),site:new URL(tab.url).hostname})
 }
 
 async function openVideo(href,tabId){
   const id=pointSaveVideoId(href)
-  if(!id) throw Error('無法識別影片網址')
+  if(!id) throw Error(t('badVideoUrl'))
   await chrome.tabs.create({url:chrome.runtime.getURL('youtube.html')+'?source='+tabId+'#'+id})
 }
-async function center(url){
+async function center(url,info){
   const key=crypto.randomUUID()
-  if(url) await chrome.storage.session.set({[key]:url})
+  if(url) await chrome.storage.session.set({[key]:{url,...info}})
   await chrome.tabs.create({url:chrome.runtime.getURL('center.html')+(url?'#'+key:'')})
 }
-async function download(url,filename) {
-  if(!/^(https?:\/\/|data:(image|video|audio)\/)/i.test(url)) throw Error('不支援這個來源')
-  await chrome.downloads.download({url,...(filename?{filename}:{})})
+async function download(url,filename,info) {
+  if(!/^(https?:\/\/|data:(image|video|audio)\/)/i.test(url)) throw Error(t('badSource'))
+  const id = await chrome.downloads.download({url,...(filename?{filename}:{})})
+  await remember(id,info)
 }
 async function run(tab,url,frameId=0){
   try{
     const target={tabId:tab.id,frameIds:[frameId]}
     await chrome.scripting.executeScript({target,files:['picker.js']})
     await chrome.scripting.executeScript({target,func:src=>globalThis.pointSave(src),args:[url||null]})
-  }catch{await notice(tab,'無法在此頁執行，請切換到一般網頁')}
+  }catch{await notice(tab,t('pageBlocked'))}
 }
 chrome.commands.onCommand.addListener((name,tab)=>{if(name==='picker' && tab) run(tab)})
 chrome.contextMenus.onClicked.addListener((info,tab)=>{
@@ -86,11 +91,12 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
   const task=async()=>{
     if(msg.youtube) return openVideo(sender.url,sender.tab.id)
     if(msg.rect){
-      if(sender.frameId!==0) throw Error('請從最外層網頁框選')
+      if(sender.frameId!==0) throw Error(t('topFrameOnly'))
       return crop(sender.tab,msg.rect)
     }
-    if(msg.center) return center(msg.url)
-    return download(msg.url)
+    const info={thumb:msg.thumb,site:new URL(sender.tab.url).hostname}
+    if(msg.center) return center(msg.url,info)
+    return download(msg.url,undefined,info)
   }
   task().then(()=>reply({}),e=>reply({error:e.message}))
   return true

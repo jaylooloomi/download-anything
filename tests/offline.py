@@ -41,7 +41,7 @@ class Fixture(SimpleHTTPRequestHandler):
         self.do_GET()
 
 def prepare(folder):
-    for name in ['youtube.html','chrome.css','pages.css','youtube.css','48.png','extract.py','innertube.js','remux.js']:
+    for name in ['youtube.html','chrome.css','pages.css','youtube.css','48.png','extract.py','innertube.js','remux.js','i18n.js','history.js']:
         shutil.copy(root/name,folder)
     shutil.copytree(root/'vendor',folder/'vendor')
     # Redirect only the two network boundaries inside the temporary test copy.
@@ -82,7 +82,8 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as p:
     page.on('console',lambda m:print('console:',m.text[-900:],flush=True))
     page.on('crash',lambda _:print('crash',flush=True))
     page.set_default_timeout(45000)
-    page.add_init_script("""chrome.runtime={id:"test"};chrome.declarativeNetRequest={updateSessionRules:async()=>{}};chrome.downloads={
+    page.add_init_script("const messages="+(root/'_locales/zh_TW/messages.json').read_text(encoding='utf-8')+"""
+chrome.i18n={getUILanguage:()=>'zh-TW',getMessage:(key,values=[])=>messages[key].message.replace(/\\$(\\d)/g,(_,n)=>values[n-1])};chrome.storage={local:{set:async()=>{},get:async()=>({}),remove:async()=>{}}};chrome.runtime={id:"test"};chrome.declarativeNetRequest={updateSessionRules:async()=>{}};chrome.downloads={
       download:async({url,filename})=>{window.saved=(await (await fetch(url)).blob()).size;const a=document.createElement('a');a.href=url;a.download=filename;a.click();return 123},
       search:async()=>{await new Promise(r=>setTimeout(r,1500));return [{state:'complete',fileSize:window.saved}]}}""")
     page.goto(f'http://127.0.0.1:{server.server_port}/youtube.html#{video_id}')

@@ -4,15 +4,17 @@ globalThis.pointSave = function(src,quick){
     globalThis.psClose()
     if(!src && !quick) return
   }
+  const t=(key,...values)=>chrome.i18n.getMessage(key,values.map(String))
   const host=document.createElement('div')
   host.style.cssText='all:initial!important;position:fixed!important;inset:0!important;pointer-events:none!important;z-index:2147483647!important'
   const ui=host.attachShadow({mode:'closed'})
   ui.innerHTML=`<style>
   :host{color-scheme:light dark}
-  *{box-sizing:border-box;font:14px/1.5 "Google Sans",Roboto,"Segoe UI","Microsoft JhengHei",system-ui,sans-serif;color:light-dark(#1b211a,#e4e9df)}
+  *{box-sizing:border-box;font:14px/1.5 "Google Sans",Roboto,"Segoe UI",${t('cjkFont')},system-ui,sans-serif;color:light-dark(#1b211a,#e4e9df)}
   div,section{color-scheme:light dark;position:fixed;background:light-dark(#fff,#222a20);border-radius:14px;box-shadow:0 2px 6px #0002,0 6px 20px #0003;outline:1px solid light-dark(#d4ddcf,#465142)}
   section{pointer-events:auto;padding:8px;max-width:96vw;max-height:90vh;overflow:auto}
-  #bar{top:14px;left:50%;transform:translateX(-50%);width:max-content;padding:8px 14px}
+  #bar{top:14px;left:0;right:0;margin:auto;width:fit-content;padding:8px 14px;text-align:center}
+  #bar button{white-space:nowrap}
   #ring{background:transparent;outline:3px solid light-dark(#286b2a,#9cd694);outline-offset:-3px;border-radius:5px;box-shadow:none}
   #menu{width:310px;overflow-wrap:anywhere}
   b,p{display:block;padding:8px 12px;margin:0}
@@ -21,7 +23,7 @@ globalThis.pointSave = function(src,quick){
   #bar button{color:light-dark(#286b2a,#9cd694)}
   #menu button{display:block;width:100%;text-align:left;border-radius:6px}
   #menu.single{width:max-content;padding:5px;border-radius:10px}
-  #menu.single button{width:auto;padding:7px 13px;display:flex;gap:12px;align-items:center}
+  #menu.single button{width:auto;white-space:nowrap;padding:7px 13px;display:flex;gap:12px;align-items:center}
   #menu.single button:before{content:'';width:16px;height:16px;background:currentColor;clip-path:polygon(44% 0,56% 0,56% 54%,78% 32%,87% 41%,50% 78%,13% 41%,22% 32%,44% 54%,44% 0,0 0,0 100%,100% 100%,100% 89%,0 89%,0 0)}
   button:hover{background:light-dark(#edf2eb,#364133)}
   button:focus-visible{outline:2px solid light-dark(#286b2a,#9cd694);outline-offset:-2px}
@@ -79,6 +81,11 @@ globalThis.pointSave = function(src,quick){
     }
     return [...links].filter(url=>/^(blob:|https?:)/.test(url))
   }
+  function place(x,y){
+    const {offsetWidth:w,offsetHeight:h}=menu
+    menu.style.left=Math.max(2,Math.min(x,innerWidth-w-4))+'px'
+    menu.style.top=Math.max(2,Math.min(y,innerHeight-h-4))+'px'
+  }
   function panel(text,x=innerWidth/2-155,y=90){
     drag=null
     menu.className=''
@@ -92,16 +99,16 @@ globalThis.pointSave = function(src,quick){
     menu.style.top=Math.max(2,Math.min(y,innerHeight-270))+'px'
     menu.style.maxHeight=Math.max(100,innerHeight-parseFloat(menu.style.top)-6)+'px'
   }
-  function list(links=resources(),title='本頁媒體'){
+  function list(links=resources(),title=t('pageMedia')){
     ring.hidden=true
     panel(title+' · '+links.length)
-    if(!links.length) menu.append('　請播放影片後重試，或使用框選錄影。')
+    if(!links.length) menu.append(' '+t('noMedia'))
     for(const url of links){
-      const label=url.startsWith('blob:')?'Blob':hls(url)?'HLS':'媒體'
+      const label=url.startsWith('blob:')?'Blob':hls(url)?'HLS':t('media')
       btn(menu,label+' · '+new URL(url).pathname.split('/').pop().slice(-54),()=>save(url))
       menu.lastChild.title=url.split('?')[0]
     }
-    btn(menu,quick?'關閉':'返回',quick?close:reset)
+    btn(menu,quick?t('close'):t('back'),quick?close:reset)
   }
   function mimeExt(value){
     const mime=value.split(';')[0].toLowerCase()
@@ -143,15 +150,32 @@ globalThis.pointSave = function(src,quick){
       if(res.ok) return mimeExt(res.headers.get('Content-Type')||'')
     }
   }
-  async function file(url){
+  // A small picture for the download center. Cross-origin media can't be drawn.
+  function preview(el){
+    const width=el?.videoWidth||el?.naturalWidth,height=el?.videoHeight||el?.naturalHeight
+    if(width&&height&&(el.tagName!=='VIDEO'||el.readyState>=2)){
+      try{
+        const canvas=document.createElement('canvas'),scale=Math.min(1,192/width,192/height)
+        canvas.width=Math.max(1,width*scale)
+        canvas.height=Math.max(1,height*scale)
+        const context=canvas.getContext('2d')
+        context.fillStyle='#fff'
+        if(el.tagName==='IMG') context.fillRect(0,0,canvas.width,canvas.height)
+        context.drawImage(el,0,0,canvas.width,canvas.height)
+        return canvas.toDataURL('image/jpeg',0.75)
+      }catch{}
+    }
+    return el?.poster||(el?.tagName==='IMG'?el.currentSrc||el.src:'')
+  }
+  async function file(url,el=elementFor(url)){
     if(url.startsWith('blob:')){
       const r=await fetch(url)
-      if(!r.ok) throw Error('無法讀取 Blob')
+      if(!r.ok) throw Error(t('blobUnreadable'))
       const blob=await r.blob()
-      if(!blob.size) throw Error('空白 Blob')
+      if(!blob.size) throw Error(t('blobEmpty'))
       const ext=mimeExt(blob.type)||'bin'
       local(blob,'PointSave-'+Date.now()+'.'+ext)
-    }else await send({url,center:hls(url)})
+    }else await send({url,center:hls(url),thumb:preview(el||document.querySelector('video'))})
   }
   function elementFor(url){
     return [...document.querySelectorAll('video,audio,img')].find(el=>(el.currentSrc||el.src)===url)
@@ -163,16 +187,16 @@ globalThis.pointSave = function(src,quick){
     if(/^https?:/.test(el.src)) return el.src
   }
   async function recoverImage(el,url){
-    if((el.currentSrc||el.src)!==url) throw Error('圖片已變更，請重新選取')
+    if((el.currentSrc||el.src)!==url) throw Error(t('imageChanged'))
     const original=imageSource(el)
-    if(original) return file(original)
-    if(!el.naturalWidth) throw Error('尚未載入圖片')
+    if(original) return file(original,el)
+    if(!el.naturalWidth) throw Error(t('imageNotLoaded'))
     const canvas=document.createElement('canvas')
     canvas.width=el.naturalWidth
     canvas.height=el.naturalHeight
     canvas.getContext('2d').drawImage(el,0,0)
     const png=await new Promise(resolve=>canvas.toBlob(resolve))
-    if(!png) throw Error('圖片轉存失敗')
+    if(!png) throw Error(t('imageFailed'))
     local(png,'PointSave-'+Date.now()+'.png')
   }
   function mediaFallback(el){
@@ -181,55 +205,54 @@ globalThis.pointSave = function(src,quick){
     const sources=[...el?.querySelectorAll('source[src]')||[]].map(node=>node.src)
       .filter(link=>/^https?:/.test(link))
     const links=[...new Set([...sources,...resources().filter(hls)])]
-    if(links.length) return list(links,'無法直接讀取 Blob，請確認候選來源')
-    panel(video?(youtube?'已偵測到 YouTube 影片':'已偵測到影片'):'無法直接下載此媒體')
+    if(links.length) return list(links,t('candidates'))
+    panel(video?(youtube?t('foundYoutube'):t('foundVideo')):t('noDirect'))
     const note=document.createElement('p')
-    note.textContent='播放器的 Blob 無法直接讀取，也沒找到可下載的檔案或 M3U8。分段播放的影片可能沒有單一 MP4 網址。'
+    note.textContent=t('noDirectNote')
     menu.append(note)
     if(video && window.top===window && navigator.mediaDevices?.getDisplayMedia){
-      btn(menu,'錄製播放區域（WebM）',()=>{
+      btn(menu,t('recordPlayer'),()=>{
         area=rect(el.getBoundingClientRect())
         return record()
       })
-      menu.append('請分享目前分頁，按 Esc 結束。只會錄下接下來播放的內容。')
+      menu.append(t('recordNote'))
     }
-    btn(menu,'關閉',close)
+    btn(menu,t('close'),close)
   }
   async function save(url,el=elementFor(url)){
-    try{await file(url);done(hls(url)?'請在下載管理中心查看串流':'已送出下載，請查看 Chrome 下載清單')}
+    try{await file(url,el);done(hls(url)?t('seeCenter'):t('sentToChrome'))}
     catch(e){
       if(!url.startsWith('blob:')) return done(e.message)
       if(el?.tagName==='IMG'){
-        try{await recoverImage(el,url);done('已送出圖片下載')}
-        catch{done('無法讀取原圖，請重新載入或框選截圖')}
+        try{await recoverImage(el,url);done(t('imageSent'))}
+        catch{done(t('imageUnreadable'))}
       }else mediaFallback(el)
     }
   }
   async function batch(){
     const links=[...new Set(Array.from(document.images,i=>i.currentSrc||i.src).filter(Boolean))]
-    panel('本頁圖片 · '+links.length+' 張')
-    if(links.length) btn(menu,'全部下載',async()=>{
+    panel(t('pageImages',links.length))
+    if(links.length) btn(menu,t('downloadAll'),async()=>{
       events.abort()
       menu.hidden=true
       let count=0
       for(const url of links){
         try{await file(url);count++}catch{}
-        bar.textContent='已送出 '+count+' / '+links.length
+        bar.textContent=t('sentCount',count,links.length)
       }
       done(bar.textContent)
     })
-    btn(menu,'取消',reset)
+    btn(menu,t('cancel'),reset)
   }
   function target(x,y){
     let fallback
     for(const el of document.elementsFromPoint(x,y)){
-      const kind={VIDEO:'影片',IMG:'圖片',AUDIO:'音訊',CANVAS:'畫布'}[el.tagName]
-      if(kind) return {el,kind,url:el.currentSrc||el.src}
-      if(el.tagName==='A'&&hls(el.href)) return {el,kind:'HLS',url:el.href}
+      if(/^(VIDEO|IMG|AUDIO|CANVAS)$/.test(el.tagName)) return {el,url:el.currentSrc||el.src}
+      if(el.tagName==='A'&&hls(el.href)) return {el,url:el.href}
       const bg=getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)
-      if(bg&&!fallback) fallback={el,url:bg[1],kind:'背景圖片'}
+      if(bg&&!fallback) fallback={el,url:bg[1]}
     }
-    return fallback||{el:document.elementFromPoint(x,y)||document.body,kind:'網頁區域'}
+    return fallback||{el:document.elementFromPoint(x,y)||document.body}
   }
   function rect({left,top,right,bottom}){
     const x=Math.max(0,left),y=Math.max(0,top)
@@ -245,17 +268,17 @@ globalThis.pointSave = function(src,quick){
     drag=null
     bar.hidden=false
     ring.hidden=menu.hidden=true
-    bar.textContent='點選或拖曳框選　'
-    btn(bar,'媒體 '+resources().length,()=>list())
-    btn(bar,'批次存圖',batch)
-    btn(bar,'錄影',()=>{
+    bar.textContent=t('pickHint')
+    btn(bar,t('media')+' '+resources().length,()=>list())
+    btn(bar,t('saveImages'),batch)
+    btn(bar,t('record'),()=>{
       reset()
       recordingMode=true
-      bar.textContent='點選或框選錄影範圍，分享目前分頁，Esc 停止'
-      btn(bar,'取消',reset)
+      bar.textContent=t('recordHint')
+      btn(bar,t('cancel'),reset)
     })
-    btn(bar,'下載中心',async()=>{await send({center:true});close()})
-    btn(bar,'關閉',close)
+    btn(bar,t('downloadCenter'),async()=>{await send({center:true});close()})
+    btn(bar,t('close'),close)
   }
   function options(r,x,y,item={}){
     area=r
@@ -266,52 +289,52 @@ globalThis.pointSave = function(src,quick){
     menu.replaceChildren()
     bar.hidden=true
     if(item.el?.tagName==='VIDEO' && globalThis.pointSaveVideoId?.(location.href)){
-      btn(menu,'下載（.mp4）',async()=>{await send({youtube:true});close()})
-      menu.style.left=Math.max(2,Math.min(x+6,innerWidth-166))+'px'
-      menu.style.top=Math.max(2,Math.min(y+6,innerHeight-56))+'px'
+      btn(menu,t('downloadAs','mp4'),async()=>{await send({youtube:true});close()})
+      place(x+6,y+6)
       return
     }
-    btn(menu,item.url?'下載':'下載（.png）',item.url?()=>save(item.url,item.el):async()=>{
+    btn(menu,item.url?t('download'):t('downloadAs','png'),item.url?()=>save(item.url,item.el):async()=>{
       events.abort()
       ring.hidden=menu.hidden=bar.hidden=true
       await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)))
       await send({rect:area})
-      done('已送出截圖')
+      done(t('screenshotSent'))
     })
     const button=menu.lastChild
-    menu.style.left=Math.max(2,Math.min(x+6,innerWidth-166))+'px'
-    menu.style.top=Math.max(2,Math.min(y+6,innerHeight-56))+'px'
+    place(x+6,y+6)
+    const rename=ext=>{button.textContent=t('downloadAs',ext);place(x+6,y+6)}
     if(item.url) format(item.url).then(ext=>{
-      if(ext) button.textContent='下載（.'+ext+'）'
+      if(ext) rename(ext)
     }).catch(async()=>{
       if(item.url.startsWith('blob:') && item.el?.tagName==='IMG'){
         const original=imageSource(item.el)
         const ext=original?await format(original):'png'
-        if(ext) button.textContent='下載（.'+ext+'）'
+        if(ext) rename(ext)
       }
     })
 
   }
   async function record(){
     const r=area
-    if(r.w<2||r.h<2) throw Error('選取範圍太小')
+    if(r.w<2||r.h<2) throw Error(t('areaTooSmall'))
     globalThis.psRecording=true
     events.abort()
     menu.hidden=ring.hidden=bar.hidden=true
     try{
       stream=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser'},audio:true,preferCurrentTab:true})
       const track=stream.getVideoTracks()[0]
-      if(track.getSettings().displaySurface!=='browser') throw Error('請選擇目前分頁')
+      if(track.getSettings().displaySurface!=='browser') throw Error(t('shareThisTab'))
       const v=document.createElement('video')
       v.srcObject=stream
       v.muted=true
       await v.play()
       const canvas=document.createElement('canvas')
-      canvas.width=Math.max(2,2*Math.round(r.w*v.videoWidth/r.vw/2))
-      canvas.height=Math.max(2,2*Math.round(r.h*v.videoHeight/r.vh/2))
+      canvas.width=Math.max(2,2*Math.round(r.w*devicePixelRatio/2))
+      canvas.height=Math.max(2,2*Math.round(r.h*devicePixelRatio/2))
       const ctx=canvas.getContext('2d')
       function paint(){
-        const sx=v.videoWidth/r.vw,sy=v.videoHeight/r.vh
+        // Chrome's sharing bar shrinks the page after the area was selected.
+        const sx=v.videoWidth/innerWidth,sy=v.videoHeight/innerHeight
         ctx.drawImage(v,r.x*sx,r.y*sy,r.w*sx,r.h*sy,0,0,canvas.width,canvas.height)
         raf=requestAnimationFrame(paint)
       }
@@ -331,7 +354,7 @@ globalThis.pointSave = function(src,quick){
       window.addEventListener('keydown',onKey,true)
       recorder.addEventListener('stop',()=>window.removeEventListener('keydown',onKey,true))
       recorder.start(1000)
-    }catch(e){close();alert('錄影未啟動，請允許分享目前分頁。'+e.message)}
+    }catch(e){close();alert(t('recordFailed',e.message))}
   }
   if(quick){
     if(quick.fallback) mediaFallback(quick.el)

@@ -5,43 +5,95 @@ function button(parent,text,fn){
   el.onclick=fn
   parent.append(el)
 }
+const rows=new Map()
+const dates=new Intl.DateTimeFormat(chrome.i18n.getUILanguage(),{dateStyle:'medium',timeStyle:'short'})
+const size=bytes=>bytes>=2**30?(bytes/2**30).toFixed(2)+' GiB':bytes>=2**20?(bytes/2**20).toFixed(1)+' MiB':Math.ceil(bytes/1024)+' KiB'
+const fileIcon='<svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5"/></svg>'
+function preview(f,info){
+  const box=document.createElement('div')
+  box.className='preview'
+  box.innerHTML=fileIcon
+  const web=/^https?:/.test(f.finalUrl)?f.finalUrl:''
+  const type=f.mime||''
+  // Older entries have no stored picture, so they fall back to the original address.
+  const image=info?.thumb||(type.startsWith('image/')&&web)
+  const media=document.createElement(image?'img':'video')
+  if(!image&&!(type.startsWith('video/')&&web)) return box
+  media.referrerPolicy='no-referrer'
+  media.onerror=()=>media.remove()
+  if(image) media.alt=''
+  else{media.preload='metadata';media.muted=true}
+  media.src=image||web+'#t=1'
+  box.append(media)
+  return box
+}
+function createRow(f,info){
+  const node=document.createElement('article')
+  const text=document.createElement('div'),name=document.createElement('span'),meta=document.createElement('small'),actions=document.createElement('div')
+  text.className='text'
+  actions.className='actions'
+  text.append(name,meta)
+  node.append(preview(f,info),text,actions)
+  let site=info?.site||''
+  if(!site) try{site=new URL(/^https?:/.test(f.referrer)?f.referrer:f.finalUrl).hostname}catch{}
+  return {node,name,meta,actions,site:site.replace(/^www\./,'')}
+}
+function updateRow(row,f){
+  const file=f.filename.split(/[\\/]/).pop()
+  const removed=f.state==='complete'&&!f.exists
+  const key=[file,f.state,f.paused,f.bytesReceived,removed].join('|')
+  if(row.key===key) return
+  row.key=key
+  row.name.textContent=row.name.title=file||t('downloading')
+  const active=f.state==='in_progress'
+  const state=removed?t('fileRemoved'):f.state==='interrupted'?t('interrupted'):active?t(f.paused?'paused':'downloading'):''
+  const total=active&&f.totalBytes>0?' / '+size(f.totalBytes):''
+  row.meta.textContent=[state,dates.format(new Date(f.startTime)),size(f.bytesReceived)+total,
+    file.match(/\.(\w{1,5})$/)?.[1].toUpperCase(),row.site].filter(Boolean).join(' · ')
+  const mode=[f.state,f.paused,removed].join()
+  if(row.mode===mode) return
+  row.mode=mode
+  row.actions.replaceChildren()
+  if(active){
+    button(row.actions,f.paused?t('resume'):t('pause'),()=>chrome.downloads[f.paused?'resume':'pause'](f.id))
+    button(row.actions,t('cancel'),()=>chrome.downloads.cancel(f.id))
+  }else if(f.state==='complete'&&!removed) button(row.actions,t('showFile'),()=>chrome.downloads.show(f.id))
+}
 async function refresh(){
-  const files=await chrome.downloads.search({orderBy:['-startTime'],limit:200})
+  const files=(await chrome.downloads.search({orderBy:['-startTime'],limit:200}))
+    .filter(f=>f.byExtensionId===chrome.runtime.id).slice(0,40)
   const list=$('#items')
-  list.replaceChildren()
-  for(const f of files.filter(f=>f.byExtensionId===chrome.runtime.id).slice(0,40)){
-    const row=document.createElement('p')
-    const label=document.createElement('span')
-    label.textContent=f.filename.split(/[\\/]/).pop()||'下載中'
-    const size=document.createElement('small')
-    size.textContent=(f.bytesReceived/1048576).toFixed(1)+' MiB'
-    label.append(size)
-    row.append(label)
-    list.append(row)
-    if(f.state==='complete') button(row,'顯示檔案',()=>chrome.downloads.show(f.id))
-    else if(f.state==='in_progress'){
-      button(row,f.paused?'繼續':'暫停',()=>chrome.downloads[f.paused?'resume':'pause'](f.id))
-      button(row,'取消',()=>chrome.downloads.cancel(f.id))
-    }else row.append('已中斷')
+  for(const [id,row] of rows) if(!files.some(f=>f.id===id)){row.node.remove();rows.delete(id)}
+  const fresh=files.filter(f=>!rows.has(f.id))
+  if(fresh.length){
+    const stored=await chrome.storage.local.get(fresh.map(f=>'download-'+f.id))
+    for(const f of fresh.reverse()){
+      if(rows.has(f.id)) continue
+      const row=createRow(f,stored['download-'+f.id])
+      rows.set(f.id,row)
+      list.prepend(row.node)
+    }
   }
-  if(!list.childElementCount){
-    const empty=document.createElement('p')
+  for(const f of files) updateRow(rows.get(f.id),f)
+  let empty=list.querySelector('.empty')
+  if(!rows.size&&!empty){
+    empty=document.createElement('p')
     empty.className='empty'
-    empty.textContent='近期沒有外掛下載紀錄'
+    empty.textContent=t('noRecent')
     list.append(empty)
-  }
+  }else if(rows.size) empty?.remove()
 }
 refresh()
 setInterval(refresh,2000)
-async function start(url){
+async function start(url,info){
   $('#task').hidden=false
   const controller=new AbortController()
   const signal=controller.signal
   const status=text=>$('#statusLine').textContent=text
   $('#abort').onclick=()=>controller.abort()
-  status('正在讀取播放清單…')
+  status(t('readingPlaylist'))
   const choose=variants=>new Promise((resolve,reject)=>{
-    status('請選擇畫質')
+    status(t('pickQuality'))
     signal.addEventListener('abort',()=>reject(signal.reason),{once:true})
     for(const v of variants) button($('#choices'),v.label,()=>{
       $('#choices').replaceChildren()
@@ -51,26 +103,27 @@ async function start(url){
   try{
     const result=await assemble(url,choose,(n,total,size)=>{
       $('progress').value=n/total
-      status('已合併 '+n+' / '+total+' 段 · '+(size/1048576).toFixed(1)+' MB，請保持此分頁開啟')
+      status(t('mergedSegments',n,total,(size/1048576).toFixed(1)))
     },signal)
     const link=URL.createObjectURL(result.blob)
     const id=await chrome.downloads.download({url:link,filename:'PointSave-'+Date.now()+'.'+result.ext})
-    status('已交給 Chrome，儲存完成前請保持此頁開啟')
+    await remember(id,info)
+    status(t('handedToChrome'))
     const timer=setInterval(async()=>{
       const [file]=await chrome.downloads.search({id})
       if(file?.state==='in_progress') return
       clearInterval(timer)
       URL.revokeObjectURL(link)
-      status(file?.state==='complete'?'已完成下載':'下載已中斷')
+      status(file?.state==='complete'?t('downloadDone'):t('downloadStopped'))
     },700)
-  }catch(e){status(signal.aborted?'已取消':e.message)}
+  }catch(e){status(signal.aborted?t('cancelled'):e.message)}
   finally{$('#abort').parentElement.hidden=true;$('#choices').replaceChildren();$('progress').hidden=true}
 }
 async function init(){
   const key=location.hash.slice(1)
   if(!key) return
-  const url=(await chrome.storage.session.get(key))[key]
+  const job=(await chrome.storage.session.get(key))[key]
   await chrome.storage.session.remove(key)
-  if(url) await start(url)
+  if(job) await start(job.url,job)
 }
 init()

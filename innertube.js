@@ -19,12 +19,12 @@ async function lookupVideo(id,signal){
   const limited=AbortSignal.any([signal,AbortSignal.timeout(20000)])
   async function request(url,options){
     const response=await fetch(url,{credentials:'omit',signal:limited,...options})
-    if(!response.ok) throw Error('YouTube 回應 HTTP '+response.status)
+    if(!response.ok) throw Error(t('ytHttp',response.status))
     return response
   }
   const page=await (await request('https://www.youtube.com/watch?v='+id+'&hl=en')).text()
   const found=page.match(/"visitorData":("[^"]+")/)?.[1]
-  if(!found) throw Error('YouTube 頁面沒有提供工作階段資料')
+  if(!found) throw Error(t('ytNoSession'))
   const visitorData=JSON.parse(found)
   const data=await (await request('https://www.youtube.com/youtubei/v1/player?prettyPrint=false',{method:'POST',
     headers:{'Content-Type':'application/json','X-YouTube-Client-Name':'101',
@@ -32,9 +32,9 @@ async function lookupVideo(id,signal){
     body:JSON.stringify({context:{client:{...youtubeClient,visitorData}},videoId:id,contentCheckOk:true,racyCheckOk:true})
   })).json()
   const state=data.playabilityStatus||{}
-  if(state.status!=='OK') throw Error('YouTube 拒絕提供來源：'+(state.reason||state.status||'未知原因'))
-  if(data.videoDetails?.videoId!==id) throw Error('YouTube 回傳了其他影片')
-  if(data.videoDetails.isLive||data.videoDetails.isUpcoming) throw Error('不支援直播或尚未開始的影片')
+  if(state.status!=='OK') throw Error(t('ytRefused',state.reason||state.status||t('unknown')))
+  if(data.videoDetails?.videoId!==id) throw Error(t('ytOther'))
+  if(data.videoDetails.isLive||data.videoDetails.isUpcoming) throw Error(t('ytLive'))
   return {title:data.videoDetails.title,formats:parseFormats(data.streamingData)}
 }
 

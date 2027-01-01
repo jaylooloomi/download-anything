@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PointSave · 下載中心</title>
+<title data-i18n="centerTitle"></title>
 <link rel="stylesheet" href="chrome.css">
 <link rel="stylesheet" href="pages.css">
-<header><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PointSave<small>下載中心</small></header>
+<header><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PointSave<small data-i18n="downloadCenter"></small></header>
 <main>
-<h1>下載項目</h1>
-<section id="task" hidden><h2>HLS 影片</h2><p role="status" id="statusLine"></p><progress aria-label="合併進度"></progress><div id="choices"></div><div class="controls"><button id="abort">取消合併</button></div></section>
-<section><h2>近期下載</h2><div id="items"></div></section>
-<p class="hint"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg>Blob 和錄影檔案請到 Chrome 下載清單查看。</p>
+<h1 data-i18n="downloads"></h1>
+<section id="task" hidden><h2 data-i18n="hlsVideo"></h2><p role="status" id="statusLine"></p><progress data-i18n-aria-label="mergeProgress"></progress><div id="choices"></div><div class="controls"><button id="abort" data-i18n="cancelMerge"></button></div></section>
+<section><h2 data-i18n="recentDownloads"></h2><div id="items"></div></section>
+<p class="hint"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg><span data-i18n="centerHint"></span></p>
 </main>
-<script src="hls.js"></script><script src="center.js"></script>
+<script src="i18n.js"></script><script src="history.js"></script><script src="hls.js"></script><script src="center.js"></script>
 </html>

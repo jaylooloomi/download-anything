@@ -32,8 +32,8 @@ async function act(card,type){
     if(!response?.result) throw Error()
     if(type!=='save') return scan()
     if(item.mode!=='download') return await visit(item)
-    notify('已送出下載要求，請查看來源分頁或下載中心。')
-  }catch{notify('無法操作這支影片，請回到來源分頁確認播放狀態。')}
+    notify(t('requestSent'))
+  }catch{notify(t('videoActionFailed'))}
   finally{card.working=false}
 }
 function createCard(){
@@ -60,21 +60,21 @@ function update(card,item){
   find('.site').textContent=site
   find('.site').classList.toggle('youtube',!!item.youtube)
   find('.title').textContent=title
-  find('.title').title=title+' · 切換分頁'
-  find('.info').textContent=[artist,format,mode==='record'?'無直接檔案':paused?'已暫停':'播放中'].filter(Boolean).join(' · ')
+  find('.title').title=title+' · '+t('goToTab')
+  find('.info').textContent=[artist,format,mode==='record'?t('noDirectFile'):paused?t('paused'):t('playing')].filter(Boolean).join(' · ')
   const save=find('.save')
   save.classList.toggle('alt',mode!=='download')
-  save.querySelector('span').textContent={download:'下載',sources:'來源',record:'錄製',visit:'前往'}[mode]
+  save.querySelector('span').textContent=t({download:'shortDownload',sources:'shortSources',record:'shortRecord',visit:'shortVisit'}[mode])
   save.querySelector('path').setAttribute('d',{
     download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
     record:'M12 4a8 8 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0',
     sources:'M4 6h16M4 12h16M4 18h16',visit:'M5 19 19 5M6 5h13v13'
   }[mode])
-  save.title={download:'下載影片',sources:'在來源分頁選擇串流',record:'前往分頁確認錄影，只錄製後續播放內容',visit:'切換到來源分頁'}[mode]
+  save.title=t({download:'tipDownload',sources:'tipSources',record:'tipRecord',visit:'goToTab'}[mode])
   find('.toggle path').setAttribute('d',paused?'M7 4v16l12-8z':'M6 4h4v16H6zM14 4h4v16h-4z')
-  find('.toggle').setAttribute('aria-label',paused?'播放':'暫停')
+  find('.toggle').setAttribute('aria-label',paused?t('play'):t('pause'))
   find('.back').disabled=find('.forward').disabled=!duration
-  find('.toggle').title=paused?'播放':'暫停'
+  find('.toggle').title=paused?t('play'):t('pause')
   find('progress').value=duration?position/duration:0
   find('.time').textContent=clock(position)+(duration?' / '+clock(duration):'')
 }
@@ -110,10 +110,10 @@ async function scan(){
       }catch{} // Chrome internal pages, revoked access and closed tabs.
     }))
     for(const [key,card] of cards) if(!seen.has(key)){card.remove();cards.delete(key)}
-    $('#count').textContent=cards.size+' 部影片'
+    $('#count').textContent=t('videoCount',cards.size)
     if(!cards.size && !main.querySelector('p')){
       const empty=document.createElement('p')
-      empty.textContent='尚未找到影片。請在一般網頁播放影片，再按右上角重新整理。'
+      empty.textContent=t('noVideos')
       main.append(empty)
     }
     if(cards.size) main.querySelector('p')?.remove()
@@ -127,7 +127,7 @@ $('#picker').onclick=async()=>{
     await chrome.scripting.executeScript({target,files:['picker.js']})
     await chrome.scripting.executeScript({target,func:()=>globalThis.pointSave()})
     window.close()
-  }catch{notify('請在一般網頁使用選擇器。')}
+  }catch{notify(t('pickerNeedsPage'))}
 }
 scan()
 setInterval(scan,2500)

@@ -39,12 +39,12 @@ function fail(text){
   progress.hidden=true
   button.disabled=true
   for(const option of $('#choices').children) option.disabled=true
-  cancel.textContent='重試'
+  cancel.textContent=t('retry')
   cancel.onclick=()=>location.reload()
 }
 cancel.onclick=()=>{
   if(downloadId!=null) chrome.downloads.cancel(downloadId).catch(()=>{})
-  fail('已取消')
+  fail(t('cancelled'))
 }
 function available(formats){
   const tracks=formats.filter(f=>{
@@ -74,12 +74,12 @@ function choose(choices){
     const option=document.createElement('button')
     option.textContent=height+'p'
     const note=document.createElement('small')
-    note.textContent=[/^avc/.test(item.v.vcodec)?'':'AV1',item.bytes?'約 '+human(item.bytes):'大小未知'].filter(Boolean).join(' · ')
+    note.textContent=[/^avc/.test(item.v.vcodec)?'':'AV1',item.bytes?t('approx',human(item.bytes)):t('unknownSize')].filter(Boolean).join(' · ')
     option.append(note)
     option.onclick=()=>{
       selected=item
       for(const node of list.children) node.setAttribute('aria-pressed',String(node===option))
-      status(item.a?'將下載影像和聲音，並在 Chrome 內合併。':'來源已包含聲音，可直接儲存。')
+      status(item.a?t('willMerge'):t('hasAudio'))
       button.disabled=false
     }
     list.append(option)
@@ -91,38 +91,38 @@ function choose(choices){
 // The bundled yt-dlp is slower to start, so it only runs if the direct lookup fails.
 function lookupWithYtDlp(report){
   return new Promise((resolve,reject)=>{
-    const timeout=setTimeout(()=>finish(reject,Error('yt-dlp 查詢逾時')),90000)
+    const timeout=setTimeout(()=>finish(reject,Error(t('ytdlpTimeout'))),90000)
     function finish(settle,value){
       clearTimeout(timeout)
       worker?.terminate()
       settle(value)
     }
     worker=new Worker('extract.js',{type:'module'})
-    worker.onerror=()=>finish(reject,Error('無法載入 yt-dlp，請確認安裝套件完整'))
+    worker.onerror=()=>finish(reject,Error(t('ytdlpMissing')))
     worker.onmessage=({data})=>{
-      if(data.stage) return report(data.stage)
-      if(data.error) return finish(reject,Error(data.error))
+      if(data.stage) return report(t(data.stage))
+      if(data.error) return finish(reject,Error(t(data.error,data.detail||'')))
       finish(resolve,data)
     }
     worker.postMessage(id)
   })
 }
 async function inspect(){
-  if(!/^[\w-]{11}$/.test(id)) return fail('影片網址無效')
+  if(!/^[\w-]{11}$/.test(id)) return fail(t('invalidVideo'))
   const start=performance.now()
-  let text='正在查詢畫質'
-  const show=()=>status(text+' · '+Math.floor((performance.now()-start)/1000)+' 秒')
+  let text=t('findingQualities')
+  const show=()=>status(t('elapsed',text,Math.floor((performance.now()-start)/1000)))
   show()
   elapsed=setInterval(show,1000)
   const errors=[]
   await allowYouTubeRequests()
   for(const lookup of [()=>lookupVideo(id,signal),()=>lookupVideo(id,signal),
-    ()=>lookupWithYtDlp(stage=>{text='改用 yt-dlp：'+stage;show()})]){
+    ()=>lookupWithYtDlp(stage=>{text=t('usingYtdlp',stage);show()})]){
     try{
       const result=await lookup()
       if(signal.aborted) return
       const choices=available(result.formats)
-      if(!choices.size) throw Error('找不到可下載的 MP4 影音組合')
+      if(!choices.size) throw Error(t('noMp4'))
       clearInterval(elapsed)
       $('#title').textContent=result.title
       return choose(choices)
@@ -132,7 +132,7 @@ async function inspect(){
       errors.push(error.message)
     }
   }
-  fail([...new Set(errors)].join('。')+'。請確認影片可公開播放，再按「重試」。')
+  fail(t('lookupFailed',[...new Set(errors)].reduce((a,b)=>t('sentenceJoin',a,b))))
 }
 
 const chunk=10*2**20
@@ -146,16 +146,16 @@ async function save(track,handle,advance){
       try{
         const stalled=new AbortController()
         let timer
-        const alive=()=>{clearTimeout(timer);timer=setTimeout(()=>stalled.abort(Error('連線逾時')),30000)}
+        const alive=()=>{clearTimeout(timer);timer=setTimeout(()=>stalled.abort(Error(t('timedOut'))),30000)}
         const parts=[]
         try{
           alive()
           const last=offset+chunk-1
           const response=await fetch(track.url,{credentials:'omit',signal:AbortSignal.any([signal,stalled.signal]),
             headers:{Range:'bytes='+offset+'-'+(expected?Math.min(last,expected-1):last)}})
-          if(response.status!==206) throw Object.assign(Error('影片伺服器回應 HTTP '+response.status),{refused:true})
+          if(response.status!==206) throw Object.assign(Error(t('mediaHttp',response.status)),{refused:true})
           const range=response.headers.get('content-range')?.match(/^bytes (\d+)-(\d+)\/(\d+)$/i)
-          if(!range||Number(range[1])!==offset||expected&&Number(range[3])!==expected) throw Error('影片片段範圍不符')
+          if(!range||Number(range[1])!==offset||expected&&Number(range[3])!==expected) throw Error(t('badRange'))
           expected=Number(range[3])
           for await(const value of response.body){
             alive()
@@ -163,7 +163,7 @@ async function save(track,handle,advance){
             got+=value.length
             advance(value.length)
           }
-          if(offset+got!==Number(range[2])+1) throw Error('影片片段不完整')
+          if(offset+got!==Number(range[2])+1) throw Error(t('shortRange'))
         }finally{clearTimeout(timer)}
         await writer.write(new Blob(parts))
         offset+=got
@@ -172,8 +172,8 @@ async function save(track,handle,advance){
         if(signal.aborted) throw error
         advance(-got)
         console.warn('PointSave range:',offset,error.message)
-        if(error.name==='QuotaExceededError') throw Error('磁碟空間不足，請改選較低畫質。')
-        if(++failures>5) throw Error(error.message+'，已重試多次仍失敗。')
+        if(error.name==='QuotaExceededError') throw Error(t('diskFull'))
+        if(++failures>5) throw Error(t('gaveUp',error.message))
         await wait(Math.min(1000*2**(failures-1),10000))
         if(signal.aborted) throw error
         if(error.refused) await renew(track).catch(()=>{})
@@ -205,7 +205,7 @@ button.onclick=async()=>{
   try{
     const {v,a,bytes}=selected
     const {quota,usage}=await navigator.storage.estimate()
-    if(bytes>quota-usage) throw Error('Chrome 可用的磁碟空間不足，請改選較低畫質。')
+    if(bytes>quota-usage) throw Error(t('diskFull'))
     folder=await storage()
     let done=0,shown=0
     const start=performance.now()
@@ -215,39 +215,40 @@ button.onclick=async()=>{
       if(now-shown<250 && done<bytes) return
       shown=now
       if(bytes) progress.value=Math.max(0,done/bytes)
-      status('正在下載 · '+human(done)+(bytes?' / '+human(bytes):'')+' · 每秒 '+human(done/Math.max(1,(now-start)/1000)))
+      status(t('progress',human(done)+(bytes?' / '+human(bytes):''),human(done/Math.max(1,(now-start)/1000))))
     }
     const files=[[v,'video'],...(a?[[a,'audio']]:[])]
     const handles=await Promise.all(files.map(([,name])=>folder.file(name)))
     await Promise.all(files.map(([track],i)=>save(track,handles[i],advance)))
     let result=await handles[0].getFile()
     if(a){
-      status('正在合併影音…')
+      status(t('merging'))
       progress.removeAttribute('value')
       result=await remuxMp4(result,await handles[1].getFile())
     }
     if(signal.aborted) return
     const name=$('#title').textContent.replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,96).trim()
     url=URL.createObjectURL(new Blob([result],{type:'video/mp4'}))
-    status('正在儲存 MP4，請保持分頁開啟。')
+    status(t('savingMp4'))
     downloadId=await chrome.downloads.download({url,filename:'PointSave - '+name+' - '+v.height+'p.mp4'})
+    await remember(downloadId,{thumb:'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg',site:'youtube.com'})
     for(;;){
       const [file]=await chrome.downloads.search({id:downloadId})
       if(signal.aborted) return
       if(file?.state==='complete'){
-        if(file.fileSize!==result.size) throw Error('儲存的檔案大小不符，請重試。')
+        if(file.fileSize!==result.size) throw Error(t('sizeMismatch'))
         break
       }
-      if(file?.state!=='in_progress') throw Error('下載已中斷'+(file?.error?'（'+file.error+'）':'')+'。')
+      if(file?.state!=='in_progress') throw Error(t('downloadStopped')+(file?.error?' '+file.error:''))
       progress.value=file.bytesReceived/result.size
       await wait(600)
     }
     await stop()
     progress.value=1
-    status('MP4 已儲存 · '+human(result.size))
-    cancel.textContent='顯示檔案'
+    status(t('saved',human(result.size)))
+    cancel.textContent=t('showFile')
     cancel.onclick=()=>chrome.downloads.show(downloadId)
-    button.textContent='重新選擇畫質'
+    button.textContent=t('chooseAgain')
     button.onclick=()=>location.reload()
     button.disabled=false
   }catch(error){if(!signal.aborted) fail(error.message)}
