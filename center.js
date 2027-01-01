@@ -23,6 +23,14 @@ function preview(f,info){
   media.onerror=()=>media.remove()
   if(image) media.alt=''
   else{media.preload='metadata';media.muted=true}
+  if(type.includes('svg')) media.style.objectFit='contain'
+  // Before 2.5.0, images that were still loading got a blank picture.
+  if(type.startsWith('image/')&&web&&image.startsWith('data:')) media.onload=()=>{
+    media.onload=null
+    const context=Object.assign(document.createElement('canvas'),{width:16,height:16}).getContext('2d')
+    context.drawImage(media,0,0,16,16)
+    if(context.getImageData(0,0,16,16).data.every(value=>value>250)) media.src=web
+  }
   media.src=image||web+'#t=1'
   box.append(media)
   return box
@@ -38,6 +46,33 @@ function createRow(f,info){
   let site=info?.site||''
   if(!site) try{site=new URL(/^https?:/.test(f.referrer)?f.referrer:f.finalUrl).hostname}catch{}
   return {node,preview:picture,name,meta,actions,site:site.replace(/^www\./,'')}
+}
+function bin(row,label,fn){
+  button(row.actions,'',fn)
+  const el=row.actions.lastChild
+  el.className='bin'
+  el.title=label
+  el.setAttribute('aria-label',label)
+  el.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 7h14M10 4h4M7 7l1 13h8l1-13M10.5 11v5m3-5v5"/></svg>'
+}
+async function forget(id){
+  await chrome.downloads.erase({id})
+  await chrome.storage.local.remove('download-'+id)
+  await refresh()
+}
+// Chrome removes the file for good and not to the recycle bin, so ask first.
+function askDelete(id,name){
+  const dialog=$('#confirm')
+  dialog.querySelector('p').textContent=name
+  dialog.returnValue=''
+  dialog.onclose=async()=>{
+    if(dialog.returnValue!=='delete') return
+    const gone=await chrome.downloads.removeFile(id).then(()=>true,async()=>!(await chrome.downloads.search({id}))[0]?.exists)
+    if(gone) return forget(id)
+    const row=rows.get(id)
+    if(row) row.meta.textContent=t('deleteFailed')
+  }
+  dialog.showModal()
 }
 function updateRow(row,f){
   const file=f.filename.split(/[\\/]/).pop()
@@ -68,7 +103,8 @@ function updateRow(row,f){
       row.preview.title=t('openFile')
     }
     button(row.actions,t('showFile'),()=>chrome.downloads.show(f.id))
-  }
+    bin(row,t('deleteFile'),()=>askDelete(f.id,file))
+  }else bin(row,t('removeEntry'),()=>forget(f.id))
 }
 const types={
   video:/^(mp4|webm|m4v|mov|mkv|avi|ts|m2ts|ogv|flv|3gp)$/,
@@ -81,9 +117,17 @@ function typeOf(f){
     Object.keys(types).find(type=>f.mime?.startsWith(type+'/'))||'other'
 }
 let filter='all'
+// Show a few rows and add more when the end of the list comes near.
+const page=10
+let shown=page,hasMore=false
+const nearEnd=new IntersectionObserver(([entry])=>{
+  if(!entry.isIntersecting||!hasMore) return
+  shown+=page
+  refresh()
+},{rootMargin:'300px'})
 const chips=new Map([['all','filterAll'],['video','filterVideo'],['image','filterImage'],['audio','filterAudio'],['other','filterOther']]
   .map(([type,label])=>{
-    button($('#filters'),t(label),()=>{filter=type;refresh()})
+    button($('#filters'),t(label),()=>{filter=type;shown=page;refresh()})
     return [type,$('#filters').lastChild]
   }))
 // Offers only types in the list, and nothing when there is just one.
@@ -106,7 +150,9 @@ async function update(){
     // Leave out finished files that were deleted or moved.
     .filter(f=>f.state!=='complete'||f.exists)
   updateFilters(all)
-  const files=all.filter(f=>filter==='all'||typeOf(f)===filter).slice(0,40)
+  const matching=all.filter(f=>filter==='all'||typeOf(f)===filter)
+  const files=matching.slice(0,shown)
+  hasMore=matching.length>files.length
   const list=$('#items')
   for(const [id,row] of rows) if(!files.some(f=>f.id===id)){row.node.remove();rows.delete(id)}
   // A preview may be stored just after its row first appeared.
@@ -131,21 +177,58 @@ async function update(){
     empty.textContent=t('noRecent')
     list.append(empty)
   }else if(rows.size) empty?.remove()
+  // Observing anew reports the position again, in case the end is still in view.
+  nearEnd.unobserve($('#listEnd'))
+  nearEnd.observe($('#listEnd'))
 }
 refresh()
 setInterval(refresh,2000)
 chrome.downloads.onChanged.addListener(change=>{if(change.exists||change.state) refresh()})
 let busy=false
 addEventListener('beforeunload',event=>{if(busy) event.preventDefault()})
-async function start(url,info){
+// Downloads a playlist and saves it as MP4, or as TS if MP4 can't hold its codecs.
+async function saveHls(url,info,{choose,status,progress,signal,name}){
   let folder,link
+  try{
+    status(t('readingPlaylist'))
+    const result=await assemble(url,choose,(n,total,bytes)=>{
+      progress(n/total)
+      status(t('mergedSegments',n,total,(bytes/1048576).toFixed(1)))
+    },signal)
+    status(t('convertingMp4'))
+    progress(0)
+    folder=await jobStorage()
+    let {blob,ext}=result,converted=false
+    try{
+      const handle=await folder.file('output')
+      const writable=await handle.createWritable()
+      converted=await convertToMp4(blob,writable,progress,signal)
+      if(converted){
+        blob=new Blob([await handle.getFile()],{type:'video/mp4'})
+        ext='mp4'
+      }else await writable.abort()
+    }catch(e){
+      if(signal.aborted) throw e
+      console.warn('PointSave convert:',e.message)
+    }
+    signal.throwIfAborted()
+    link=URL.createObjectURL(blob)
+    const id=await saveAs(link,name+'.'+ext)
+    await remember(id,info)
+    status(t('handedToChrome'))
+    return {file:await follow(id,null,signal),ext}
+  }finally{
+    if(link) URL.revokeObjectURL(link)
+    await folder?.clear()
+  }
+}
+async function start(url,info){
   busy=true
   $('#task').hidden=false
   const controller=new AbortController()
   const signal=controller.signal
   const status=text=>$('#statusLine').textContent=text
   $('#abort').onclick=()=>controller.abort()
-  status(t('readingPlaylist'))
   const choose=variants=>new Promise((resolve,reject)=>{
     status(t('pickQuality'))
     signal.addEventListener('abort',()=>reject(signal.reason),{once:true})
@@ -155,44 +238,13 @@ async function start(url,info){
     })
   })
   try{
-    const result=await assemble(url,choose,(n,total,size)=>{
-      $('progress').value=n/total
-      status(t('mergedSegments',n,total,(size/1048576).toFixed(1)))
-    },signal)
-    status(t('convertingMp4'))
-    $('progress').value=0
-    folder=await jobStorage()
-    let {blob,ext}=result,converted=false
-    try{
-      const handle=await folder.file('output')
-      const writable=await handle.createWritable()
-      converted=await convertToMp4(blob,writable,part=>{$('progress').value=part},signal)
-      if(converted){
-        blob=new Blob([await handle.getFile()],{type:'video/mp4'})
-        ext='mp4'
-      }else await writable.abort()
-    }catch(e){
-      if(signal.aborted) throw e
-      console.warn('PointSave convert:',e.message)
-    }
-    $('#abort').parentElement.hidden=true
-    link=URL.createObjectURL(blob)
-    const id=await saveAs(link,'PointSave-'+Date.now()+'.'+ext)
-    await remember(id,info)
-    status(t('handedToChrome'))
-    let file
-    do{
-      await new Promise(done=>setTimeout(done,700));
-      [file]=await chrome.downloads.search({id})
-    }while(file?.state==='in_progress')
-    status(file?.state!=='complete'?t('downloadStopped'):ext==='ts'?t('keptTs'):t('downloadDone'))
+    const {ext}=await saveHls(url,info,{choose,status,signal,name:'PointSave-'+Date.now(),progress:part=>{$('#task progress').value=part}})
+    status(ext==='ts'?t('keptTs'):t('downloadDone'))
   }catch(e){status(signal.aborted?t('cancelled'):e.message)}
   finally{
     $('#abort').parentElement.hidden=true
     $('#choices').replaceChildren()
-    $('progress').hidden=true
-    if(link) URL.revokeObjectURL(link)
-    await folder?.clear()
+    $('#task progress').hidden=true
     busy=false
   }
 }
@@ -201,6 +253,7 @@ async function init(){
   if(!key) return
   const job=(await chrome.storage.session.get(key))[key]
   await chrome.storage.session.remove(key)
-  if(job) await start(job.url,job)
+  if(job?.items) await startBatch(job)
+  else if(job) await start(job.url,job)
 }
 init()

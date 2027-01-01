@@ -19,6 +19,64 @@ function group(){
   shorts.hidden=!folded
   shorts.querySelector('small').textContent=t('shortCount',shortLimit,folded)
   $('#count').textContent=t('videoCount',all.length-folded||all.length)
+  updateSelection()
+}
+let selecting=false
+const canSelect=({item})=>!!item.youtube||item.mode==='download'||item.mode==='sources'
+const chosen=()=>[...main.querySelectorAll('article')].filter(card=>card.querySelector('.check').checked)
+function updateSelection(){
+  const usable=[...cards.values()].filter(canSelect)
+  $('#select').hidden=usable.length<2
+  for(const card of cards.values()){
+    const box=card.querySelector('.check')
+    box.disabled=!canSelect(card)
+    if(box.disabled) box.checked=false
+    box.setAttribute('aria-label',card.item.title)
+  }
+  const picked=chosen(),regular=usable.filter(card=>card.parentNode===$('#cards'))
+  const all=$('#selectAll'),count=regular.filter(card=>picked.includes(card)).length
+  all.disabled=!regular.length
+  all.checked=!!count&&count===regular.length
+  all.indeterminate=!all.checked&&picked.length>0
+  // The limit matters only for sources that offer several sizes.
+  $('#maxRow').hidden=!picked.some(({item})=>item.youtube||item.mode==='sources'||item.format==='HLS')
+  $('#selectStart').disabled=!picked.length
+  $('#selectStart').textContent=t('downloadCount',picked.length)
+}
+function setSelecting(on){
+  selecting=on
+  document.body.classList.toggle('selecting',on)
+  $('#batchBar').hidden=!on
+  $('footer').hidden=on
+  for(const box of main.querySelectorAll('.check')) box.checked=false
+  updateSelection()
+}
+$('#select').onclick=()=>setSelecting(true)
+$('#selectCancel').onclick=()=>setSelecting(false)
+$('#selectAll').onchange=({target})=>{
+  for(const card of $('#cards').children) card.querySelector('.check').checked=target.checked&&canSelect(card)
+  updateSelection()
+}
+// While selecting, the whole card works as its checkbox.
+main.addEventListener('click',event=>{
+  const card=selecting&&event.target.closest('article')
+  if(!card) return
+  const box=card.querySelector('.check')
+  if(event.target!==box){
+    event.preventDefault()
+    event.stopPropagation()
+    if(!box.disabled) box.checked=!box.checked
+  }
+  updateSelection()
+},true)
+$('#batchBar').onsubmit=async event=>{
+  event.preventDefault()
+  const items=chosen().map(({item})=>({id:item.id,youtube:item.youtube,mode:item.mode,tabId:item.tabId,documentId:item.documentId,
+    title:item.title,site:item.site,thumb:item.thumb.length>60000?'':item.thumb}))
+  const key=crypto.randomUUID()
+  await chrome.storage.session.set({[key]:{items,max:Number($('#max').value)}})
+  await chrome.tabs.create({url:chrome.runtime.getURL('center.html')+'#'+key})
+  window.close()
 }
 shorts.ontoggle=()=>{if(shorts.open) shorts.scrollIntoView({block:'start',behavior:'smooth'})}
 let active, busy=false, messageTimer

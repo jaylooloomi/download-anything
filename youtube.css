@@ -7,7 +7,3 @@ main{max-width:600px}
 .state progress{display:block;margin-top:12px}
 
 .controls{flex-wrap:wrap}
-progress:indeterminate{background:var(--line)}
-progress:indeterminate::-webkit-progress-bar{background:linear-gradient(90deg,transparent 0%,var(--accent) 50%,transparent 100%) no-repeat 0 0/45% 100%,var(--line);animation:waiting 1.4s linear infinite}
-@keyframes waiting{from{background-position:-90% 0}to{background-position:190% 0}}
-@media(prefers-reduced-motion:reduce){progress:indeterminate::-webkit-progress-bar{animation:none}}

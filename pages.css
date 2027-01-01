@@ -25,6 +25,17 @@ button{white-space:nowrap}
 #filters button{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--sub)}
 #filters button[aria-pressed=true]{padding-left:8px;border-color:transparent;background:var(--selected);color:var(--text)}
 #filters button[aria-pressed=true]:before{content:'';width:10px;height:5px;margin:-4px 2px 0 3px;border:solid;border-width:0 0 2px 2px;rotate:-45deg}
+#batchItems{padding:0;max-height:min(46vh,420px);overflow:auto;scrollbar-width:thin}
+#batchItems article{padding:12px 22px}
+#batchItems article+article{border-top:1px solid var(--line)}
+#batchItems span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#batchItems small{display:block;margin-top:2px;font-variant-numeric:tabular-nums}
+#batchItems .failed{color:light-dark(#b3261e,#f2b8b5)}
+#batchItems progress{display:block;margin-top:8px}
+progress:indeterminate{background:var(--line)}
+progress:indeterminate::-webkit-progress-bar{background:linear-gradient(90deg,transparent 0%,var(--accent) 50%,transparent 100%) no-repeat 0 0/45% 100%,var(--line);animation:waiting 1.4s linear infinite}
+@keyframes waiting{from{background-position:-90% 0}to{background-position:190% 0}}
+@media(prefers-reduced-motion:reduce){progress:indeterminate::-webkit-progress-bar{animation:none}}
 #items{padding:0;color:var(--sub)}
 #items:empty{padding:20px}
 #items article{padding:12px 20px;display:flex;align-items:center;gap:10px 16px}
@@ -38,6 +49,12 @@ button{white-space:nowrap}
 #items .actions{display:flex;gap:8px;flex:none}
 #items button{background:var(--raised)}
 #items button:hover{background:var(--hover)}
+#items .bin{padding:0;width:36px;height:36px;background:none;color:var(--sub)}
+#items .bin:hover{background:var(--hover)}
+dialog{border:0;border-radius:16px;padding:22px 24px 16px;width:min(400px,calc(100vw - 32px));background:var(--panel);color:var(--text);box-shadow:0 8px 28px #0006}
+dialog::backdrop{background:#0007}
+dialog p{margin:12px 0 6px;color:var(--text)}
+dialog .controls{margin-top:20px}
 #items .empty{padding:28px 22px}
 #task progress{display:block;border:0;padding:0;border-radius:0}
 .hint{display:flex;gap:10px;align-items:flex-start;margin:16px 8px}

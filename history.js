@@ -10,6 +10,8 @@ async function saveAs(url,filename){
     chrome.downloads.onCreated.addListener(found)
     setTimeout(()=>{chrome.downloads.onCreated.removeListener(found);reject(Error(t('downloadStopped')))},15000)
   })
+  // A batch sorts its files into a folder, also those of pages it embeds.
+  parent.claimFile?.(url)
   const link=document.createElement('a')
   link.href=url
   link.download=filename
@@ -23,4 +25,72 @@ async function remember(id,{thumb,site}={}){
   const number=key=>Number(key.slice(9))
   const keys=Object.keys(await chrome.storage.local.get()).filter(key=>key.startsWith('download-'))
   await chrome.storage.local.remove(keys.sort((a,b)=>number(b)-number(a)).slice(200))
+}
+async function download(url,info) {
+  if(!/^(https?:\/\/|data:(image|video|audio)\/)/i.test(url)) throw Error(t('badSource'))
+  const id = await chrome.downloads.download({url})
+  const [{mime}] = await chrome.downloads.search({id})
+  if(/^(text\/html|application\/xhtml\+xml)/i.test(mime)){
+    await chrome.downloads.cancel(id).catch(()=>{})
+    await chrome.downloads.removeFile(id).catch(()=>{})
+    await chrome.downloads.erase({id})
+    throw Error(t('gotPage'))
+  }
+  await remember(id,info)
+  return id
+}
+const fileName=title=>'PointSave - '+title.replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,96).trim()
+// Resolves when Chrome has finished the file. Events also arrive on time in a
+// background tab, where timers may run only once a minute.
+function follow(id,progress,signal){
+  return new Promise((resolve,reject)=>{
+    let timer
+    const end=(settle,value)=>{
+      clearInterval(timer)
+      chrome.downloads.onChanged.removeListener(changed)
+      signal?.removeEventListener('abort',cancel)
+      settle(value)
+    }
+    const check=async()=>{
+      const [file]=await chrome.downloads.search({id})
+      if(file?.state==='complete') end(resolve,file)
+      else if(file?.state!=='in_progress') end(reject,Error(t('downloadStopped')+(file?.error?' '+file.error:'')))
+      else progress?.(file)
+    }
+    const changed=change=>{if(change.id===id&&change.state) check()}
+    const cancel=()=>{
+      chrome.downloads.cancel(id).catch(()=>{})
+      end(reject,signal.reason)
+    }
+    chrome.downloads.onChanged.addListener(changed)
+    signal?.addEventListener('abort',cancel)
+    timer=setInterval(check,700)
+    if(signal?.aborted) cancel()
+    else check()
+  })
+}
+function folderName(date=new Date()){
+  const two=n=>String(n).padStart(2,'0')
+  return 'PointSave '+[date.getFullYear(),two(date.getMonth()+1),two(date.getDate())].join('-')+' '+
+    [date.getHours(),date.getMinutes(),date.getSeconds()].map(two).join('')
+}
+// Puts a coming download into a folder, by its address or the start of a page's blob
+// addresses. Chrome lets the most recently installed extension decide. If that is
+// another one, files keep their names but land in the main download folder.
+const folders=new Map()
+function sortInto(folder,url){
+  folders.set(url,folder)
+  if(!chrome.downloads.onDeterminingFilename.hasListener(intoFolder)) chrome.downloads.onDeterminingFilename.addListener(intoFolder)
+  setTimeout(()=>{if(folders.get(url)===folder) unsort(url)},120000)
+}
+function unsort(url){
+  folders.delete(url)
+  // Listening can cost other extensions their file names, so stop when idle.
+  if(!folders.size) chrome.downloads.onDeterminingFilename.removeListener(intoFolder)
+}
+function intoFolder(item,suggest){
+  const key=[item.url,item.url.match(/^blob:.*\//)?.[0]].find(key=>folders.has(key))
+  if(!key) return suggest()
+  suggest({filename:folders.get(key)+'/'+item.filename.split(/[\\/]/).pop(),conflictAction:'uniquify'})
+  unsort(key)
 }

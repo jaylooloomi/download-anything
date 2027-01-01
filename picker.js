@@ -67,11 +67,11 @@ globalThis.pointSave = function(src,quick){
   }
   // The page saves its own blobs. Announcing them first lets the download center list them.
   // The last argument is the saved element or a finished thumbnail.
-  async function local(blob,name,el){
+  async function local(blob,name,el,folder){
     const a=document.createElement('a')
     a.href=URL.createObjectURL(blob)
     a.download=name
-    await send({local:a.href,thumb:typeof el==='string'?el:preview(el)}).catch(()=>{})
+    await send({local:a.href,folder,thumb:typeof el==='string'?el:preview(el)}).catch(()=>{})
     a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),60000)
   }
@@ -157,7 +157,7 @@ globalThis.pointSave = function(src,quick){
   // A small picture for the download center. Cross-origin media can't be drawn.
   function preview(el){
     const width=el?.videoWidth||el?.naturalWidth||el?.width,height=el?.videoHeight||el?.naturalHeight||el?.height
-    if(width&&height&&(el.tagName!=='VIDEO'||el.readyState>=2)){
+    if(width&&height&&(el.tagName==='VIDEO'?el.readyState>=2:el.complete!==false)){
       try{
         const canvas=document.createElement('canvas'),scale=Math.min(1,192/width,192/height)
         canvas.width=Math.max(1,width*scale)
@@ -171,15 +171,15 @@ globalThis.pointSave = function(src,quick){
     }
     return el?.poster||(el?.tagName==='IMG'?el.currentSrc||el.src:'')
   }
-  async function file(url,el=elementFor(url)){
+  async function file(url,el=elementFor(url),folder){
     if(url.startsWith('blob:')){
       const r=await fetch(url)
       if(!r.ok) throw Error(t('blobUnreadable'))
       const blob=await r.blob()
       if(!blob.size) throw Error(t('blobEmpty'))
       const ext=mimeExt(blob.type)||'bin'
-      await local(blob,'PointSave-'+Date.now()+'.'+ext,el)
-    }else await send({url,center:hls(url),thumb:preview(el||document.querySelector('video'))})
+      await local(blob,'PointSave-'+Date.now()+'.'+ext,el,folder)
+    }else await send({url,center:hls(url),folder,thumb:preview(el||document.querySelector('video'))})
   }
   function elementFor(url){
     return [...document.querySelectorAll('video,audio,img')].find(el=>(el.currentSrc||el.src)===url)
@@ -240,8 +240,9 @@ globalThis.pointSave = function(src,quick){
       events.abort()
       menu.hidden=true
       let count=0
+      const {folder}=await send({newFolder:true})
       for(const url of links){
-        try{await file(url);count++}catch{}
+        try{await file(url,undefined,folder);count++}catch{}
         bar.textContent=t('sentCount',count,links.length)
       }
       done(bar.textContent)

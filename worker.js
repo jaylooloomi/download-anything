@@ -58,18 +58,6 @@ async function center(url,info){
   if(url) await chrome.storage.session.set({[key]:{url,...info}})
   await chrome.tabs.create({url:chrome.runtime.getURL('center.html')+(url?'#'+key:'')})
 }
-async function download(url,info) {
-  if(!/^(https?:\/\/|data:(image|video|audio)\/)/i.test(url)) throw Error(t('badSource'))
-  const id = await chrome.downloads.download({url})
-  const [{mime}] = await chrome.downloads.search({id})
-  if(/^(text\/html|application\/xhtml\+xml)/i.test(mime)){
-    await chrome.downloads.cancel(id).catch(()=>{})
-    await chrome.downloads.removeFile(id).catch(()=>{})
-    await chrome.downloads.erase({id})
-    throw Error(t('gotPage'))
-  }
-  await remember(id,info)
-}
 async function run(tab,url,frameId=0){
   try{
     const target={tabId:tab.id,frameIds:[frameId]}
@@ -109,9 +97,11 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
       return crop(sender.tab,msg.rect)
     }
     const info={thumb:msg.thumb,site:new URL(sender.tab.url).hostname}
+    if(msg.newFolder) return {folder:folderName()}
+    if(/^PointSave [\d -]+$/.test(msg.folder)) sortInto(msg.folder,msg.local||msg.url)
     if(msg.local) return chrome.storage.session.set({['local-'+msg.local]:info})
     if(msg.center) return center(msg.url,info)
-    return download(msg.url,info)
+    return download(msg.url,info).then(()=>{})
   }
   task().then(result=>reply(result||{}),e=>reply({error:e.message}))
   return true

@@ -24,7 +24,7 @@ async function assemble(source, choose, progress, signal) {
       if(!s.startsWith('#EXT-X-STREAM-INF:')) return
       const height=s.match(/RESOLUTION=\d+x(\d+)/)?.[1]
       const rate=Number(s.match(/BANDWIDTH=(\d+)/)?.[1]||0)
-      variants.push({url:resolve(lines[i+1],base),rate,label:(height?height+'p · ':'')+Math.round(rate/1000)+' kbps'})
+      variants.push({url:resolve(lines[i+1],base),rate,height:Number(height||0),label:(height?height+'p · ':'')+Math.round(rate/1000)+' kbps'})
     })
     if(!variants.length) break
     if(lines.some(s=>s.startsWith('#EXT-X-MEDIA:')&&s.includes('TYPE=AUDIO')&&s.includes('URI='))) fail(t('hlsSeparateAudio'))

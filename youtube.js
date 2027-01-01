@@ -21,7 +21,7 @@ async function stop(){
   await old?.clear()
 }
 function fail(text){
-  stop()
+  stop().then(()=>{document.body.dataset.state='failed'})
   status(text)
   progress.hidden=true
   button.disabled=true
@@ -72,8 +72,11 @@ function choose(choices){
     list.append(option)
   }
   progress.hidden=true
-  const index=sorted.findIndex(([height])=>height<=1080)
-  list.children[Math.max(0,index)].click()
+  // A batch passes its limit and needs no further click.
+  const max=Number(new URLSearchParams(location.search).get('max'))
+  const index=sorted.findIndex(([height])=>height<=(max||1080))
+  list.children[index<0?(max?sorted.length-1:0):index].click()
+  if(max) button.click()
 }
 // The bundled yt-dlp is slower to start, so it only runs if the direct lookup fails.
 function lookupWithYtDlp(report){
@@ -214,22 +217,12 @@ button.onclick=async()=>{
       result=await remuxMp4(result,await handles[1].getFile())
     }
     if(signal.aborted) return
-    const name=$('#title').textContent.replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,96).trim()
     url=URL.createObjectURL(new Blob([result],{type:'video/mp4'}))
     status(t('savingMp4'))
-    downloadId=await saveAs(url,'PointSave - '+name+' - '+v.height+'p.mp4')
+    downloadId=await saveAs(url,fileName($('#title').textContent)+' - '+v.height+'p.mp4')
     await remember(downloadId,{thumb:'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg',site:'youtube.com'})
-    for(;;){
-      const [file]=await chrome.downloads.search({id:downloadId})
-      if(signal.aborted) return
-      if(file?.state==='complete'){
-        if(file.fileSize!==result.size) throw Error(t('sizeMismatch'))
-        break
-      }
-      if(file?.state!=='in_progress') throw Error(t('downloadStopped')+(file?.error?' '+file.error:''))
-      progress.value=file.bytesReceived/result.size
-      await wait(600)
-    }
+    const file=await follow(downloadId,f=>{progress.value=f.bytesReceived/result.size},signal)
+    if(file.fileSize!==result.size) throw Error(t('sizeMismatch'))
     await stop()
     progress.value=1
     status(t('saved',human(result.size)))
@@ -238,6 +231,8 @@ button.onclick=async()=>{
     button.textContent=t('chooseAgain')
     button.onclick=()=>location.reload()
     button.disabled=false
+    document.body.dataset.file=downloadId
+    document.body.dataset.state='saved'
   }catch(error){if(!signal.aborted) fail(error.message)}
 }
 inspect()

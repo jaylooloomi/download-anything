@@ -85,6 +85,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as p:
     page.add_init_script("const messages="+(root/'_locales/zh_TW/messages.json').read_text(encoding='utf-8')+"""
 chrome.i18n={getUILanguage:()=>'zh-TW',getMessage:(key,values=[])=>messages[key].message.replace(/\\$(\\d)/g,(_,n)=>values[n-1])};chrome.storage={local:{set:async()=>{},get:async()=>({}),remove:async()=>{}}};chrome.runtime={id:"test"};chrome.declarativeNetRequest={updateSessionRules:async()=>{}};chrome.downloads={
       onCreated:{listeners:new Set(),addListener(f){this.listeners.add(f)},removeListener(f){this.listeners.delete(f)}},
+      onChanged:{addListener(){},removeListener(){}},
       search:async()=>{await new Promise(r=>setTimeout(r,1500));return [{state:'complete',fileSize:window.saved}]}}
 const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=async function(){window.saved=(await (await fetch(this.href)).blob()).size;click.call(this);for(const f of [...chrome.downloads.onCreated.listeners]) f({id:123,url:this.href})}""")
     page.goto(f'http://127.0.0.1:{server.server_port}/youtube.html#{video_id}')

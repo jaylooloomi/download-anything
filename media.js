@@ -6,6 +6,12 @@ async function inspectVideos(action) {
   if(action){
     const video=videos.find(v=>state.entries.get(v)?.id===action.id)
     if(!video || source(video)!==state.entries.get(video).url) return false
+    if(action.type==='source'){
+      const links=[...video.querySelectorAll('source[src]')].map(s=>s.src)
+        .concat(performance.getEntriesByType('resource').map(r=>r.name),[...document.links].map(a=>a.href))
+        .filter(url=>/^https?:.*\.m3u8([?#]|$)/i.test(url))
+      return {url:source(video),links:[...new Set(links)],duration:video.duration,origin:location.origin}
+    }
     if(action.type==='back'||action.type==='forward'){
       video.currentTime=Math.max(0,Math.min(video.duration,video.currentTime+(action.type==='back'?-10:10)))
     } else if(action.type==='toggle'){
