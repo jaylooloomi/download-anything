@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PointSave · 選擇影片畫質</title>
+<link rel="stylesheet" href="chrome.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="youtube.css">
+<header><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PointSave<small>下載影片</small></header>
+<main>
+<h1>選擇影片畫質</h1>
+<section>
+<div class="source"><svg viewBox="0 0 24 18"><rect y="1" width="24" height="16" rx="5" fill="#f03"/><path fill="white" d="M10 5v8l7-4z"/></svg><div><strong id="title"></strong><small>YouTube · MP4</small></div></div>
+<div id="choices" role="group" aria-label="畫質"></div>
+<div class="state"><div role="status" aria-live="polite" id="status">正在載入瀏覽器內的 yt-dlp…</div>
+<progress max="1" aria-label="下載進度"></progress></div>
+<div class="controls"><button id="cancel">取消</button><button class="primary" id="download" disabled>下載 MP4</button></div>
+</section>
+<p class="hint"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg>完成前請保持這個分頁開啟。影音會在 Chrome 內合併，合計上限為 512 MiB。</p>
+</main>
+<script src="youtube.js"></script>
+</html>

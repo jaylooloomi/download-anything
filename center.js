@@ -11,7 +11,12 @@ async function refresh(){
   list.replaceChildren()
   for(const f of files.filter(f=>f.byExtensionId===chrome.runtime.id).slice(0,40)){
     const row=document.createElement('p')
-    row.textContent=(f.filename.split(/[\\/]/).pop()||'下載中')+' · '+(f.bytesReceived/1048576).toFixed(1)+' MB · '
+    const label=document.createElement('span')
+    label.textContent=f.filename.split(/[\\/]/).pop()||'下載中'
+    const size=document.createElement('small')
+    size.textContent=(f.bytesReceived/1048576).toFixed(1)+' MiB'
+    label.append(size)
+    row.append(label)
     list.append(row)
     if(f.state==='complete') button(row,'顯示檔案',()=>chrome.downloads.show(f.id))
     else if(f.state==='in_progress'){
@@ -19,7 +24,12 @@ async function refresh(){
       button(row,'取消',()=>chrome.downloads.cancel(f.id))
     }else row.append('已中斷')
   }
-  if(!list.childElementCount) list.textContent='近期沒有外掛下載紀錄'
+  if(!list.childElementCount){
+    const empty=document.createElement('p')
+    empty.className='empty'
+    empty.textContent='近期沒有外掛下載紀錄'
+    list.append(empty)
+  }
 }
 refresh()
 setInterval(refresh,2000)
@@ -54,7 +64,7 @@ async function start(url){
       status(file?.state==='complete'?'已完成下載':'下載已中斷')
     },700)
   }catch(e){status(signal.aborted?'已取消':e.message)}
-  finally{$('#abort').hidden=true;$('#choices').replaceChildren();$('progress').hidden=true}
+  finally{$('#abort').parentElement.hidden=true;$('#choices').replaceChildren();$('progress').hidden=true}
 }
 async function init(){
   const key=location.hash.slice(1)

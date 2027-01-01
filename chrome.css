@@ -1,0 +1,29 @@
+:root{
+  color-scheme:light dark;
+  --page:light-dark(#f7faf5,#171c16);
+  --panel:light-dark(#fff,#222a20);
+  --raised:light-dark(#e5eee1,#364133);
+  --text:light-dark(#1b211a,#e4e9df);
+  --sub:light-dark(#454e42,#c3cabb);
+  --line:light-dark(#d4ddcf,#465142);
+  --accent:light-dark(#286b2a,#9cd694);
+  --on:light-dark(#fff,#06390a);
+  --hover:color-mix(in srgb,var(--text) 8%,transparent);
+  --selected:light-dark(#d2edcd,#2f512d);
+  --muted:light-dark(#596453,#aab5a5)
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--text);font:400 14px/1.5 "Google Sans",Roboto,"Segoe UI","Microsoft JhengHei",system-ui,sans-serif}
+button{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;border-radius:24px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 16px;transition:background-color .12s}
+button:hover{background:var(--hover)}
+button:active{background:color-mix(in srgb,var(--text) 14%,transparent)}
+button:disabled{opacity:.45;pointer-events:none}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.primary{background:var(--accent);color:var(--on);font-weight:500}
+.primary:hover{background:color-mix(in srgb,var(--accent) 90%,var(--text))}
+progress{height:4px;border:0;accent-color:var(--accent);width:100%;border-radius:6px;overflow:hidden}
+progress::-webkit-progress-bar{background:var(--line)}
+progress::-webkit-progress-value{background:var(--accent)}
+@media(prefers-reduced-motion:reduce){button{transition:none}}

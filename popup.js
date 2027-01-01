@@ -23,11 +23,14 @@ async function act(card,type){
   if(card.working) return
   card.working=true
   try{
+    if(type==='save' && item.youtube){
+      return await chrome.tabs.create({url:chrome.runtime.getURL('youtube.html')+'#'+item.youtube})
+    }
     if(type==='visit'||(type==='save' && item.mode==='visit')) return await visit(item)
     if(type==='save') await chrome.scripting.executeScript({target,files:['picker.js']})
     const [response]=await chrome.scripting.executeScript({target,func:inspectVideos,args:[{type,id:item.id,mode:item.mode}]})
     if(!response?.result) throw Error()
-    if(type==='toggle') return scan()
+    if(type!=='save') return scan()
     if(item.mode!=='download') return await visit(item)
     notify('已送出下載要求，請查看來源分頁或下載中心。')
   }catch{notify('無法操作這支影片，請回到來源分頁確認播放狀態。')}
@@ -35,8 +38,9 @@ async function act(card,type){
 }
 function createCard(){
   const card=$('template').content.firstElementChild.cloneNode(true)
-  for(const selector of ['.cover','.title']) card.querySelector(selector).onclick=()=>act(card,'visit')
+  for(const selector of ['.cover','.title','.open']) card.querySelector(selector).onclick=()=>act(card,'visit')
   card.querySelector('.toggle').onclick=()=>act(card,'toggle')
+  for(const step of ['back','forward']) card.querySelector('.'+step).onclick=()=>act(card,step)
   card.querySelector('.save').onclick=()=>act(card,'save')
   const img=card.querySelector('img')
   img.onerror=()=>img.hidden=true
@@ -54,6 +58,7 @@ function update(card,item){
   }
   card.item=item
   find('.site').textContent=site
+  find('.site').classList.toggle('youtube',!!item.youtube)
   find('.title').textContent=title
   find('.title').title=title+' · 切換分頁'
   find('.info').textContent=[artist,format,mode==='record'?'無直接檔案':paused?'已暫停':'播放中'].filter(Boolean).join(' · ')
@@ -66,7 +71,9 @@ function update(card,item){
     sources:'M4 6h16M4 12h16M4 18h16',visit:'M5 19 19 5M6 5h13v13'
   }[mode])
   save.title={download:'下載影片',sources:'在來源分頁選擇串流',record:'前往分頁確認錄影，只錄製後續播放內容',visit:'切換到來源分頁'}[mode]
-  find('.toggle').textContent=paused?'▶':'❚❚'
+  find('.toggle path').setAttribute('d',paused?'M7 4v16l12-8z':'M6 4h4v16H6zM14 4h4v16h-4z')
+  find('.toggle').setAttribute('aria-label',paused?'播放':'暫停')
+  find('.back').disabled=find('.forward').disabled=!duration
   find('.toggle').title=paused?'播放':'暫停'
   find('progress').value=duration?position/duration:0
   find('.time').textContent=clock(position)+(duration?' / '+clock(duration):'')
@@ -97,7 +104,7 @@ async function scan(){
               if(tab.id===active) main.prepend(card)
               else main.append(card)
             }
-            update(cards.get(key),{...video,documentId,tabId:tab.id,windowId:tab.windowId})
+            update(cards.get(key),{...video,...(video.youtube?{mode:'download',format:'MP4'}:{}),documentId,tabId:tab.id,windowId:tab.windowId})
           }
         }
       }catch{} // Chrome internal pages, revoked access and closed tabs.

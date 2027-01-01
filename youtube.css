@@ -1,0 +1,7 @@
+main{max-width:600px}
+.source{display:flex;gap:14px;align-items:center}
+.source svg{width:26px;height:22px;stroke:none}
+.source strong{display:block;overflow-wrap:anywhere;font-size:15px;font-weight:500}
+.source small{display:block;color:var(--sub);margin-top:3px}
+.state{color:var(--sub);font-size:13px}
+.state progress{display:block;margin-top:12px}

@@ -1,12 +1,22 @@
-# PointSave · Download Anything
+# PointSave 2.0 · Download Anything
 
 選取網頁上的影片、圖片或音訊，按一下「下載（.副檔名）」儲存。支援未加密 HLS、一般 Blob、批次存圖、截圖與區域錄影。
 
-[下載原始碼 ZIP](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip) · 桌面版 Chrome 116 以上 · 快捷鍵 `Alt + Shift + S`
+[下載原始碼 ZIP](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip) · 桌面版 Chrome 137 以上 · 快捷鍵 `Alt + Shift + S`
 
 ## 安裝
 
 解壓縮並保留資料夾。在 chrome://extensions/ 開啟開發人員模式，點「載入未封裝項目」，選含 manifest.json 的資料夾。舊版使用者先停用舊版，避免出現兩份選單。釘選外掛，重新整理目標網頁。
+
+## 在 Chrome 內選擇 YouTube 畫質
+
+1. 開啟 YouTube 觀看頁或 Shorts，在影片上按右鍵，選「下載（.mp4）」。也可以從 PointSave 面板按該影片旁的「下載」。
+2. 外掛會開啟畫質頁，在 Chrome 裡載入 yt-dlp。首次載入可能需要幾十秒。畫質以實際取得的 MP4 來源為準。
+3. 選畫質並按「下載 MP4」。如果聲音與影像分開，FFmpeg 會在瀏覽器內合併。保留這個分頁直到顯示「MP4 已儲存」。可在其他分頁繼續工作。
+
+不需要安裝 Windows 助手、Python 或 FFmpeg。外掛只處理能取得的公開直連 MP4 和可配對的 M4A，不使用第三方下載服務。無法取得公開來源、需要登入或額外播放器驗證、直播、加密或 DRM 時可能沒有可用畫質。出現錯誤可關閉畫質頁，再從「選擇器」使用原有的錄影功能。
+
+影音合計限制 512 MiB。暫存與合併需要額外記憶體，大型影片建議選低畫質。下載時請勿關閉畫質頁。僅儲存有權使用的內容。
 
 ## 操作
 
@@ -27,4 +37,10 @@ HTTP/HTTPS 網站權限用於跨來源串流和媒體操作。一般 HTTP 與 HT
 
 ## 驗證範圍
 
-雲端 Chromium 測試頁以網頁 API 模擬外掛介面及分享來源，驗證三個分頁的影片列表、播放控制、自動更新、右鍵選取、下載輸出和錄影。受環境政策限制，未安裝外掛實測 Chrome 原生選單、權限提示及下載控制。
+未連線實測 YouTube，無法保證特定影片可用。離線測試以自製影片和模擬來源回應驗證畫質解析與 MP4 合併。雲端 Chromium 測試頁以網頁 API 模擬外掛介面及分享來源，驗證三個分頁的影片列表、播放控制、自動更新、右鍵選取、下載輸出和錄影。受環境政策限制，未安裝外掛實測 Chrome 原生選單、權限提示及下載控制。
+
+## 開發與離線測試
+
+使用 Python 3.11 以上和 Node.js 20 以上執行 `python build.py`，從鎖定版本的 npm 和 PyPI 建立安裝 ZIP。已附上 vendor 目錄的版本可直接載入，不需執行建置。第三方授權與來源列於 [NOTICE.md](NOTICE.md)。
+
+開發環境安裝 Python Playwright、Chromium、FFmpeg 與 ffprobe 後，執行 `python tests/offline.py`。測試在暫存資料夾將網路請求導向本機樣本，不連線到 YouTube，不修改發布程式。

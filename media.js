@@ -6,7 +6,9 @@ async function inspectVideos(action) {
   if(action){
     const video=videos.find(v=>state.entries.get(v)?.id===action.id)
     if(!video || source(video)!==state.entries.get(video).url) return false
-    if(action.type==='toggle'){
+    if(action.type==='back'||action.type==='forward'){
+      video.currentTime=Math.max(0,Math.min(video.duration,video.currentTime+(action.type==='back'?-10:10)))
+    } else if(action.type==='toggle'){
       if(video.paused) await video.play()
       else video.pause()
     } else if(action.type==='save'){
@@ -62,7 +64,7 @@ async function inspectVideos(action) {
     try{image=image?new URL(image,location.href).href:entry.frame}catch{image=null}
     const thumb=/^(https?:|data:image\/(png|jpeg|webp|gif|avif);)/i.test(image) && image.length<180000?image:''
     const duration=Number.isFinite(v.duration)?v.duration:0
-    result.push({id:entry.id,
+    result.push({id:entry.id,youtube:globalThis.pointSaveVideoId?.(location.href)||'',
       site:location.hostname.replace(/^www\./,''),title:title.trim().slice(0,200),thumb,
       artist:main && metadata?.artist || '',mode,paused:v.paused,position:v.currentTime,duration,
       format:hls.test(url)?'HLS':v.videoHeight?v.videoHeight+'p':''})

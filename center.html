@@ -1,12 +1,16 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>PointSave｜下載管理中心</title>
-<style>
-body{background:#f1f6f7;color:#122a40;font:16px system-ui;margin:6vh auto;width:min(90%,850px)}
-header{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:1px}
-section{background:white;border-radius:20px;padding:24px;margin:20px 0;box-shadow:0 6px 24px #1232}
-button{border:0;border-radius:10px;padding:10px 14px;margin:4px;background:#133048;color:white;font:bold 14px system-ui;cursor:pointer}
-button:hover{background:#007867}progress{width:100%;accent-color:#008675}p{color:#475f6b;overflow-wrap:anywhere}
-</style>
-<header><img width="40" src="48.png">PointSave</header><h1>下載管理中心</h1>
-<section id="task" hidden><h2>HLS 影片</h2><p id="statusLine"></p><progress></progress><div id="choices"></div><button id="abort">取消合併</button></section>
-<section><h2>近期外掛下載</h2><p>Blob 與錄影由網頁存檔，請按 Ctrl + J 或 ⌘ + Shift + J 查看瀏覽器下載清單。</p><div id="items"></div></section>
-<script src="hls.js"></script><script src="center.js"></script></html>
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PointSave · 下載中心</title>
+<link rel="stylesheet" href="chrome.css">
+<link rel="stylesheet" href="pages.css">
+<header><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PointSave<small>下載中心</small></header>
+<main>
+<h1>下載項目</h1>
+<section id="task" hidden><h2>HLS 影片</h2><p role="status" id="statusLine"></p><progress aria-label="合併進度"></progress><div id="choices"></div><div class="controls"><button id="abort">取消合併</button></div></section>
+<section><h2>近期下載</h2><div id="items"></div></section>
+<p class="hint"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg>Blob 和錄影檔案請到 Chrome 下載清單查看。</p>
+</main>
+<script src="hls.js"></script><script src="center.js"></script>
+</html>

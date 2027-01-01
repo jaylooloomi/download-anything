@@ -1,0 +1,2 @@
+vendor/** -text -diff linguist-vendored
+licenses/** -diff

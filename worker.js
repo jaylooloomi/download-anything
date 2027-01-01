@@ -1,3 +1,4 @@
+importScripts('youtube-id.js')
 chrome.runtime.onInstalled.addListener(async () => {
   await chrome.contextMenus.removeAll()
   chrome.contextMenus.create({id:'save', title:'下載', contexts:['video','image','audio']})
@@ -10,7 +11,7 @@ async function notice(tab, message) {
   try {
     await chrome.scripting.executeScript({target:{tabId:tab.id}, args:[message], func: text => {
       const box = document.createElement('div')
-      box.style.cssText = 'all:initial;position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#102741;color:white;border-radius:14px;padding:14px 20px;font:15px system-ui;pointer-events:none'
+      box.style.cssText = 'all:initial;position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:2147483647;color-scheme:light dark;background:light-dark(#30362e,#e4e9df);color:light-dark(#fff,#1b211a);border-radius:10px;padding:12px 18px;font:14px system-ui;pointer-events:none'
       box.textContent = text
       document.documentElement.append(box)
       setTimeout(()=>box.remove(),4000)
@@ -44,6 +45,11 @@ async function crop(tab, rect) {
   await download(url,'PointSave-'+Date.now()+'.png')
 }
 
+async function openVideo(href){
+  const id=pointSaveVideoId(href)
+  if(!id) throw Error('無法識別影片網址')
+  await chrome.tabs.create({url:chrome.runtime.getURL('youtube.html')+'#'+id})
+}
 async function center(url){
   const key=crypto.randomUUID()
   if(url) await chrome.storage.session.set({[key]:url})
@@ -64,6 +70,8 @@ chrome.commands.onCommand.addListener((name,tab)=>{if(name==='picker' && tab) ru
 chrome.contextMenus.onClicked.addListener((info,tab)=>{
   if(info.menuItemId==='center') return center()
   if(info.menuItemId==='hls') return center(info.linkUrl)
+  if(info.menuItemId==='save' && info.mediaType==='video' && pointSaveVideoId(info.frameUrl||info.pageUrl))
+    return openVideo(info.frameUrl||info.pageUrl)
   if(info.menuItemId==='save'&&info.srcUrl) return run(tab,info.srcUrl,info.frameId)
   return run(tab)
 })
@@ -76,6 +84,7 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
   }
   if(!sender.tab) return
   const task=async()=>{
+    if(msg.youtube) return openVideo(sender.url)
     if(msg.rect){
       if(sender.frameId!==0) throw Error('請從最外層網頁框選')
       return crop(sender.tab,msg.rect)

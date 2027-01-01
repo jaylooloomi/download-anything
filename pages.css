@@ -1,0 +1,37 @@
+header{height:64px;display:flex;align-items:center;gap:12px;padding:0 24px;border-bottom:1px solid var(--line);font-size:18px;background:var(--page)}
+header svg{width:24px;height:24px;color:var(--accent)}
+header small{color:var(--sub);font-size:14px;border-left:1px solid var(--line);padding-left:14px}
+main{margin:42px auto;width:min(92vw,680px)}
+h1{font-weight:400;font-size:24px;margin:0 0 22px 4px}
+section{background:var(--panel);border-radius:16px;margin-bottom:16px;overflow:hidden}
+section>*{padding:16px 22px;margin:0}
+section>*+*{border-top:1px solid var(--line)}
+h2{font-weight:500;font-size:16px}
+p,small{font-size:13px;color:var(--sub);overflow-wrap:anywhere}
+.controls{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+button{color:var(--accent);font-weight:500}
+.controls button{min-width:82px}
+#choices:empty{display:none}
+#choices{padding:0}
+#choices button{display:flex;width:100%;gap:14px;border-radius:0;padding:15px 22px;justify-content:flex-start;color:var(--text);font-weight:400}
+#choices button+button{border-top:1px solid var(--line)}
+#choices button:focus-visible{outline-offset:-3px}
+#choices button:before{content:'';width:18px;height:18px;border:2px solid var(--sub);border-radius:50%;box-sizing:border-box}
+#choices button[aria-pressed=true]:before{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 44%,transparent 48%)}
+#choices button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+#choices small{margin-left:auto}
+#items{padding:0;color:var(--sub)}
+#items:empty{padding:20px}
+#items>p{padding:14px 20px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:0}
+#items>p+p{border-top:1px solid var(--line)}
+#items>p:before{content:'';width:20px;height:20px;background:var(--sub);margin-right:8px;clip-path:polygon(45% 0,55% 0,55% 56%,75% 36%,83% 45%,50% 78%,17% 45%,25% 36%,45% 56%,45% 0,0 0,0 100%,100% 100%,100% 90%,0 90%,0 0)}
+#items span{flex:1;min-width:130px;color:var(--text)}
+#items small{display:block;margin-top:3px}
+#items button{background:var(--raised)}
+#items button:hover{background:var(--hover)}
+#items .empty{padding:28px 22px}
+#items .empty:before{display:none}
+#task progress{display:block;border:0;padding:0;border-radius:0}
+.hint{display:flex;gap:10px;align-items:flex-start;margin:16px 8px}
+.hint svg{width:17px;height:17px}
+@media(max-width:520px){header{padding:0 15px}main{margin-top:22px}section>*{padding:14px}}

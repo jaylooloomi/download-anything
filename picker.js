@@ -8,19 +8,23 @@ globalThis.pointSave = function(src,quick){
   host.style.cssText='all:initial!important;position:fixed!important;inset:0!important;pointer-events:none!important;z-index:2147483647!important'
   const ui=host.attachShadow({mode:'closed'})
   ui.innerHTML=`<style>
-  *{box-sizing:border-box;font:14px/1.5 system-ui;color:white}
-  div,section{position:fixed;background:#102741;border-radius:14px;box-shadow:0 5px 25px #02122440}
-  section{pointer-events:auto;padding:12px;max-width:96vw;max-height:90vh;overflow:auto}
-  #bar{top:14px;left:50%;transform:translateX(-50%);width:max-content}
-  #ring{background:#12d6b517;outline:3px solid #13d5b5;outline-offset:-3px;border-radius:5px}
+  :host{color-scheme:light dark}
+  *{box-sizing:border-box;font:14px/1.5 "Google Sans",Roboto,"Segoe UI","Microsoft JhengHei",system-ui,sans-serif;color:light-dark(#1b211a,#e4e9df)}
+  div,section{color-scheme:light dark;position:fixed;background:light-dark(#fff,#222a20);border-radius:14px;box-shadow:0 2px 6px #0002,0 6px 20px #0003;outline:1px solid light-dark(#d4ddcf,#465142)}
+  section{pointer-events:auto;padding:8px;max-width:96vw;max-height:90vh;overflow:auto}
+  #bar{top:14px;left:50%;transform:translateX(-50%);width:max-content;padding:8px 14px}
+  #ring{background:transparent;outline:3px solid light-dark(#286b2a,#9cd694);outline-offset:-3px;border-radius:5px;box-shadow:none}
   #menu{width:310px;overflow-wrap:anywhere}
-  b{color:#5bf0d1;font-weight:700}
-  button{border:0;background:#253e58;border-radius:8px;margin:4px;padding:8px 12px;cursor:pointer;font-weight:600}
-  #menu.single{width:max-content;padding:0;border-radius:11px}
-  #menu.single button{margin:0;width:auto;padding:11px 19px}
-  #menu button{display:block;width:calc(100% - 8px)}
-  button:first-of-type{background:#5bf0d1;color:#102741}
-  button:hover{filter:brightness(1.16)}
+  b,p{display:block;padding:8px 12px;margin:0}
+  b{font-weight:600}
+  button{border:0;background:transparent;border-radius:22px;margin:0;padding:8px 13px;cursor:pointer;font-weight:500}
+  #bar button{color:light-dark(#286b2a,#9cd694)}
+  #menu button{display:block;width:100%;text-align:left;border-radius:6px}
+  #menu.single{width:max-content;padding:5px;border-radius:10px}
+  #menu.single button{width:auto;padding:7px 13px;display:flex;gap:12px;align-items:center}
+  #menu.single button:before{content:'';width:16px;height:16px;background:currentColor;clip-path:polygon(44% 0,56% 0,56% 54%,78% 32%,87% 41%,50% 78%,13% 41%,22% 32%,44% 54%,44% 0,0 0,0 100%,100% 100%,100% 89%,0 89%,0 0)}
+  button:hover{background:light-dark(#edf2eb,#364133)}
+  button:focus-visible{outline:2px solid light-dark(#286b2a,#9cd694);outline-offset:-2px}
   </style><div id="ring" hidden></div><section id="bar"></section><section id="menu" hidden></section>`
   document.documentElement.append(host)
   const $=id=>ui.getElementById(id)
@@ -261,6 +265,12 @@ globalThis.pointSave = function(src,quick){
     menu.className='single'
     menu.replaceChildren()
     bar.hidden=true
+    if(item.el?.tagName==='VIDEO' && globalThis.pointSaveVideoId?.(location.href)){
+      btn(menu,'下載（.mp4）',async()=>{await send({youtube:true});close()})
+      menu.style.left=Math.max(2,Math.min(x+6,innerWidth-166))+'px'
+      menu.style.top=Math.max(2,Math.min(y+6,innerHeight-56))+'px'
+      return
+    }
     btn(menu,item.url?'下載':'下載（.png）',item.url?()=>save(item.url,item.el):async()=>{
       events.abort()
       ring.hidden=menu.hidden=bar.hidden=true
