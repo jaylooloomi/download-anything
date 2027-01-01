@@ -32,6 +32,11 @@ section:not(#recent){border-radius:12px;box-shadow:0 1px 3px #0004}
 #filters button svg{color:var(--sub)}
 #filters button[aria-pressed=true]{background:var(--selected);color:var(--on-selected)}
 #filters button[aria-pressed=true] svg{color:inherit}
+#filters svg{width:22px;height:22px;stroke-width:1.6}
+#filters .cut:not(.line){fill:currentColor;stroke:none}
+#filters [aria-pressed=true] svg>:not(.line){fill:currentColor}
+#filters [aria-pressed=true] .cut:not(.line){fill:var(--selected)}
+#filters [aria-pressed=true] .cut.line{stroke:var(--selected)}
 #filters button:focus-visible{outline-offset:-3px}
 #batchItems{padding:0;max-height:min(46vh,420px);overflow:auto;scrollbar-width:thin}
 #batchItems article{padding:12px 22px}

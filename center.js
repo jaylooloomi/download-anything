@@ -199,12 +199,17 @@ const nearEnd=new IntersectionObserver(([entry])=>{
   shown+=page()
   refresh()
 },{rootMargin:'300px'})
-const chips=new Map([['all','filterAll','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['video','filterVideo','M3 5h18v14H3zM10 9v6l5-3z'],
-  ['image','filterImage','M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 8h.01'],['audio','filterAudio','M9 18V5l11-2v13M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M20 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0'],['other','filterOther','M6 3h8l5 5v13H6zM14 3v5h5']]
-  .map(([type,label,path])=>{
+// Outlined shapes turn solid when chosen. Parts with the class "cut" stay visible on them.
+const chips=new Map([
+  ['all','filterAll','<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'],
+  ['video','filterVideo','<rect x="2.75" y="4.75" width="18.5" height="14.5" rx="3.5"/><path class="cut" d="M10.2 9.1v5.8l4.8-2.9z"/>'],
+  ['image','filterImage','<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle class="cut" cx="8.7" cy="8.7" r="1.3"/><path class="cut line" d="m4.5 17.5 4.6-4.6 3.2 3.2 3-3 4.2 4.2"/>'],
+  ['audio','filterAudio','<circle cx="7" cy="17.3" r="3.2"/><circle cx="17" cy="15.3" r="3.2"/><path class="line" d="M10.2 17.3V6.6l10-2v10.7"/>'],
+  ['other','filterOther','<path d="M7 3h6.5L19 8.5V18a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2z"/><path class="cut line" d="M9 13h6M9 16.8h4"/>']]
+  .map(([type,label,shapes])=>{
     button($('#filters'),t(label),()=>{filter=type;shown=page();refresh()})
     const chip=$('#filters').lastChild
-    chip.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>')
+    chip.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24">'+shapes+'</svg>')
     chip.title=t(label)
     return [type,chip]
   }))
