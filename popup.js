@@ -39,7 +39,7 @@ function updateSelection(){
   all.checked=!!count&&count===regular.length
   all.indeterminate=!all.checked&&picked.length>0
   // The limit matters only for sources that offer several sizes.
-  $('#maxRow').hidden=!picked.some(({item})=>item.youtube||item.mode==='sources'||item.format==='HLS')
+  $('#maxRow').hidden=!picked.some(({item})=>!item.audio&&(item.youtube||item.mode==='sources'||item.format==='HLS'))
   $('#selectStart').disabled=!picked.length
   $('#selectStart').textContent=t('downloadCount',picked.length)
 }
@@ -69,14 +69,17 @@ main.addEventListener('click',event=>{
   }
   updateSelection()
 },true)
-$('#batchBar').onsubmit=async event=>{
-  event.preventDefault()
-  const items=chosen().map(({item})=>({id:item.id,youtube:item.youtube,mode:item.mode,tabId:item.tabId,documentId:item.documentId,
+async function startJob(cards,single){
+  const items=cards.map(({item})=>({id:item.id,youtube:item.youtube,mode:item.mode,tabId:item.tabId,documentId:item.documentId,
     title:item.title,site:item.site,page:item.page,thumb:item.thumb.length>45000?'':item.thumb}))
   const key=crypto.randomUUID()
-  await chrome.storage.session.set({[key]:{items,max:Number($('#max').value)}})
+  await chrome.storage.session.set({[key]:{items,single,max:Number($('#max').value)}})
   await chrome.tabs.create({url:chrome.runtime.getURL('center.html')+'#'+key})
   window.close()
+}
+$('#batchBar').onsubmit=event=>{
+  event.preventDefault()
+  return startJob(chosen())
 }
 shorts.ontoggle=()=>{if(shorts.open) shorts.scrollIntoView({block:'start',behavior:'smooth'})}
 let active, busy=false, messageTimer
@@ -104,6 +107,8 @@ async function act(card,type){
     if(type==='save' && item.youtube){
       return await chrome.tabs.create({url:chrome.runtime.getURL('youtube.html')+'?source='+item.tabId+'#'+item.youtube})
     }
+    // The download center finds the playlist of a music stream by its length.
+    if(type==='save' && item.audio && (item.mode==='sources'||item.format==='HLS')) return await startJob([card],true)
     if(type==='visit'||(type==='save' && item.mode==='visit')) return await visit(item)
     if(type==='save') await chrome.scripting.executeScript({target,files:['picker.js']})
     const [response]=await chrome.scripting.executeScript({target,func:inspectVideos,args:[{type,id:item.id,mode:item.mode}]})
@@ -127,7 +132,10 @@ function createCard(){
 }
 function update(card,item){
   const find=s=>card.querySelector(s)
-  const {title,site,artist,format,paused,position,duration,mode,thumb}=item
+  const {title,site,artist,format,paused,position,duration,thumb}=item
+  const mode=item.audio&&item.mode==='sources'?'download':item.mode
+  if(item.audio) find('.cover svg').innerHTML='<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>'
+  find('.transport').hidden=!!item.remote
   if(thumb!==card.item?.thumb){
     const img=find('img')
     img.hidden=true
@@ -139,7 +147,7 @@ function update(card,item){
   find('.site').classList.toggle('youtube',!!item.youtube)
   find('.title').textContent=title
   find('.title').title=title+' · '+t('goToTab')
-  find('.info').textContent=[artist,format,mode==='record'?t('noDirectFile'):paused?t('paused'):t('playing')].filter(Boolean).join(' · ')
+  find('.info').textContent=[artist,format,mode==='record'?t('noDirectFile'):item.remote?'':paused?t('paused'):t('playing')].filter(Boolean).join(' · ')
   const save=find('.save')
   save.classList.toggle('alt',mode!=='download')
   save.querySelector('span').textContent=t({download:'shortDownload',sources:'shortSources',record:'shortRecord',visit:'shortVisit'}[mode])

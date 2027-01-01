@@ -68,15 +68,15 @@ async function unwrapClock(blob){
   return new Blob(parts)
 }
 // Repackages a stream as a regular MP4 without re-encoding.
-// Returns false if MP4 can't hold every track, so that the original can be kept.
+// Returns the file type, m4a if there is only sound, or false if MP4 can't hold every track, so that the original can be kept.
 async function convertToMp4(blob,writable,progress,signal){
-  const {Input,Output,Conversion,BlobSource,StreamTarget,Mp4OutputFormat,MPEG_TS,MP4}=await import(chrome.runtime.getURL('vendor/mediabunny.min.mjs'))
+  const {Input,Output,Conversion,BlobSource,StreamTarget,Mp4OutputFormat,MPEG_TS,MP4,ADTS}=await import(chrome.runtime.getURL('vendor/mediabunny.min.mjs'))
   let expected=0
   if(new Uint8Array(await blob.slice(0,1).arrayBuffer())[0]===0x47){
     expected=await countStreams(blob)
     blob=await unwrapClock(blob)
   }
-  const input=new Input({source:new BlobSource(blob),formats:[MPEG_TS,MP4]})
+  const input=new Input({source:new BlobSource(blob),formats:[MPEG_TS,MP4,ADTS]})
   const output=new Output({format:new Mp4OutputFormat({fastStart:false}),target:new StreamTarget(writable,{chunked:true})})
   const holds=new Mp4OutputFormat().getSupportedCodecs()
   const tracks=await input.getTracks()
@@ -90,5 +90,5 @@ async function convertToMp4(blob,writable,progress,signal){
   try{await conversion.execute()}
   finally{signal.removeEventListener('abort',cancel)}
   signal.throwIfAborted()
-  return true
+  return tracks.some(track=>track.type==='video')?'mp4':'m4a'
 }

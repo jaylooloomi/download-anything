@@ -157,7 +157,8 @@ async function runBatch(jobs,max){
   const saved=batch.jobs.filter(job=>job.file)
   const sorted=saved.filter(job=>inFolder(job.file,batch.folder))
   $('#batchNote').textContent=sorted.length===saved.length?t('savedInFolder',batch.folder):t('folderBlocked')
-  $('#batchNote').hidden=$('#batchShow').hidden=!saved.length
+  $('#batchNote').hidden=!saved.length||!batch.folder
+  $('#batchShow').hidden=!saved.length
   $('#batchShow').onclick=()=>chrome.downloads.show((sorted[0]||saved[0]).file.id)
   const failed=batch.jobs.filter(job=>job.state==='failed').length
   $('#batchTitle').textContent=t('batchDone',batch.jobs.length-failed,failed)
@@ -165,9 +166,9 @@ async function runBatch(jobs,max){
   $('#batchRetry').hidden=!failed
   $('#batchRetry').parentElement.hidden=!failed&&!saved.length
 }
-function startBatch({items,max}){
+function startBatch({items,max,single}){
   $('#batch').hidden=false
-  batch.folder=folderName()
+  batch.folder=single?'':folderName()
   batch.jobs=items.map(item=>({item}))
   batch.jobs.forEach(batchRow)
   $('#batchStop').onclick=()=>batch.controller.abort(Error(t('cancelled')))

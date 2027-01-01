@@ -171,7 +171,8 @@ globalThis.pointSave = function(src,quick){
         return fine.length>40000?canvas.toDataURL('image/jpeg',0.4):fine
       }catch{}
     }
-    return el?.poster||(el?.tagName==='IMG'?el.currentSrc||el.src:'')
+    if(!el||el.tagName==='AUDIO') return navigator.mediaSession?.metadata?.artwork?.[0]?.src||''
+    return el.poster||(el.tagName==='IMG'?el.currentSrc||el.src:'')
   }
   // Returns what identifies the download: its id, or the address of a blob.
   async function file(url,el=elementFor(url),folder){
@@ -276,15 +277,23 @@ globalThis.pointSave = function(src,quick){
     Object.assign(ring.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'})
     ring.hidden=false
   }
-  let recordingMode=false
+  let recordingMode=false,opened=''
+  // A second click on the same button closes its panel again.
+  const toggle=(name,open)=>()=>{
+    const again=opened===name&&!menu.hidden
+    if(again) return reset()
+    opened=name
+    return open()
+  }
   function reset(){
     recordingMode=false
+    opened=''
     drag=null
     bar.hidden=false
     ring.hidden=menu.hidden=true
     bar.textContent=t('pickHint')
-    btn(bar,t('media')+' '+resources().length,()=>list())
-    btn(bar,t('saveImages'),batch)
+    btn(bar,t('media')+' '+resources().length,toggle('media',()=>list()))
+    btn(bar,t('saveImages'),toggle('images',batch))
     btn(bar,t('record'),()=>{
       reset()
       recordingMode=true

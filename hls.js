@@ -1,3 +1,11 @@
+// Sound-only streams may come as plain AAC or MP3, with an ID3 tag before each piece.
+async function withoutTag(piece){
+  for(;;){
+    const b=new Uint8Array(await piece.slice(0,10).arrayBuffer())
+    if(b[0]!==0x49||b[1]!==0x44||b[2]!==0x33) return piece
+    piece=piece.slice(10+(b[6]<<21|b[7]<<14|b[8]<<7|b[9]))
+  }
+}
 async function assemble(source, choose, progress, signal) {
   const fail = text => { throw Error(text) }
   function resolve(path,base){
@@ -57,20 +65,27 @@ async function assemble(source, choose, progress, signal) {
   }
   if(parts.length<=Number(mp4)) fail(t('hlsEmpty'))
   const chunks=[]
-  let size=0
+  let size=0,sound=''
   for(const part of parts){
     const res=await read(part.url,part.range)
-    const piece=await res.blob()
+    let piece=await res.blob()
     size+=piece.size
     if(!piece.size || size>1024**3) fail(t('hlsTooBig'))
     if(part.range && piece.size!==part.range.end-part.range.start+1) fail(t('shortRange'))
     if(!chunks.length){
       const head=new Uint8Array(await piece.slice(0,12).arrayBuffer())
-      if(mp4?!['ftyp','moov'].includes(String.fromCharCode(...head.slice(4,8))):head[0]!==71)
-        fail(t('hlsFormat'))
+      if(mp4){
+        if(!['ftyp','moov'].includes(String.fromCharCode(...head.slice(4,8)))) fail(t('hlsFormat'))
+      }else if(head[0]!==71){
+        const [a,b]=new Uint8Array(await (await withoutTag(piece)).slice(0,2).arrayBuffer())
+        if(a!==0xff||(b&0xe0)!==0xe0) fail(t('hlsFormat'))
+        sound=b&6?'mp3':'aac'
+      }
     }
+    if(sound) piece=await withoutTag(piece)
     chunks.push(piece)
     progress(chunks.length,parts.length,size)
   }
+  if(sound) return {blob:new Blob(chunks,{type:sound==='mp3'?'audio/mpeg':'audio/aac'}),ext:sound}
   return {blob:new Blob(chunks,{type:mp4?'video/mp4':'video/mp2t'}),ext:mp4?'mp4':'ts'}
 }

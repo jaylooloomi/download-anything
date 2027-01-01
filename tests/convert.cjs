@@ -46,7 +46,7 @@ const starts=file=>Object.fromEntries(probe(file,'-show_entries','stream=codec_t
     }
     for(const [name,args] of Object.entries(cases)){
       ffmpeg(...args,at(name))
-      assert.equal(await convert(name),true,name)
+      assert.equal(await convert(name),name==='audio.ts'?'m4a':'mp4',name)
       ffmpeg('-xerror','-i',at(name+'.mp4'),'-f','null','-')
       for(const stream of name==='silent.ts'?['v']:name==='audio.ts'?['a']:['v','a']){
         const before=content(at(name),stream),after=content(at(name+'.mp4'),stream)

@@ -5,13 +5,15 @@
 <title data-i18n="centerTitle"></title>
 <link rel="stylesheet" href="chrome.css">
 <link rel="stylesheet" href="pages.css">
-<header><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PointSave<small data-i18n="downloadCenter"></small>
+<link rel="stylesheet" href="center.css">
+<header><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><h1 data-i18n="downloadCenter"></h1>
+<label id="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><input type="search" data-i18n-placeholder="searchFiles" data-i18n-aria-label="searchFiles"></label>
 <nav><button id="viewList" data-i18n-title="viewList" data-i18n-aria-label="viewList"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span data-i18n="viewList"></span></button><button id="viewWall" data-i18n-title="viewWall" data-i18n-aria-label="viewWall"><svg viewBox="0 0 24 24"><path d="M4 4h9v7H4zM17 4h3v7h-3zM4 15h4v5H4zM12 15h8v5h-8z"/></svg><span data-i18n="viewWall"></span></button></nav></header>
+<aside><div id="filters" role="group" data-i18n-aria-label="filterLabel"></div></aside>
 <main>
-<h1 data-i18n="downloads"></h1>
 <section id="task" hidden><h2 data-i18n="hlsVideo"></h2><p role="status" id="statusLine"></p><progress data-i18n-aria-label="mergeProgress"></progress><div id="choices"></div><div class="controls"><button id="abort" data-i18n="cancelMerge"></button></div></section>
 <section id="batch" hidden><h2 id="batchTitle" role="status"></h2><p id="batchNote" hidden></p><div id="batchItems"></div><div class="controls"><button id="batchStop" data-i18n="cancelAll"></button><button id="batchRetry" data-i18n="retryFailed" hidden></button><button id="batchShow" class="primary" data-i18n="openFolder" hidden></button></div></section>
-<section id="recent"><h2 data-i18n="recentDownloads"></h2><div id="tools" hidden><div id="filters" role="group" data-i18n-aria-label="filterLabel"></div><label id="sizer" data-i18n-title="thumbSize"><svg viewBox="0 0 24 24"><path d="M8 8h8v8H8z"/></svg><input id="size" type="range" min="80" max="360" step="10" data-i18n-aria-label="thumbSize"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/></svg></label><button id="deleteAll" data-i18n="deleteAll"></button></div><div id="items"></div></section>
+<section id="recent"><div id="tools"><h2 data-i18n="recentDownloads"></h2><label id="sizer" data-i18n-title="thumbSize"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path class="solid" d="m5.5 17 4.2-5.6 3 3.9 2.1-2.6 3.7 4.3z"/><circle class="solid" cx="15.8" cy="8.6" r="1.5"/></svg><input id="size" type="range" min="80" max="360" step="10" data-i18n-aria-label="thumbSize"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path class="solid" d="m5.5 17 4.2-5.6 3 3.9 2.1-2.6 3.7 4.3z"/><circle class="solid" cx="15.8" cy="8.6" r="1.5"/></svg></label><button id="deleteAll" data-i18n="deleteAll"></button></div><div id="items"></div></section>
 <div id="listEnd"></div>
 </main>
 <dialog id="confirm" aria-labelledby="confirmTitle"><form method="dialog"><h2 id="confirmTitle" data-i18n="deleteTitle"></h2><p></p><small data-i18n="deleteNote"></small><div class="controls"><button value="" autofocus data-i18n="cancel"></button><button value="delete" class="primary" data-i18n="delete"></button></div></form></dialog>

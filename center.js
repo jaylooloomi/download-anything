@@ -117,10 +117,11 @@ async function askDelete(id,name){
 // Deletes what the filter shows, also entries further down that are not loaded yet.
 // Running downloads stay, and so do files that can't be deleted.
 $('#deleteAll').onclick=async()=>{
-  const files=(await listed()).filter(f=>f.state!=='in_progress'&&(filter==='all'||typeOf(f)===filter))
+  const files=(await listed()).filter(f=>f.state!=='in_progress'&&matches(f))
   if(!files.length) return
   const title=files.length===1?t('deleteTitle'):t('deleteAllTitle',files.length)
-  if(!await confirmDelete(title,filter==='all'?'':chips.get(filter).textContent)) return
+  const scope=[filter==='all'?'':chips.get(filter).textContent,query&&'“'+query+'”'].filter(Boolean).join(' · ')
+  if(!await confirmDelete(title,scope)) return
   $('#deleteAll').disabled=true
   try{
     for(const f of files){
@@ -184,7 +185,7 @@ function typeOf(f){
   return Object.keys(types).find(type=>types[type].test(ext))||
     Object.keys(types).find(type=>f.mime?.startsWith(type+'/'))||'other'
 }
-let filter='all'
+let filter='all',query=''
 // Show a few rows and add more when the end of the list comes near.
 const narrow=matchMedia('(max-width:520px)')
 // Height of a row of thumbnails. Small windows use smaller ones for the same setting.
@@ -198,21 +199,21 @@ const nearEnd=new IntersectionObserver(([entry])=>{
   shown+=page()
   refresh()
 },{rootMargin:'300px'})
-const chips=new Map([['all','filterAll'],['video','filterVideo'],['image','filterImage'],['audio','filterAudio'],['other','filterOther']]
-  .map(([type,label])=>{
+const chips=new Map([['all','filterAll','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['video','filterVideo','M3 5h18v14H3zM10 9v6l5-3z'],
+  ['image','filterImage','M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 8h.01'],['audio','filterAudio','M9 18V5l11-2v13M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M20 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0'],['other','filterOther','M6 3h8l5 5v13H6zM14 3v5h5']]
+  .map(([type,label,path])=>{
     button($('#filters'),t(label),()=>{filter=type;shown=page();refresh()})
-    return [type,$('#filters').lastChild]
+    const chip=$('#filters').lastChild
+    chip.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>')
+    return [type,chip]
   }))
-// Offers only types in the list, and nothing when there is just one.
-function updateFilters(files){
-  const found=new Set(files.map(typeOf))
-  if(filter!=='all'&&!found.has(filter)) filter='all'
-  $('#tools').hidden=!files.length
-  $('#filters').hidden=found.size<2&&filter==='all'
-  for(const [type,chip] of chips){
-    chip.hidden=type!=='all'&&!found.has(type)
-    chip.setAttribute('aria-pressed',type===filter)
-  }
+// Whether an entry belongs to the chosen type and the search text. Deleting all relies on it, too.
+const matches=f=>(filter==='all'||typeOf(f)===filter)&&
+  (!query||f.filename.split(/[\\/]/).pop().toLowerCase().includes(query))
+$('#search input').oninput=event=>{
+  query=event.target.value.trim().toLowerCase()
+  shown=page()
+  refresh()
 }
 // One at a time, so that a click during an update can't add a row twice.
 let queue=Promise.resolve()
@@ -227,8 +228,9 @@ async function listed(known){
 async function update(){
   const known=new Set(await chrome.storage.local.getKeys())
   const all=await listed(known)
-  updateFilters(all)
-  const matching=all.filter(f=>filter==='all'||typeOf(f)===filter)
+  for(const [type,chip] of chips) chip.setAttribute('aria-pressed',type===filter)
+  const matching=all.filter(matches)
+  $('#deleteAll').hidden=!matching.length
   const files=matching.slice(0,shown)
   hasMore=matching.length>files.length
   const list=$('#items')
@@ -252,9 +254,9 @@ async function update(){
   if(!rows.size&&!empty){
     empty=document.createElement('p')
     empty.className='empty'
-    empty.textContent=t('noRecent')
     list.append(empty)
   }else if(rows.size) empty?.remove()
+  if(empty) empty.textContent=t(all.length?'noMatches':'noRecent')
   // Observing anew reports the position again, in case the end is still in view.
   nearEnd.unobserve($('#listEnd'))
   nearEnd.observe($('#listEnd'))
@@ -309,14 +311,14 @@ async function saveHls(url,info,{choose,status,progress,signal,name}){
     status(t('convertingMp4'))
     progress(0)
     folder=await jobStorage()
-    let {blob,ext}=result,converted=false
-    try{
+    let {blob,ext}=result
+    if(ext!=='mp3') try{
       const handle=await folder.file('output')
       const writable=await handle.createWritable()
-      converted=await convertToMp4(blob,writable,progress,signal)
+      const converted=await convertToMp4(blob,writable,progress,signal)
       if(converted){
-        blob=new Blob([await handle.getFile()],{type:'video/mp4'})
-        ext='mp4'
+        blob=new Blob([await handle.getFile()],{type:converted==='m4a'?'audio/mp4':'video/mp4'})
+        ext=converted
       }else await writable.abort()
     }catch(e){
       if(signal.aborted) throw e
