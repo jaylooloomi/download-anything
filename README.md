@@ -1,6 +1,12 @@
 # PointSave 2.1 · Download Anything
 
-選取網頁上的影片、圖片或音訊，按一下「下載（.副檔名）」儲存。支援未加密 HLS、一般 Blob、批次存圖、截圖與區域錄影。
+## 看得到，就能下載。
+
+在網頁上看到想收藏的影片或圖片，直接按右鍵，選「下載」。不用找原始連結，也不用把網址貼到其他網站。
+
+開了好幾個分頁，忘了影片在哪裡？點開 Chrome 工具列上的 PointSave，從縮圖和標題找到那支影片，就能直接下載。想把整頁圖片帶走，也可以一次批次儲存。
+
+遇到無法直接下載的內容，還可以框選畫面截圖，或錄下接下來播放的片段。實際可用的功能取決於網站權限與內容保護設定。
 
 [下載原始碼 ZIP](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip) · 桌面版 Chrome 137 以上 · 快捷鍵 `Alt + Shift + S`
 
