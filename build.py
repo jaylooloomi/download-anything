@@ -15,7 +15,7 @@ assert hashlib.sha256((vendor/'yt-dlp.zip').read_bytes()).hexdigest()=='76b13e54
 for folder,names in [('pyodide','pyodide.mjs pyodide.asm.mjs pyodide.asm.wasm pyodide-lock.json python_stdlib.zip'),('mediabunny/dist/bundles','mediabunny.min.mjs')]:
     for name in names.split():
         shutil.copyfile(root/'node_modules'/folder/name,vendor/name)
-with ZipFile(root.parent/'PointSave-2.11.1.zip','w',ZIP_DEFLATED) as z:
+with ZipFile(root.parent/'PointSave-2.11.2.zip','w',ZIP_DEFLATED) as z:
     for pattern in ['*.js','*.html','*.css','*.png','manifest.json','README*','NOTICE*','extract.py','vendor/*','licenses/*','_locales/*/*']:
         for f in sorted(root.glob(pattern)):
             if f.is_file():z.write(f,'PointSave/'+str(f.relative_to(root)))
