@@ -21,6 +21,10 @@ Click the animation for the [46-second tour in full quality](docs/demo/pointsave
 - **A wall of your files.** Switch to Files and everything you saved fills the screen as thumbnails. Spot the one you need at a glance.
 - **Nothing else to install.** No helper app, no Python, no FFmpeg, no upload to a conversion site.
 
+[![Eight images and four videos are saved in two batches, then appear together on the file wall](docs/demo/pointsave-batch-en.gif)](docs/demo/pointsave-batch-en.mp4)
+
+Save every image on a page, then the videos in all your tabs, and find them together on the wall. Pictures: NASA.
+
 Works in Chrome 137 or later on a computer. Some websites limit downloads. Save only what you have the right to keep.
 
 ## Install

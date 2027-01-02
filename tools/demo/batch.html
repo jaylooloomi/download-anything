@@ -1,0 +1,54 @@
+<!doctype html>
+<html><meta charset="utf-8"><title>PointSave: batch downloads and the file wall</title>
+<link rel="stylesheet" href="stage.css">
+<style>
+/* The browser is drawn like the rest. What it shows looks like the real pages and PointSave's own light theme. */
+.browser{overflow:hidden;padding:0}
+.strip{height:40px;display:flex;align-items:flex-end;gap:5px;padding:0 14px;background:#f6d7ae;border-bottom:4px solid #3b2f2a}
+.strip i{width:13px;height:13px;border-radius:9px;background:#3b2f2a66;margin:0 2px 11px 0}
+.strip span{height:30px;padding:3px 14px;border-radius:10px 10px 0 0;background:#fff6;font-size:15px;white-space:nowrap}
+.strip .now{background:#fffdf8;font-weight:600}
+.view{position:relative;background:#fff;color:#202124;font-family:"Google Sans",Roboto,"Segoe UI","Microsoft JhengHei",sans-serif;overflow:hidden}
+.view>*{position:absolute}
+.shot{background-size:cover;background-position:center;border-radius:8px;overflow:hidden}
+.site{inset:0;background:#101522;color:#fff}
+.site h4{position:absolute;left:20px;top:14px;font-size:25px;letter-spacing:.04em}
+.site .shot{position:absolute}
+.ui{background:#fff;border-radius:14px;box-shadow:0 2px 6px #0003,0 8px 24px #0005;color:#202124;font-size:17px}
+.ui button,.tools button{all:unset;color:#1a73e8;font-weight:600;padding:7px 13px;border-radius:20px;white-space:nowrap}
+.ui button.hot,.tools button.hot{background:#e8f0fe}
+.ui button.solid{background:#1a73e8;color:#fff}.ui button.solid.hot{background:#1558b0}
+.pick{display:flex;align-items:center;padding:6px 10px;white-space:nowrap}
+.pick span{padding:0 8px}
+.ask{padding:8px;width:270px}.ask b{display:block;padding:8px 13px}.ask button{display:block;border-radius:8px}
+.item{display:grid;grid-template-columns:84px 1fr 28px;gap:14px;align-items:center;height:68px;padding:0 16px;border-radius:12px}
+.item+.item{margin-top:4px}.item.on{background:#e8f0fe}
+.item .shot{height:50px;width:84px}.item b{display:block;font-size:17px;white-space:nowrap}.item small{font-size:14px;color:#5f6368}
+.box{width:21px;height:21px;border-radius:5px;border:2px solid #5f6368;display:grid;place-items:center;color:#fff}.box.on{background:#1a73e8;border-color:#1a73e8}
+.line{display:block;height:5px;border-radius:5px;background:#dadce0;margin-top:7px;overflow:hidden}.line u{display:block;height:100%;background:#1a73e8}
+.foot{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid #dadce0}
+.center{inset:0;background:#f8f9fa}
+.head{position:absolute;inset:0 0 auto;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:22px}
+.search{width:300px;height:36px;border-radius:20px;background:#e9ebee;font-size:15px;color:#5f6368;padding:7px 18px}
+.views{display:flex;border:1px solid #dadce0;border-radius:20px;overflow:hidden;font-size:16px}.views span{padding:5px 17px;color:#5f6368}.views .on{background:#d2e3fc;color:#174ea6;font-weight:600}
+.rail{position:absolute;left:0;top:62px;display:grid;gap:5px}
+.rail div{width:118px;height:40px;border-radius:0 20px 20px 0;padding:8px 0 0 20px;font-size:17px;font-weight:600}.rail .on{background:#d2e3fc;color:#174ea6}
+.tile{position:absolute;border-radius:9px}
+.tile .play{position:absolute;left:9px;top:9px;width:28px;height:28px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center}
+.tile p{position:absolute;inset:auto 0 0;padding:26px 11px 8px;font-size:15px;color:#fff;background:linear-gradient(transparent,#000d);white-space:nowrap}
+.tile .open{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center}
+.credit{font-size:20px;color:#7a675c;white-space:nowrap}
+.bubble{z-index:4}
+.fly{border:3px solid #fff;box-shadow:0 4px 12px #0006;z-index:4}
+.bubble.low:after{right:38px}
+</style>
+<div id="stage"></div>
+<script>
+// The cat comes from the extension itself, so it always looks the same as in the product.
+Object.defineProperty(document,'hidden',{value:false})
+Object.assign(window.chrome??={},{runtime:{id:'demo'},i18n:{getMessage:()=>''},storage:{local:{get:async()=>({}),set:async()=>{}},onChanged:{addListener(){}}}})
+</script>
+<script src="/src/content/pet.js"></script>
+<script src="stage.js"></script>
+<script src="batch.js"></script>
+</html>

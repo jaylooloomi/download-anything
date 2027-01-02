@@ -1,10 +1,14 @@
-// Draws the tour frame by frame in Chrome and makes an MP4 and a small preview of it.
-// Usage: node tools/demo/render.cjs [--serve | --at=1,7.8,30 <folder>]   Needs Chrome and FFmpeg.
+// Draws a scene frame by frame in Chrome and makes an MP4 and a GIF for the READMEs of it.
+// Usage: node tools/demo/render.cjs <tour|batch|batch-en> [--serve | --at=1,7.8,30 <folder>]   Needs Chrome and FFmpeg.
 const {spawn,execFileSync}=require('node:child_process')
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),os=require('node:os')
-const root=path.join(__dirname,'../..'),FPS=30,LENGTH=46,WORKERS=3
+const root=path.join(__dirname,'../..'),FPS=30,WORKERS=3
 const chrome=process.env.CHROME||{win32:'C:/Program Files/Google/Chrome/Application/chrome.exe',darwin:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}[process.platform]||'google-chrome'
-const types={'.html':'text/html','.js':'text/javascript','.png':'image/png'}
+const scenes={tour:['demo.html',46],batch:['batch.html',24],'batch-en':['batch.html?en',24]}
+const [scene,mode,target]=process.argv.slice(2)
+if(!scenes[scene]) throw Error('Name a scene: '+Object.keys(scenes).join(', '))
+const [document,LENGTH]=scenes[scene]
+const types={'.jpg':'image/jpeg','.css':'text/css','.html':'text/html','.js':'text/javascript','.png':'image/png'}
 const server=http.createServer((request,response)=>{
   const file=path.join(root,decodeURIComponent(new URL(request.url,'http://x').pathname))
   if(!file.startsWith(root+path.sep)||!types[path.extname(file)]||!fs.existsSync(file)) return response.writeHead(404).end()
@@ -52,11 +56,11 @@ async function open(url){
     }
   }
 }
-server.listen(process.argv[2]==='--serve'?8123:0,'127.0.0.1',async()=>{
-  const url=`http://127.0.0.1:${server.address().port}/tools/demo/demo.html`
-  if(process.argv[2]==='--serve') return console.log(url)
-  const at=process.argv[2]?.match(/^--at=(.+)/)?.[1].split(',').map(Number)
-  const folder=at?process.argv[3]:fs.mkdtempSync(path.join(os.tmpdir(),'pointsave-frames-'))
+server.listen(mode==='--serve'?8123:0,'127.0.0.1',async()=>{
+  const url=`http://127.0.0.1:${server.address().port}/tools/demo/${document}`
+  if(mode==='--serve') return console.log(url)
+  const at=mode?.match(/^--at=(.+)/)?.[1].split(',').map(Number)
+  const folder=at?target:fs.mkdtempSync(path.join(os.tmpdir(),'pointsave-frames-'))
   const times=at||Array.from({length:FPS*LENGTH},(_,i)=>i/FPS)
   await Promise.all(Array.from({length:WORKERS},async(_,worker)=>{
     const page=await open(url+'#record')
@@ -68,8 +72,8 @@ server.listen(process.argv[2]==='--serve'?8123:0,'127.0.0.1',async()=>{
   const ffmpeg=(...args)=>execFileSync('ffmpeg',['-v','error','-y','-framerate',String(FPS),'-i',path.join(folder,'%05d.jpg'),...args])
   const out=path.join(root,'docs/demo')
   fs.mkdirSync(out,{recursive:true})
-  ffmpeg('-c:v','libx264','-preset','slow','-crf','20','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',path.join(out,'pointsave-tour.mp4'))
+  ffmpeg('-c:v','libx264','-preset','slow','-crf','20','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',path.join(out,'pointsave-'+scene+'.mp4'))
   // GitHub plays GIFs inside a README, but no MP4 from the repository.
-  ffmpeg('-vf','fps=10,scale=880:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',path.join(out,'pointsave-tour.gif'))
+  ffmpeg('-vf','fps=10,scale=880:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',path.join(out,'pointsave-'+scene+'.gif'))
   fs.rmSync(folder,{recursive:true})
 })

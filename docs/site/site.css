@@ -45,6 +45,9 @@ html[lang=en] h1{font-size:clamp(46px,6vw,100px)}
 .hero .fine{font-size:15px;margin-top:18px;color:#c3c9ea}
 
 .tour{background:linear-gradient(#05081a 70%,var(--deep));padding-top:clamp(56px,7vw,110px);text-align:center}
+.reel{margin-top:clamp(28px,3vw,48px)}
+.reel video{display:block;width:min(960px,100%);height:auto;border-radius:14px;background:var(--cream)}
+.reel .note{margin:12px 0 36px}
 .tour video{display:block;width:min(1180px,100%);height:auto;margin:clamp(32px,4vw,60px) auto 0;border-radius:14px;background:var(--cream)}
 .note{margin-top:18px;font-size:15px;color:#aab2dc}
 
