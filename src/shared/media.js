@@ -16,10 +16,11 @@ async function inspectVideos(action) {
     if(action.type==='source'){
       const links=[...video.querySelectorAll('source[src]')].map(s=>s.src).filter(url=>/^https?:.*\.m3u8([?#]|$)/i.test(url))
       const advert=page.advert(video)
-      return {url:source(video),links:[...new Set([...links,...page.playlists()])],duration:page.length(video),advert,hero:page.hero(video),origin:location.origin}
+      const original=await page.original(video)
+      return {url:original?original.inPage?'blob:':original.url:source(video),links:[...new Set([...links,...page.playlists()])],duration:page.length(video),advert,hero:page.hero(video),origin:location.origin}
     }
     if(action.type==='keep'){
-      const {blob,ext}=await page.readBlob(source(video))
+      const {blob,ext}=await page.readBlob((await page.original(video))?.url||source(video))
       return page.keep(blob,{name:action.name+'.'+ext,thumb:action.thumb,folder:action.folder})
     }
     if(action.type==='back'||action.type==='forward'){
@@ -29,7 +30,7 @@ async function inspectVideos(action) {
       else video.pause()
     } else if(action.type==='save'){
       if(globalThis.psRecording) return false
-      if(action.mode==='download') globalThis.pointSave(source(video))
+      if(action.mode==='download') source(video)?globalThis.pointSave(source(video)):globalThis.pointSave(null,{save:true,el:video})
       else {
         video.scrollIntoView({block:'center',behavior:'instant'})
         globalThis.pointSave(null,{fallback:true,el:video})
@@ -66,12 +67,12 @@ async function inspectVideos(action) {
         response.body?.cancel().catch(()=>{})
       }catch{entry.readable=false}
     }
-    const direct=entry.readable || /^(https?:|data:video\/)/i.test(url) && !/\.mpd([?#]|$)/i.test(url)
+    const direct=entry.readable || !youtube && await page.original(v) || /^(https?:|data:video\/)/i.test(url) && !/\.mpd([?#]|$)/i.test(url)
     const candidates=playlist || [...v.querySelectorAll('source[src]')].some(s=>/^https?:/.test(s.src))
     const mode=direct?'download':candidates?'sources':audio?'visit':
       window===window.top && navigator.mediaDevices?.getDisplayMedia?'record':'visit'
     const main=shown.length===1 || !v.paused
-    const title=watch || page.label(v) || (main && clean(metadata?.title)) || (clean(document.title)||location.hostname)+(shown.length>1&&!page.hero(v)?' · '+(index+1):'')
+    const title=watch || page.label(v) || (main && clean(metadata?.title)) || (page.heading()||location.hostname)+(shown.length>1&&!page.hero(v)?' · '+(index+1):'')
     let image=youtube?'https://i.ytimg.com/vi/'+youtube+'/mqdefault.jpg':v.poster || (main && (metadata?.artwork?.[0]?.src || poster))
     if(!audio && !image && v.readyState>=2 && !entry.attempted){
       entry.attempted=true

@@ -8,7 +8,7 @@
 
 **[PointSave をダウンロード（ZIP）](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip)** · [インストール](#インストール) · [右クリックで保存](#右クリックで保存) · [全タブの動画](#全タブの動画) · [YouTube の画質](#youtube-の画質) · [ダウンロード センター](#ダウンロード-センター) · [黒猫](#黒猫)
 
-[![黒猫が PointSave の使い方を案内するアニメーション。右クリック、全タブ、画質選択、ダウンロード センター](demo/pointsave-tour.webp)](demo/pointsave-tour.mp4)
+[![黒猫が PointSave の使い方を案内するアニメーション。右クリック、全タブ、画質選択、ダウンロード センター](demo/pointsave-tour.gif)](demo/pointsave-tour.mp4)
 
 アニメーションをクリックすると [46 秒の高画質版](demo/pointsave-tour.mp4)（中国語）を見られます。
 
@@ -154,13 +154,16 @@
 | サイト | 状態 | 備考 |
 |---|---|---|
 | YouTube | ✅ | 画質を選べる |
+| X | ✅ | 画質を選べる |
+| Facebook、Instagram | ✅ | 公開動画、テストでは 720p |
+| Threads、TikTok | ✅ | 公開動画 |
 | Twitch のクリップ | ✅ | MP4 で保存 |
 | XVideos、XNXX、xHamster | ✅ | 画質を選べる |
 | Pornhub | ✅ | プレーヤーの現在の画質で保存 |
 | Vimeo | 🟡 | 暗号化されていない動画のみ |
 | ニコニコ動画 | 🔴 | テストした動画は暗号化されていた |
 
-テストした動画での結果です。サイトの変更で変わることがあります。[サイト対応レポート](site-compatibility.md) と最新の [テスト結果](verification-2.13.3.md)（どちらも中国語）もご覧ください。
+テストした動画での結果です。サイトの変更で変わることがあります。[サイト対応レポート](site-compatibility.md) と最新の [テスト結果](verification-2.14.0.md)（どちらも中国語）もご覧ください。
 
 ## 言語
 

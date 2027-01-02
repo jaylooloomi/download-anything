@@ -69,6 +69,7 @@ server.listen(process.argv[2]==='--serve'?8123:0,'127.0.0.1',async()=>{
   const out=path.join(root,'docs/demo')
   fs.mkdirSync(out,{recursive:true})
   ffmpeg('-c:v','libx264','-preset','slow','-crf','20','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',path.join(out,'pointsave-tour.mp4'))
-  ffmpeg('-vf','fps=12,scale=720:-1:flags=lanczos','-c:v','libwebp_anim','-quality','68','-compression_level','5','-loop','0',path.join(out,'pointsave-tour.webp'))
+  // GitHub plays GIFs inside a README, but no MP4 from the repository.
+  ffmpeg('-vf','fps=10,scale=880:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',path.join(out,'pointsave-tour.gif'))
   fs.rmSync(folder,{recursive:true})
 })

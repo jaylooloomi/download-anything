@@ -8,7 +8,7 @@ Found an image, a video or a song you want to keep? **Right-click it and choose 
 
 **[Download PointSave (ZIP)](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip)** · [Install](#install) · [Right-click](#right-click-to-download) · [All tabs](#videos-in-all-tabs) · [YouTube](#youtube-quality) · [Download center](#download-center) · [The cat](#the-cat)
 
-[![A black cat shows how PointSave works: right-click, all tabs, quality and the download center](docs/demo/pointsave-tour.webp)](docs/demo/pointsave-tour.mp4)
+[![A black cat shows how PointSave works: right-click, all tabs, quality and the download center](docs/demo/pointsave-tour.gif)](docs/demo/pointsave-tour.mp4)
 
 Click the animation for the [46-second tour in full quality](docs/demo/pointsave-tour.mp4) (in Chinese).
 
@@ -154,13 +154,16 @@ Press `Alt + Shift + S`, or click **Picker** in the panel.
 | Website | Status | Notes |
 |---|---|---|
 | YouTube | ✅ | Choice of quality |
+| X | ✅ | Choice of quality |
+| Facebook, Instagram | ✅ | Public videos, 720p in our tests |
+| Threads, TikTok | ✅ | Public videos |
 | Twitch clips | ✅ | Saved as MP4 |
 | XVideos, XNXX, xHamster | ✅ | Choice of quality |
 | Pornhub | ✅ | Saves the quality the player is using |
 | Vimeo | 🟡 | Unencrypted videos only |
 | Niconico | 🔴 | The tested video was encrypted |
 
-This covers the videos we tested. Websites change, so results can too. See the [compatibility report](docs/site-compatibility.md) and the latest [test report](docs/verification-2.13.3.md) (in Chinese).
+This covers the videos we tested. Websites change, so results can too. See the [compatibility report](docs/site-compatibility.md) and the latest [test report](docs/verification-2.14.0.md) (in Chinese).
 
 ## Languages
 

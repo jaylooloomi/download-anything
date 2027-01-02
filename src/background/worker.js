@@ -65,6 +65,34 @@ async function run(tab,url,frameId=0){
     await chrome.scripting.executeScript({target,func:src=>globalThis.pointSave(src),args:[url||null]})
   }catch{await notice(tab,t('pageBlocked'))}
 }
+// Runs inside the page. Players of Facebook, Instagram, Threads and TikTok hand the browser a
+// stream, but their component keeps the address of the complete file, sound included.
+function originalFile(mark){
+  const el=document.querySelector('['+mark+']')
+  let node=el,part
+  while(node&&!part){
+    const key=Object.keys(node).find(name=>name.startsWith('__reactFiber$'))
+    part=node[key]
+    node=node.parentElement
+  }
+  // The player's own component is close. Further up, the data may belong to other videos.
+  for(let depth=0;part&&depth<25;depth++,part=part.return){
+    const props=part.memoizedProps
+    if(!props||typeof props!=='object') continue
+    for(const player of Array.isArray(props.implementations)?props.implementations:[]){
+      const url=player?.data?.hdSrc||player?.data?.sdSrc
+      if(typeof url==='string') return {url}
+    }
+    const sizes=props.bitrateInfo||props.videoInfo?.bitrateInfo
+    if(Array.isArray(sizes)){
+      const area=({PlayAddr:file})=>(file.Width||0)*(file.Height||0)
+      const [best]=sizes.filter(size=>size?.PlayAddr?.UrlList?.length)
+        .sort((a,b)=>area(b)-area(a)||/h264/.test(b.CodecType)-/h264/.test(a.CodecType)||b.Bitrate-a.Bitrate)
+      // This server only answers its own site.
+      if(best) return {url:best.PlayAddr.UrlList[0],inPage:true}
+    }
+  }
+}
 // Only a document can hold a blob. This one has no window and closes itself when idle.
 let keeper
 const openKeeper=()=>keeper??=(async()=>{
@@ -104,6 +132,10 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
     }
     const info={thumb:msg.thumb,site:new URL(sender.tab.url).hostname,page:pageOf(sender.tab)}
     if(msg.keeper) return openKeeper()
+    if(/^data-pointsave-\d+$/.test(msg.original)){
+      const [found]=await chrome.scripting.executeScript({target:{tabId:sender.tab.id,documentIds:[sender.documentId]},world:'MAIN',func:originalFile,args:[msg.original]})
+      return {original:/^https:\/\//.test(found?.result?.url)?found.result:null}
+    }
     if(msg.checkFolder) return {outside:await outsideFolder(msg.checkFolder,msg.sent)}
     if(msg.newFolder) return {folder:folderName()}
     if(/^PointSave [\d -]+$/.test(msg.folder)) sortInto(msg.folder,msg.local||msg.url)

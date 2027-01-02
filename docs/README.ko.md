@@ -8,7 +8,7 @@
 
 **[PointSave 다운로드(ZIP)](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip)** · [설치](#설치) · [오른쪽 클릭으로 저장](#오른쪽-클릭으로-저장) · [모든 탭의 동영상](#모든-탭의-동영상) · [YouTube 화질](#youtube-화질) · [다운로드 센터](#다운로드-센터) · [고양이](#고양이)
 
-[![검은 고양이가 PointSave 사용법을 안내하는 애니메이션. 오른쪽 클릭, 모든 탭, 화질 선택, 다운로드 센터](demo/pointsave-tour.webp)](demo/pointsave-tour.mp4)
+[![검은 고양이가 PointSave 사용법을 안내하는 애니메이션. 오른쪽 클릭, 모든 탭, 화질 선택, 다운로드 센터](demo/pointsave-tour.gif)](demo/pointsave-tour.mp4)
 
 애니메이션을 클릭하면 [46초 고화질 버전](demo/pointsave-tour.mp4)(중국어)을 볼 수 있습니다.
 
@@ -154,13 +154,16 @@ PC용 Chrome 137 이상에서 작동합니다. 다운로드를 제한하는 사�
 | 사이트 | 상태 | 설명 |
 |---|---|---|
 | YouTube | ✅ | 화질 선택 가능 |
+| X | ✅ | 화질 선택 가능 |
+| Facebook, Instagram | ✅ | 공개 동영상, 테스트에서는 720p |
+| Threads, TikTok | ✅ | 공개 동영상 |
 | Twitch 클립 | ✅ | MP4로 저장 |
 | XVideos, XNXX, xHamster | ✅ | 화질 선택 가능 |
 | Pornhub | ✅ | 플레이어의 현재 화질로 저장 |
 | Vimeo | 🟡 | 암호화되지 않은 동영상만 |
 | 니코니코 | 🔴 | 테스트한 동영상이 암호화되어 있었음 |
 
-테스트한 동영상의 결과이며 사이트가 바뀌면 달라질 수 있습니다. [사이트 호환성 보고서](site-compatibility.md)와 최신 [테스트 보고서](verification-2.13.3.md)(중국어)를 참고하세요.
+테스트한 동영상의 결과이며 사이트가 바뀌면 달라질 수 있습니다. [사이트 호환성 보고서](site-compatibility.md)와 최신 [테스트 보고서](verification-2.14.0.md)(중국어)를 참고하세요.
 
 ## 언어
 

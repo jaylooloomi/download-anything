@@ -21,7 +21,14 @@ globalThis.pointSavePage ||= (()=>{
   // Many players label every video just "Video player".
   const label=el=>clean([el.title,el.getAttribute('aria-label'),el.closest('figure')?.querySelector('figcaption')?.textContent]
     .find(text=>text?.trim()&&!/player|\u64ad\u653e\u5668|\u30d7\u30ec[\u30fc\u30a4]\u30e4\u30fc|\ud50c\ub808\uc774\uc5b4/i.test(text)))
-  const title=()=>clean(navigator.mediaSession?.metadata?.title)||clean(document.title)||location.hostname
+  // Instagram calls every page "Instagram". Its description is only right for the page that was loaded first.
+  function heading(){
+    const name=clean(document.title),meta=key=>document.querySelector('meta[property="og:'+key+'"]')?.content||''
+    if(name.toLowerCase()!==location.hostname.split('.').at(-2)) return name
+    try{if(new URL(meta('url')).pathname===location.pathname) return clean(meta('title'))||name}catch{}
+    return name
+  }
+  const title=()=>clean(navigator.mediaSession?.metadata?.title)||heading()||location.hostname
   const seconds=text=>{
     if(/^\d+(\.\d+)?$/.test(text)) return Number(text)
     const m=String(text||'').match(/^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:([\d.]+)S)?$/i)
@@ -58,6 +65,19 @@ globalThis.pointSavePage ||= (()=>{
     const blob=await response.blob()
     if(!blob.size) throw Error(chrome.i18n.getMessage('blobEmpty'))
     return {blob,ext:mimeExt(blob.type)||'bin'}
+  }
+  // A stream that is set without an address. Cameras and calls are not files.
+  const streams=el=>el?.tagName==='VIDEO'&&!!el.srcObject&&!(el.srcObject instanceof MediaStream)
+  // The complete file behind a stream, if the page knows it: {url, inPage}.
+  let asked=0
+  async function original(el){
+    const url=el?.currentSrc||el?.src||''
+    if(!streams(el)&&!(el?.tagName==='VIDEO'&&url.startsWith('blob:'))) return null
+    const mark='data-pointsave-'+ ++asked
+    el.setAttribute(mark,'')
+    try{return (await chrome.runtime.sendMessage({original:mark}))?.original||null}
+    catch{return null}
+    finally{el.removeAttribute(mark)}
   }
   // Hands a blob to keep.js, which saves it. Returns the address of the copy.
   async function keep(blob,{name,thumb,folder,progress}){
@@ -103,6 +123,6 @@ globalThis.pointSavePage ||= (()=>{
       return {url}
     }finally{port.disconnect()}
   }
-  return {playlists,label,title,clean,advert,hero,mimeExt,readBlob,keep,
+  return {streams,original,playlists,label,title,heading,clean,advert,hero,mimeExt,readBlob,keep,
     length:el=>advert(el)?stated():Number.isFinite(el?.duration)?el.duration:0}
 })()

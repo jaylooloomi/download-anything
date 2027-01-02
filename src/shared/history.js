@@ -34,12 +34,15 @@ async function remember(id,{thumb,site,page}={}){
 // Streams are often just called "index.mp4" or a number. Such files get the page's title instead.
 function betterName(url,title){
   const [,name,ext]=url.match(/^https?:[^?#]*\/([^/?#]*)\.(mp4|webm|mov|m4v|mp3|m4a|aac|ogg|opus|wav|flac)(?:[?#]|$)/i)||[]
-  if(title && ext && /^(index|video|videoplayback|source|stream|media|master|playlist|file|default|[\da-f-]{12,}|\d+)$/i.test(name))
+  if(title && ext && /^(index|video|videoplayback|source|stream|media|master|playlist|file|default|[\da-f-]{12,}|[\w-]{60,}|\d+)$/i.test(name))
     return fileName(title)+'.'+ext.toLowerCase()
 }
 async function download(url,info,title) {
   if(!/^(https?:\/\/|data:(image|video|audio)\/)/i.test(url)) throw Error(t('badSource'))
-  const id = await chrome.downloads.download({url,filename:betterName(url,title)})
+  const filename=betterName(url,title)
+  // Chrome does not tell the folder's listener about this name.
+  if(filename&&folders.has(url)) names.set(url,filename)
+  const id = await chrome.downloads.download({url,filename})
   const [{mime}] = await chrome.downloads.search({id})
   if(/^(text\/html|application\/xhtml\+xml)/i.test(mime)){
     await chrome.downloads.cancel(id).catch(()=>{})
@@ -88,7 +91,7 @@ function folderName(date=new Date()){
 // Puts a coming download into a folder, by its address. Chrome lets the most recently
 // installed extension decide. If that is another one, files keep their names but land
 // in the main download folder.
-const folders=new Map()
+const folders=new Map(),names=new Map()
 function sortInto(folder,url){
   folders.set(url,folder)
   if(!chrome.downloads.onDeterminingFilename.hasListener(intoFolder)) chrome.downloads.onDeterminingFilename.addListener(intoFolder)
@@ -96,13 +99,14 @@ function sortInto(folder,url){
 }
 function unsort(url){
   folders.delete(url)
+  names.delete(url)
   // Listening can cost other extensions their file names, so stop when idle.
   if(!folders.size) chrome.downloads.onDeterminingFilename.removeListener(intoFolder)
 }
 function intoFolder(item,suggest){
   const key=item.url
   if(!folders.has(key)) return suggest()
-  suggest({filename:folders.get(key)+'/'+item.filename.split(/[\\/]/).pop(),conflictAction:'uniquify'})
+  suggest({filename:folders.get(key)+'/'+(names.get(key)||item.filename).split(/[\\/]/).pop(),conflictAction:'uniquify'})
   unsort(key)
 }
 const inFolder=(file,folder)=>file.filename.split(/[\\/]/).at(-2)===folder

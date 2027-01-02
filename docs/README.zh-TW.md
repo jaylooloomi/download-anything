@@ -8,7 +8,7 @@
 
 **[下載 PointSave（ZIP）](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip)** · [安裝](#安裝) · [右鍵下載](#右鍵下載) · [各分頁影片](#各分頁影片) · [YouTube 畫質](#youtube-畫質) · [下載中心](#下載中心) · [小貓](#小貓)
 
-[![小黑貓帶路的 PointSave 教學動畫，示範右鍵下載、各分頁影片、選擇畫質和下載中心](demo/pointsave-tour.webp)](demo/pointsave-tour.mp4)
+[![小黑貓帶路的 PointSave 教學動畫，示範右鍵下載、各分頁影片、選擇畫質和下載中心](demo/pointsave-tour.gif)](demo/pointsave-tour.mp4)
 
 點動畫可以看 [46 秒的高畫質版本](demo/pointsave-tour.mp4)。
 
@@ -154,13 +154,16 @@
 | 網站 | 狀態 | 說明 |
 |---|---|---|
 | YouTube | ✅ | 可選畫質 |
+| X | ✅ | 可選畫質 |
+| Facebook、Instagram | ✅ | 公開影片，測試為 720p |
+| Threads、TikTok | ✅ | 公開影片 |
 | Twitch 剪輯 | ✅ | 存成 MP4 |
 | XVideos、XNXX、xHamster | ✅ | 可選畫質 |
 | Pornhub | ✅ | 儲存播放器目前的畫質 |
 | Vimeo | 🟡 | 僅限未加密的影片 |
 | Niconico | 🔴 | 測試的影片有加密 |
 
-以上只代表測試過的影片，網站改版後結果可能不同。詳見 [網站相容性報告](site-compatibility.md) 和最新的 [驗證報告](verification-2.13.3.md)。
+以上只代表測試過的影片，網站改版後結果可能不同。詳見 [網站相容性報告](site-compatibility.md) 和最新的 [驗證報告](verification-2.14.0.md)。
 
 ## 語言
 

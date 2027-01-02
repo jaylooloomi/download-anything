@@ -11,6 +11,12 @@ window.addEventListener('contextmenu', event => {
     globalThis.pointSave(null, {fallback:true, el:media})
     return
   }
+  if (!url && globalThis.pointSavePage.streams(media)) {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    globalThis.pointSave(null, {el:media, x:event.clientX, y:event.clientY})
+    return
+  }
   if (!url || globalThis.pointSaveIsPage(url) || !/^(https?:|blob:|data:(image|audio|video)\/)/i.test(url)) return
   event.preventDefault()
   event.stopImmediatePropagation()

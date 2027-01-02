@@ -241,7 +241,16 @@ globalThis.pointSave = function(src,quick){
     }
     btn(menu,t('close'),close)
   }
+  // Some players only keep the address of the complete file to themselves.
+  async function saveOriginal({url,inPage},el){
+    if(!inPage) return send({url,name:titleOf(el),thumb:preview(el)})
+    const {blob,ext}=await page.readBlob(url)
+    return local(blob,mediaName(el)+'.'+ext,el)
+  }
   async function save(url,el=elementFor(url)){
+    const original=await page.original(el)
+    if(original) return saveOriginal(original,el).then(()=>done(t('sentToChrome')),e=>done(e.message))
+    if(!url) return page.playlists().length?sendStream(el).catch(e=>done(e.message)):mediaFallback(el)
     if(page.advert(el)){
       if(!page.playlists().length) return done(t('adPlaying'))
       return sendStream(el).catch(e=>done(e.message))
@@ -335,7 +344,8 @@ globalThis.pointSave = function(src,quick){
       return
     }
     if(item.el?.tagName==='VIDEO' && globalThis.pointSaveIsPage?.(item.url)) return mediaFallback(item.el)
-    btn(menu,item.url?t('download'):t('downloadAs','png'),item.url?()=>save(item.url,item.el):async()=>{
+    const stream=!item.url&&page.streams(item.el)
+    btn(menu,item.url||stream?t('download'):t('downloadAs','png'),item.url||stream?()=>save(item.url,item.el):async()=>{
       events.abort()
       ring.hidden=menu.hidden=bar.hidden=true
       await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)))
@@ -347,6 +357,7 @@ globalThis.pointSave = function(src,quick){
     const button=menu.lastChild
     place(x+6,y+6)
     const rename=ext=>{button.textContent=t('downloadAs',ext);place(x+6,y+6)}
+    if(stream) page.original(item.el).then(found=>{if(found||page.playlists().length) rename('mp4')})
     if(item.url) format(item.url).then(ext=>{
       if(ext) rename(ext)
     }).catch(async()=>{
@@ -354,7 +365,7 @@ globalThis.pointSave = function(src,quick){
         const original=imageSource(item.el)
         const ext=original?await format(original):'png'
         if(ext) rename(ext)
-      }else if(item.el?.tagName==='VIDEO'&&page.playlists().length) rename('mp4')
+      }else if(item.el?.tagName==='VIDEO'&&(page.playlists().length||await page.original(item.el))) rename('mp4')
     })
 
   }
@@ -401,6 +412,10 @@ globalThis.pointSave = function(src,quick){
     }catch(e){close();alert(t('recordFailed',e.message))}
   }
   if(quick){
+    if(quick.save){
+      bar.hidden=true
+      return save('',quick.el)
+    }
     if(quick.fallback) mediaFallback(quick.el)
     else options(null,quick.x,quick.y,quick)
     listen('pointerdown',e=>{if(e.target!==host) close()})
