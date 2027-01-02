@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="license: MIT"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.15.0-informational" alt="version: 2.15.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.16.0-informational" alt="version: 2.16.0"></a>
   <img src="https://img.shields.io/badge/platform-Chrome%20137%2B%20desktop-lightgrey" alt="platform: Chrome 137+ desktop">
   <img src="https://img.shields.io/badge/JavaScript-Manifest%20V3-F7DF1E" alt="JavaScript: Manifest V3">
   <a href="docs/README.zh-TW.md"><img src="https://img.shields.io/badge/lang-%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-green" alt="lang: 繁體中文"></a>
@@ -200,14 +200,22 @@ Everything happens on your computer. Download Anything has no server and uploads
 
 ## For AI agents
 
-An agent on your computer can use the same downloader. Point it to [SKILL.md](skills/download-anything/SKILL.md), or run the command yourself:
+An agent on your computer can use the same downloader. In Claude Code, install it with these two commands, then ask for a file in your own words:
+
+```
+/plugin marketplace add jaylooloomi/download-anything
+/plugin install download-anything@download-anything
+```
+
+For other agents, point them to [SKILL.md](skills/download-anything/SKILL.md). You can also run the command yourself:
 
 ```
 node skills/download-anything/scripts/download-anything.mjs list "https://www.nasa.gov/"
 node skills/download-anything/scripts/download-anything.mjs save "https://www.nasa.gov/" --quality 1080
+node skills/download-anything/scripts/download-anything.mjs images "https://www.nasa.gov/"
 ```
 
-`list` shows the videos, music and images on a page. `save` downloads one and reports where it is. It needs Node.js 20 or later and starts a separate Chrome without your sign-ins. Some sites, such as X, also need `--show`.
+`list` shows the videos, music and images on a page. `save` downloads one and reports where it is. `images` saves every image on a page into a new folder. All three accept several addresses at once. The command needs Node.js 20 or later and starts a separate Chrome without your sign-ins. Some sites, such as X, also need `--show`.
 
 ## For developers
 

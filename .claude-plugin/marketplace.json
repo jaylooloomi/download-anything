@@ -1,0 +1,12 @@
+{
+  "name": "download-anything",
+  "owner": {"name": "jaylooloomi", "url": "https://github.com/jaylooloomi"},
+  "metadata": {"description": "Download Anything for Claude Code"},
+  "plugins": [
+    {
+      "name": "download-anything",
+      "source": "./",
+      "description": "Save videos, music and images from web pages."
+    }
+  ]
+}

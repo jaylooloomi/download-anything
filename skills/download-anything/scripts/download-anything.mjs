@@ -9,13 +9,16 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 import {parseArgs} from 'node:util'
 
 const usage=`Usage:
-  node download-anything.mjs list <url>
-  node download-anything.mjs save <url> [--item v1] [--quality 1080] [--out folder]
+  node download-anything.mjs list <url>...
+  node download-anything.mjs save <url>... [--item v1] [--quality 1080] [--out folder]
+  node download-anything.mjs images <url>... [--min 100] [--out folder]
 
 Options:
   --item     Item from "list", such as v1, a1 or i3. Default: the main video or song.
+             Only with a single address.
   --quality  Tallest video size to take, such as 720. Default: the best one.
   --out      Where files go. Default: the Downloads folder.
+  --min      Smallest width and height of an image in pixels. Default: 100.
   --wait     Seconds to wait for media to show up. Default: 20.
   --timeout  Seconds the whole command may take. Default: 900.
   --show     Use a visible Chrome window.`
@@ -27,19 +30,21 @@ function readArguments(){
   let parsed
   try{
     parsed=parseArgs({allowPositionals:true,options:{item:{type:'string'},quality:{type:'string'},out:{type:'string'},
+      min:{type:'string',default:'100'},
       wait:{type:'string',default:'20'},timeout:{type:'string',default:'900'},show:{type:'boolean'},help:{type:'boolean'}}})
   }catch(error){throw problem('usage',error.message)}
-  const {values,positionals:[command,url,...rest]}=parsed
+  const {values,positionals:[command,...urls]}=parsed
   if(values.help){console.log(usage);process.exit(0)}
-  if(!['list','save'].includes(command)||!url||rest.length) throw problem('usage',usage)
-  if(!/^https?:\/\//i.test(url)||!URL.canParse(url)) throw problem('usage','The address must start with http:// or https://')
+  if(!['list','save','images'].includes(command)||!urls.length) throw problem('usage',usage)
+  for(const url of urls) if(!/^https?:\/\//i.test(url)||!URL.canParse(url)) throw problem('usage','The address must start with http:// or https://: '+url)
+  if(values.item&&(command!=='save'||urls.length>1)) throw problem('usage','--item works with "save" and a single address')
   const number=name=>{
     const value=Number(values[name]?.replace(/p$/i,''))
     if(!(value>0)) throw problem('usage','--'+name+' must be a number')
     return value
   }
   if(values.item&&!/^[vai]\d+$/.test(values.item)) throw problem('usage','--item looks like v1, a1 or i1')
-  return {command,url,item:values.item,show:values.show,out:resolve(values.out||join(homedir(),'Downloads')),
+  return {command,urls:[...new Set(urls)],min:number('min'),item:values.item,show:values.show,out:resolve(values.out||join(homedir(),'Downloads')),
     quality:values.quality?number('quality'):100000,wait:number('wait')*1000,timeout:number('timeout')*1000}
 }
 function findChrome(){
@@ -172,8 +177,20 @@ async function startJob(item,max){
   return key
 }
 async function saveImage(url,info){
-  const file=await follow(await download(url,info,info.title))
+  const file=await follow(await download(url,info,info.title),null,AbortSignal.timeout(60000))
   return {path:file.filename,bytes:file.fileSize}
+}
+// Many pages load their images only when they are about to be seen.
+async function scrollPage(tab){
+  await chrome.scripting.executeScript({target:{tabId:tab},func:async()=>{
+    const end=Date.now()+12000
+    for(let y=0;y<document.documentElement.scrollHeight&&Date.now()<end;y+=innerHeight*0.8){
+      scrollTo({top:y,behavior:'instant'})
+      await new Promise(done=>setTimeout(done,150))
+    }
+    await Promise.race([new Promise(done=>setTimeout(done,5000)),
+      Promise.all([...document.images].filter(i=>!i.complete).map(i=>new Promise(done=>i.onload=i.onerror=done)))])
+  }})
 }
 // Opens the finished file to make sure that it plays.
 function readFile(){
@@ -196,6 +213,13 @@ function moveInto(folder,file){
       }
       return path
     }catch(error){if(error.code!=='EEXIST') throw error}
+  }
+}
+function newFolder(out,name){
+  for(let n=0;;n++){
+    const path=join(out,name+(n?' ('+n+')':''))
+    try{mkdirSync(path);return path}
+    catch(error){if(error.code!=='EEXIST') throw error}
   }
 }
 const usable=item=>['download','sources'].includes(item.mode)
@@ -254,7 +278,7 @@ function report({page,media,main},images){
 async function main(){
   const options=readArguments()
   if(!existsSync(join(root,'manifest.json'))) throw problem('no-extension','Download Anything was not found in '+root+'. Set DOWNLOAD_ANYTHING_DIR to its folder.')
-  const keep=options.command==='save'
+  const keep=options.command!=='list'
   if(keep) mkdirSync(options.out,{recursive:true})
   const browser=await startChrome({...options,keep})
   const stop=()=>browser.close().finally(()=>process.exit(1))
@@ -262,19 +286,76 @@ async function main(){
   process.once('SIGTERM',stop)
   let timer
   const late=new Promise((_,reject)=>{timer=setTimeout(()=>reject(problem('timeout','Stopped after '+options.timeout/1000+' seconds')),options.timeout)})
-  try{return await Promise.race([work(browser,options),late])}
-  finally{clearTimeout(timer);await browser.close()}
+  const results=[]
+  try{
+    const session=await Promise.race([prepare(browser),late])
+    for(const url of options.urls){
+      try{results.push({url,ok:true,...await Promise.race([work(session,url,options),late])})}
+      catch(error){
+        results.push({url,...failure(error)})
+        // Without Chrome or time, the rest cannot work either.
+        if(!['timeout','chrome'].includes(error.code)) continue
+        for(const left of options.urls.slice(results.length)) results.push({url:left,...failure(problem(error.code,'Not started: '+error.message))})
+        break
+      }
+    }
+  }finally{clearTimeout(timer);await browser.close()}
+  if(results.length>1) return {ok:results.every(result=>result.ok),results}
+  const {url,...only}=results[0]
+  return only
 }
-async function work(browser,options){
+const failure=error=>({ok:false,error:error.code||'failed',message:error.message,page:error.page})
+async function prepare(browser){
   const {id}=await browser.send('Extensions.loadUnpacked',{path:root})
   const base='chrome-extension://'+id+'/'
   const center=await browser.open(base+'src/center/center.html',true)
   await until(()=>browser.run(center,()=>typeof startBatch==='function'&&typeof inspectVideos==='function'),15000,'Download Anything did not start')
+  return {browser,base,center}
+}
+// Every address gets its own tabs, which are closed before the next one.
+async function work({browser,base,center},url,options){
+  const tabs=[]
+  const open=async(...args)=>{
+    const tab=await browser.open(...args)
+    tabs.push(tab)
+    return tab
+  }
+  try{return await visit({...browser,open},base,center,{...options,url})}
+  finally{for(const targetId of tabs) await browser.send('Target.closeTarget',{targetId}).catch(()=>{})}
+}
+async function saveImages(browser,center,tab,found,info,{out,min}){
+  await browser.run(center,scrollPage,tab).catch(()=>{})
+  const page=await browser.run(center,scanPage,{tab},false).catch(()=>found.page)
+  const wanted=page.images.filter(image=>image.width>=min&&image.height>=min)
+  if(!wanted.length) throw Object.assign(problem('no-file','No images of at least '+min+' pixels were found'),{page:report(found,[]).page})
+  console.error('Saving '+wanted.length+' images')
+  const files=[],failed=[],queue=wanted.entries()
+  let folder
+  await Promise.all([1,2,3,4].map(async()=>{
+    for(const [order,image] of queue){
+      const about={order,title:image.title||undefined,width:image.width,height:image.height}
+      try{
+        if(!/^(https?|data):/.test(image.url)) throw Error('This image exists only inside the page')
+        const {path,bytes}=await browser.run(center,saveImage,image.url,{...info,title:image.title||page.title})
+        folder??=newFolder(out,await browser.run(center,()=>folderName()))
+        files.push({...about,path:moveInto(folder,path),bytes})
+      }catch(error){
+        if(error.code==='chrome') throw error
+        failed.push({...about,url:image.url.slice(0,300),message:error.message})
+      }
+    }
+  }))
+  if(!files.length) throw problem('save-failed','None of '+wanted.length+' images could be saved: '+failed[0].message)
+  const sorted=list=>list.sort((a,b)=>a.order-b.order).map(({order,...rest})=>rest)
+  return {folder,saved:files.length,files:sorted(files),failed:failed.length?sorted(failed):undefined}
+}
+async function visit(browser,base,center,options){
   const known=await browser.run(center,async()=>(await chrome.tabs.query({})).map(tab=>tab.id))
   const view=await browser.open('about:blank')
   const tab=await until(()=>browser.run(center,async known=>(await chrome.tabs.query({})).find(tab=>!known.includes(tab.id))?.id,known),10000,'The page did not open')
   await browser.go(view,options.url)
-  const found=await collect(browser,center,tab,options)
+  const onlyImages=options.command==='images'
+  const found=await collect(browser,center,tab,onlyImages?{...options,item:'i'}:options)
   const images=found.page.images.map((image,index)=>({id:'i'+(index+1),type:'image',...image,title:image.title||undefined,
     url:image.url.startsWith('data:')?undefined:image.url,canSave:/^(https?|data):/.test(image.url)}))
   if(options.command==='list'){
@@ -284,6 +365,7 @@ async function work(browser,options){
 
   let result
   const info={thumb:'',site:new URL(found.page.url).hostname,page:found.page.url}
+  if(onlyImages) return {page:report(found,[]).page,...await saveImages(browser,center,tab,found,info,options)}
   if(options.item?.[0]==='i'){
     const index=Number(options.item.slice(1))-1,image=found.page.images[index]
     if(!image) throw problem('not-found','This page has no item '+options.item)
@@ -325,7 +407,7 @@ async function work(browser,options){
   return {page:report(found,[]).page,file:result}
 }
 
-main().then(result=>console.log(JSON.stringify({ok:true,...result},null,2)),error=>{
-  console.log(JSON.stringify({ok:false,error:error.code||'failed',message:error.message,page:error.page},null,2))
-  process.exitCode=1
+main().catch(failure).then(result=>{
+  console.log(JSON.stringify(result,null,2))
+  if(!result.ok) process.exitCode=1
 })

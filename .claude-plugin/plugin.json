@@ -1,0 +1,10 @@
+{
+  "name": "download-anything",
+  "version": "2.16.0",
+  "description": "Save videos, music and images from web pages. Uses the Download Anything Chrome extension in a separate Chrome.",
+  "author": {"name": "jaylooloomi", "url": "https://github.com/jaylooloomi"},
+  "homepage": "https://github.com/jaylooloomi/download-anything",
+  "repository": "https://github.com/jaylooloomi/download-anything",
+  "license": "MIT",
+  "keywords": ["download", "video", "images", "music", "chrome"]
+}

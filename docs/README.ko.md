@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="license: MIT"></a>
-  <a href="../CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.15.0-informational" alt="version: 2.15.0"></a>
+  <a href="../CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.16.0-informational" alt="version: 2.16.0"></a>
   <img src="https://img.shields.io/badge/platform-Chrome%20137%2B%20desktop-lightgrey" alt="platform: Chrome 137+ desktop">
   <img src="https://img.shields.io/badge/JavaScript-Manifest%20V3-F7DF1E" alt="JavaScript: Manifest V3">
   <a href="../README.md"><img src="https://img.shields.io/badge/lang-English-green" alt="lang: English"></a>
@@ -200,14 +200,22 @@ English, 繁體中文, 简体中文, 日本語, 한국어를 지원합니다. Ch
 
 ## AI 에이전트에서 사용
 
-PC에서 실행되는 에이전트도 같은 다운로드 기능을 쓸 수 있습니다. [SKILL.md](../skills/download-anything/SKILL.md)를 읽게 하거나 명령을 직접 실행하세요.
+PC에서 실행되는 에이전트도 같은 다운로드 기능을 쓸 수 있습니다. Claude Code에서는 다음 두 줄로 설치한 뒤, 저장하고 싶은 것을 말로 요청하면 됩니다.
+
+```
+/plugin marketplace add jaylooloomi/download-anything
+/plugin install download-anything@download-anything
+```
+
+다른 에이전트에는 [SKILL.md](../skills/download-anything/SKILL.md)를 읽게 하세요. 명령을 직접 실행할 수도 있습니다.
 
 ```
 node skills/download-anything/scripts/download-anything.mjs list "https://www.nasa.gov/"
 node skills/download-anything/scripts/download-anything.mjs save "https://www.nasa.gov/" --quality 1080
+node skills/download-anything/scripts/download-anything.mjs images "https://www.nasa.gov/"
 ```
 
-`list`는 페이지의 동영상, 음악, 이미지를 보여 주고, `save`는 하나를 저장한 뒤 위치를 알려 줍니다. Node.js 20 이상이 필요하며 로그인하지 않은 별도의 Chrome을 엽니다. X 같은 일부 사이트에서는 `--show`도 필요합니다.
+`list`는 페이지의 동영상, 음악, 이미지를 보여 주고, `save`는 하나를 저장한 뒤 위치를 알려 주며, `images`는 페이지의 모든 이미지를 새 폴더에 저장합니다. 세 명령 모두 주소를 여러 개 받을 수 있습니다. Node.js 20 이상이 필요하며 로그인하지 않은 별도의 Chrome을 엽니다. X 같은 일부 사이트에서는 `--show`도 필요합니다.
 
 ## 개발자 정보
 

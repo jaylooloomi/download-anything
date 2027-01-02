@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="license: MIT"></a>
-  <a href="../CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.15.0-informational" alt="version: 2.15.0"></a>
+  <a href="../CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.16.0-informational" alt="version: 2.16.0"></a>
   <img src="https://img.shields.io/badge/platform-Chrome%20137%2B%20desktop-lightgrey" alt="platform: Chrome 137+ desktop">
   <img src="https://img.shields.io/badge/JavaScript-Manifest%20V3-F7DF1E" alt="JavaScript: Manifest V3">
   <a href="../README.md"><img src="https://img.shields.io/badge/lang-English-green" alt="lang: English"></a>
@@ -200,14 +200,22 @@ English、繁體中文、简体中文、日本語、한국어 に対応してい
 
 ## AI エージェントで使う
 
-パソコン上のエージェントも同じダウンロード機能を使えます。[SKILL.md](../skills/download-anything/SKILL.md) を読ませるか、コマンドを直接実行してください。
+パソコン上のエージェントも同じダウンロード機能を使えます。Claude Code では次の 2 行でインストールし、あとは保存したいものを言葉で伝えるだけです。
+
+```
+/plugin marketplace add jaylooloomi/download-anything
+/plugin install download-anything@download-anything
+```
+
+ほかのエージェントには [SKILL.md](../skills/download-anything/SKILL.md) を読ませてください。コマンドを直接実行することもできます。
 
 ```
 node skills/download-anything/scripts/download-anything.mjs list "https://www.nasa.gov/"
 node skills/download-anything/scripts/download-anything.mjs save "https://www.nasa.gov/" --quality 1080
+node skills/download-anything/scripts/download-anything.mjs images "https://www.nasa.gov/"
 ```
 
-`list` はページの動画、音楽、画像を一覧し、`save` は 1 つを保存して場所を報告します。Node.js 20 以降が必要で、ログインしていない別の Chrome を起動します。X など一部のサイトでは `--show` も必要です。
+`list` はページの動画、音楽、画像を一覧し、`save` は 1 つを保存して場所を報告し、`images` はページの画像をすべて新しいフォルダに保存します。どれも複数の URL を一度に渡せます。Node.js 20 以降が必要で、ログインしていない別の Chrome を起動します。X など一部のサイトでは `--show` も必要です。
 
 ## 開発者向け
 

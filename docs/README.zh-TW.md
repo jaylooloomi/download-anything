@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="license: MIT"></a>
-  <a href="../CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.15.0-informational" alt="version: 2.15.0"></a>
+  <a href="../CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.16.0-informational" alt="version: 2.16.0"></a>
   <img src="https://img.shields.io/badge/platform-Chrome%20137%2B%20desktop-lightgrey" alt="platform: Chrome 137+ desktop">
   <img src="https://img.shields.io/badge/JavaScript-Manifest%20V3-F7DF1E" alt="JavaScript: Manifest V3">
   <a href="../README.md"><img src="https://img.shields.io/badge/lang-English-green" alt="lang: English"></a>
@@ -200,14 +200,22 @@
 
 ## 給 AI agent 使用
 
-在您電腦上執行的 agent 也能用同一套下載功能。請它讀 [SKILL.md](../skills/download-anything/SKILL.md)，或自己執行指令：
+在您電腦上執行的 agent 也能用同一套下載功能。在 Claude Code 輸入這兩行安裝，之後直接說想下載什麼就好：
+
+```
+/plugin marketplace add jaylooloomi/download-anything
+/plugin install download-anything@download-anything
+```
+
+其他 agent 請讀 [SKILL.md](../skills/download-anything/SKILL.md)。您也可以自己執行指令：
 
 ```
 node skills/download-anything/scripts/download-anything.mjs list "https://www.nasa.gov/"
 node skills/download-anything/scripts/download-anything.mjs save "https://www.nasa.gov/" --quality 1080
+node skills/download-anything/scripts/download-anything.mjs images "https://www.nasa.gov/"
 ```
 
-`list` 列出頁面上的影片、音樂和圖片，`save` 下載其中一個並回報檔案位置。需要 Node.js 20 以上，會另外開一個未登入的 Chrome。X 等部分網站要加上 `--show`。
+`list` 列出頁面上的影片、音樂和圖片，`save` 下載其中一個並回報檔案位置，`images` 把整頁圖片存進新資料夾。三個指令都可以一次給多個網址。需要 Node.js 20 以上，會另外開一個未登入的 Chrome。X 等部分網站要加上 `--show`。
 
 ## 開發者資訊
 
