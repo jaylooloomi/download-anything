@@ -1,6 +1,16 @@
 # Download Anything
 
-[English](../README.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · **한국어**
+<p align="center">
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="license: MIT"></a>
+  <a href="../CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.15.0-informational" alt="version: 2.15.0"></a>
+  <img src="https://img.shields.io/badge/platform-Chrome%20137%2B%20desktop-lightgrey" alt="platform: Chrome 137+ desktop">
+  <img src="https://img.shields.io/badge/JavaScript-Manifest%20V3-F7DF1E" alt="JavaScript: Manifest V3">
+  <a href="../README.md"><img src="https://img.shields.io/badge/lang-English-green" alt="lang: English"></a>
+  <a href="README.zh-TW.md"><img src="https://img.shields.io/badge/lang-%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-green" alt="lang: 繁體中文"></a>
+  <a href="README.ja.md"><img src="https://img.shields.io/badge/lang-%E6%97%A5%E6%9C%AC%E8%AA%9E-green" alt="lang: 日本語"></a>
+</p>
+
+<img src="images/hero.webp" width="100%" alt="검은 고양이가 지켜보는 가운데 사진, 동영상, 음악이 브라우저 창에서 폴더로 날아갑니다">
 
 ## 보이면, 저장할 수 있습니다.
 
@@ -212,3 +222,9 @@ node skills/download-anything/scripts/download-anything.mjs save "https://www.na
 | `tests/`, `tools/`, `docs/` | 테스트, 빌드와 애니메이션 스크립트, 문서 |
 
 폴더를 그대로 불러올 수 있습니다. 고정된 버전의 패키지로 ZIP을 만들려면 Python 3.11 이상과 Node.js 20 이상에서 `python tools/build.py`를 실행하세요. 테스트는 `node tests/<이름>.cjs`와 `python tests/offline.py`이며 FFmpeg가 필요하고, 후자는 Playwright도 필요합니다. 서드파티 라이선스는 [NOTICE.md](../NOTICE.md), 변경 내역은 [CHANGELOG.md](../CHANGELOG.md)(중국어)에 있습니다.
+
+## 라이선스
+
+Download Anything 자체 코드는 [MIT 라이선스](../LICENSE)입니다. 작성자 이름과 이 프로젝트 링크만 남기면 자유롭게 사용, 수정, 상업적으로 이용할 수 있습니다.
+
+MIT는 Download Anything 자체 코드에만 적용됩니다. 함께 들어 있는 yt-dlp, Mediabunny, Pyodide와 CPython, 글꼴, NASA 이미지는 각자의 라이선스와 조건을 따릅니다. [NOTICE.md](../NOTICE.md)와 [licenses](../licenses)를 참고하세요.

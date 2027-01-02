@@ -1,6 +1,16 @@
 # Download Anything
 
-**English** · [繁體中文](docs/README.zh-TW.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md)
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="license: MIT"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.15.0-informational" alt="version: 2.15.0"></a>
+  <img src="https://img.shields.io/badge/platform-Chrome%20137%2B%20desktop-lightgrey" alt="platform: Chrome 137+ desktop">
+  <img src="https://img.shields.io/badge/JavaScript-Manifest%20V3-F7DF1E" alt="JavaScript: Manifest V3">
+  <a href="docs/README.zh-TW.md"><img src="https://img.shields.io/badge/lang-%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-green" alt="lang: 繁體中文"></a>
+  <a href="docs/README.ja.md"><img src="https://img.shields.io/badge/lang-%E6%97%A5%E6%9C%AC%E8%AA%9E-green" alt="lang: 日本語"></a>
+  <a href="docs/README.ko.md"><img src="https://img.shields.io/badge/lang-%ED%95%9C%EA%B5%AD%EC%96%B4-green" alt="lang: 한국어"></a>
+</p>
+
+<img src="docs/images/hero.webp" width="100%" alt="A black cat watches a photo, a video and a song fly from a browser window into a folder">
 
 ## If you can see it, you can save it.
 
@@ -212,3 +222,9 @@ node skills/download-anything/scripts/download-anything.mjs save "https://www.na
 | `tests/`, `tools/`, `docs/` | Tests, build and demo scripts, documents |
 
 The folder runs as it is. To build a ZIP from pinned packages, run `python tools/build.py` with Python 3.11 and Node.js 20 or later. Tests are `node tests/<name>.cjs` and `python tests/offline.py`. They need FFmpeg, and the last one needs Playwright. Third-party licenses are in [NOTICE.md](NOTICE.md), changes in [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+Download Anything's own code is under the [MIT License](LICENSE): you may use, change and sell it freely, as long as you keep the author's name and a link to this project.
+
+MIT covers only Download Anything's own code. The bundled yt-dlp, Mediabunny, Pyodide and CPython, the font and the NASA pictures keep their own licenses and terms, listed in [NOTICE.md](NOTICE.md) and [licenses](licenses).
