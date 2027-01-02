@@ -1,6 +1,16 @@
 # PointSave · Download Anything
 
-[English](../README.md) · **繁體中文** · [日本語](README.ja.md) · [한국어](README.ko.md)
+<p align="center">
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="license: MIT"></a>
+  <a href="../CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.14.0-informational" alt="version: 2.14.0"></a>
+  <img src="https://img.shields.io/badge/platform-Chrome%20137%2B%20desktop-lightgrey" alt="platform: Chrome 137+ desktop">
+  <img src="https://img.shields.io/badge/JavaScript-Manifest%20V3-F7DF1E" alt="JavaScript: Manifest V3">
+  <a href="../README.md"><img src="https://img.shields.io/badge/lang-English-green" alt="lang: English"></a>
+  <a href="README.ja.md"><img src="https://img.shields.io/badge/lang-%E6%97%A5%E6%9C%AC%E8%AA%9E-green" alt="lang: 日本語"></a>
+  <a href="README.ko.md"><img src="https://img.shields.io/badge/lang-%ED%95%9C%EA%B5%AD%EC%96%B4-green" alt="lang: 한국어"></a>
+</p>
+
+<img src="images/hero.webp" width="100%" alt="小黑貓看著照片、影片和音樂從瀏覽器視窗飛進資料夾">
 
 ## 看得到，就能下載。
 
@@ -200,3 +210,9 @@
 | `tests/`、`tools/`、`docs/` | 測試、打包與動畫腳本、文件 |
 
 資料夾可以直接載入使用。要從鎖定版本的套件建立 ZIP，請用 Python 3.11 和 Node.js 20 以上執行 `python tools/build.py`。測試為 `node tests/<名稱>.cjs` 和 `python tests/offline.py`，需要 FFmpeg，後者另需 Playwright。第三方授權見 [NOTICE.md](../NOTICE.md)，更新內容見 [CHANGELOG.md](../CHANGELOG.md)。
+
+## 授權
+
+PointSave 自有的程式碼採用 [MIT 授權](../LICENSE)：可自由使用、修改、商用，只要附上作者與來源連結即可。
+
+MIT 只適用 PointSave 自有的程式碼。內附的 yt-dlp、Mediabunny、Pyodide 與 CPython、字型和 NASA 圖片維持各自的授權與條件，詳見 [NOTICE.md](../NOTICE.md) 和 [licenses](../licenses)。
