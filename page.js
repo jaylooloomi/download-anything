@@ -46,6 +46,63 @@ globalThis.pointSavePage ||= (()=>{
   }
   // A short clip in the main player of a page about a much longer video.
   const advert=el=>el?.tagName==='VIDEO'&&el.duration<=90&&stated()>=el.duration*2&&hero(el)
-  return {playlists,label,title,clean,advert,hero,
+  function mimeExt(value){
+    const mime=value.split(';')[0].toLowerCase()
+    return ({'audio/mpeg':'mp3','audio/mp4':'m4a','image/jpeg':'jpg','image/svg+xml':'svg',
+      'video/quicktime':'mov','video/mp2t':'ts','audio/x-wav':'wav'})[mime]||
+      mime.match(/^(?:audio|video|image)\/(mp4|webm|ogg|gif|png|webp|avif|wav|flac|aac|bmp|opus)$/)?.[1]
+  }
+  async function readBlob(url){
+    const response=await fetch(url)
+    if(!response.ok) throw Error(chrome.i18n.getMessage('blobUnreadable'))
+    const blob=await response.blob()
+    if(!blob.size) throw Error(chrome.i18n.getMessage('blobEmpty'))
+    return {blob,ext:mimeExt(blob.type)||'bin'}
+  }
+  // Hands a blob to keep.js, which saves it. Returns the address of the copy.
+  async function keep(blob,{name,thumb,folder,progress}){
+    const call=async message=>{
+      const reply=await chrome.runtime.sendMessage(message)
+      if(reply?.error) throw Error(reply.error)
+    }
+    await call({keeper:true})
+    const port=chrome.runtime.connect({name:'keep'})
+    const ask=message=>new Promise((resolve,reject)=>{
+      const settle=(done,value)=>{
+        port.onMessage.removeListener(answer)
+        port.onDisconnect.removeListener(lost)
+        done(value)
+      }
+      const answer=reply=>settle(resolve,reply)
+      const lost=()=>settle(reject,Error(chrome.i18n.getMessage('downloadStopped')))
+      port.onMessage.addListener(answer)
+      port.onDisconnect.addListener(lost)
+      port.postMessage(message)
+    })
+    try{
+      const step=8<<20
+      const read=at=>new Promise((resolve,reject)=>{
+        const reader=new FileReader()
+        reader.onload=()=>resolve(reader.result)
+        reader.onerror=()=>reject(reader.error)
+        reader.readAsDataURL(blob.slice(at,at+step))
+      })
+      // The next piece is read while the last one is on its way.
+      let next=read(0)
+      for(let at=0;at<blob.size;at+=step){
+        const piece=await next
+        if(at+step<blob.size) next=read(at+step)
+        next.catch(()=>{})
+        await ask({piece})
+        progress?.(Math.min(1,(at+step)/blob.size))
+      }
+      const {url}=await ask({type:blob.type})
+      // Announcing the file lets the download center list it.
+      await call({local:url,folder,thumb})
+      await ask({name})
+      return {url}
+    }finally{port.disconnect()}
+  }
+  return {playlists,label,title,clean,advert,hero,mimeExt,readBlob,keep,
     length:el=>advert(el)?stated():Number.isFinite(el?.duration)?el.duration:0}
 })()

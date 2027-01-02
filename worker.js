@@ -65,6 +65,12 @@ async function run(tab,url,frameId=0){
     await chrome.scripting.executeScript({target,func:src=>globalThis.pointSave(src),args:[url||null]})
   }catch{await notice(tab,t('pageBlocked'))}
 }
+// Only a document can hold a blob. This one has no window and closes itself when idle.
+let keeper
+const openKeeper=()=>keeper??=(async()=>{
+  if(!await chrome.offscreen.hasDocument())
+    await chrome.offscreen.createDocument({url:'keep.html',reasons:['BLOBS'],justification:'Saves files that only exist inside a page'})
+})().finally(()=>{keeper=null})
 // Files saved by a page do not carry the extension's id, so match the announced address.
 chrome.downloads.onCreated.addListener(async item=>{
   const key='local-'+item.url
@@ -97,6 +103,7 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
       return crop(sender.tab,msg.rect)
     }
     const info={thumb:msg.thumb,site:new URL(sender.tab.url).hostname,page:pageOf(sender.tab)}
+    if(msg.keeper) return openKeeper()
     if(msg.checkFolder) return {outside:await outsideFolder(msg.checkFolder,msg.sent)}
     if(msg.newFolder) return {folder:folderName()}
     if(/^PointSave [\d -]+$/.test(msg.folder)) sortInto(msg.folder,msg.local||msg.url)

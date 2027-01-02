@@ -96,9 +96,9 @@ function batchYouTube(job,max,signal){
   })
 }
 // What the page knows about the video now, as it may have changed since the selection.
-async function askPage(item,type){
+async function askPage(item,type,more){
   const [reply]=await chrome.scripting.executeScript({target:{tabId:item.tabId,documentIds:[item.documentId]},
-    func:inspectVideos,args:[{type,id:item.id,mode:'download'}]})
+    func:inspectVideos,args:[{type,id:item.id,mode:'download',...more}]})
   if(!reply?.result) throw Error(t('videoActionFailed'))
   return reply.result
 }
@@ -110,25 +110,15 @@ async function batchStream(job,url,max,signal){
   job.file=file
   mark(job,'done',ext==='ts'?t('keptTs'):t('downloadDone')+' · '+size(file.fileSize))
 }
-// The page has to save its own blob. Recognise the download by the page's origin.
-async function batchBlob(job,origin,signal){
-  claimFile('blob:'+origin+'/')
-  const target={tabId:job.item.tabId,documentIds:[job.item.documentId]}
-  await chrome.scripting.executeScript({target,files:['page.js','picker.js']})
-  let found
-  const created=new Promise((resolve,reject)=>{
-    found=file=>{if(file.url.startsWith('blob:'+origin+'/')) resolve(file.id)}
-    chrome.downloads.onCreated.addListener(found)
-    setTimeout(()=>reject(Error(t('blobUnreadable'))),60000)
-    signal.addEventListener('abort',()=>reject(signal.reason),{once:true})
-  })
-  created.catch(()=>{})
-  try{
-    await askPage(job.item,'save')
-    await batchFile(job,await created,signal)
-  }finally{
-    chrome.downloads.onCreated.removeListener(found)
+// Only the page can read its blob. It hands the contents over and reports the address of the copy.
+async function batchBlob(job,signal){
+  const {url}=await askPage(job.item,'keep',{name:fileName(job.item.title),thumb:job.item.thumb,folder:batch.folder})
+  for(let tries=0;tries<40;tries++){
+    const [file]=await chrome.downloads.search({url})
+    if(file) return batchFile(job,file.id,signal)
+    await new Promise(done=>setTimeout(done,250))
   }
+  throw Error(t('downloadStopped'))
 }
 async function runBatch(jobs,max){
   const {signal}=batch.controller=new AbortController()
@@ -156,10 +146,10 @@ async function runBatch(jobs,max){
       }
     }])
     try{
-      const {url,links,duration,origin,advert,hero}=await askPage(job.item,'source')
+      const {url,links,duration,advert,hero}=await askPage(job.item,'source')
       if(advert&&!links.length) throw Error(t('adPlaying'))
       if(advert) return queue.push([job,async()=>batchStream(job,await matchPlaylist(links,duration,signal),max,signal)])
-      if(url.startsWith('blob:')&&job.item.mode==='download') queue.push([job,()=>batchBlob(job,origin,signal)])
+      if(url.startsWith('blob:')&&job.item.mode==='download') queue.push([job,()=>batchBlob(job,signal)])
       else if(/\.m3u8([?#]|$)/i.test(url)) queue.push([job,()=>batchStream(job,url,max,signal)])
       else if(/^(https?|data):/.test(url)) files.push([job,async()=>{claimFile(url);await batchFile(job,await download(url,job.item,job.item.title),signal)}])
       else queue.push([job,async()=>batchStream(job,await matchPlaylist(links,duration,signal,hero),max,signal)])

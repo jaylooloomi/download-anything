@@ -85,9 +85,9 @@ function folderName(date=new Date()){
   return 'PointSave '+[date.getFullYear(),two(date.getMonth()+1),two(date.getDate())].join('-')+' '+
     [date.getHours(),date.getMinutes(),date.getSeconds()].map(two).join('')
 }
-// Puts a coming download into a folder, by its address or the start of a page's blob
-// addresses. Chrome lets the most recently installed extension decide. If that is
-// another one, files keep their names but land in the main download folder.
+// Puts a coming download into a folder, by its address. Chrome lets the most recently
+// installed extension decide. If that is another one, files keep their names but land
+// in the main download folder.
 const folders=new Map()
 function sortInto(folder,url){
   folders.set(url,folder)
@@ -100,8 +100,8 @@ function unsort(url){
   if(!folders.size) chrome.downloads.onDeterminingFilename.removeListener(intoFolder)
 }
 function intoFolder(item,suggest){
-  const key=[item.url,item.url.match(/^blob:.*\//)?.[0]].find(key=>folders.has(key))
-  if(!key) return suggest()
+  const key=item.url
+  if(!folders.has(key)) return suggest()
   suggest({filename:folders.get(key)+'/'+item.filename.split(/[\\/]/).pop(),conflictAction:'uniquify'})
   unsort(key)
 }

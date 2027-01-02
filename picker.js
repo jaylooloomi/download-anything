@@ -65,13 +65,26 @@ globalThis.pointSave = function(src,quick){
     if(reply.error) throw Error(reply.error)
     return reply
   }
-  // The page saves its own blobs. Announcing them first lets the download center list them.
-  // The last argument is the saved element or a finished thumbnail.
+  // The extension saves the page's blobs. The page itself may only start one download
+  // without a click, then Chrome holds back the rest until the user allows them.
+  // The third argument is the saved element or a finished thumbnail.
   async function local(blob,name,el,folder){
+    const thumb=typeof el==='string'?el:preview(el)
+    // Large files take a few seconds to hand over.
+    const progress=blob.size>3e7&&!folder?part=>{
+      ring.hidden=menu.hidden=true
+      bar.hidden=false
+      bar.textContent=t('preparing')+' '+Math.round(part*100)+'%'
+    }:undefined
+    progress?.(0)
+    return page.keep(blob,{name,thumb,folder,progress}).catch(()=>link(blob,name,thumb,folder))
+  }
+  // Instant even for long recordings. Announcing the file lets the download center list it.
+  async function link(blob,name,thumb,folder){
     const a=document.createElement('a')
     a.href=URL.createObjectURL(blob)
     a.download=name
-    await send({local:a.href,folder,thumb:typeof el==='string'?el:preview(el)}).catch(()=>{})
+    await send({local:a.href,folder,thumb}).catch(()=>{})
     a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),60000)
     return {url:a.href}
@@ -119,12 +132,7 @@ globalThis.pointSave = function(src,quick){
     }
     btn(menu,quick?t('close'):t('back'),quick?close:reset)
   }
-  function mimeExt(value){
-    const mime=value.split(';')[0].toLowerCase()
-    return ({'audio/mpeg':'mp3','audio/mp4':'m4a','image/jpeg':'jpg','image/svg+xml':'svg',
-      'video/quicktime':'mov','video/mp2t':'ts','audio/x-wav':'wav'})[mime]||
-      mime.match(/^(?:audio|video|image)\/(mp4|webm|ogg|gif|png|webp|avif|wav|flac|aac|bmp|opus)$/)?.[1]
-  }
+  const {mimeExt}=page
   async function format(url){
     if(!url) return 'png'
     if(url.startsWith('data:')) return mimeExt(url.slice(5,90).split(',')[0])
@@ -181,11 +189,7 @@ globalThis.pointSave = function(src,quick){
   // Returns what identifies the download: its id, or the address of a blob.
   async function file(url,el=elementFor(url),folder){
     if(url.startsWith('blob:')){
-      const r=await fetch(url)
-      if(!r.ok) throw Error(t('blobUnreadable'))
-      const blob=await r.blob()
-      if(!blob.size) throw Error(t('blobEmpty'))
-      const ext=mimeExt(blob.type)||'bin'
+      const {blob,ext}=await page.readBlob(url)
       return local(blob,mediaName(el)+'.'+ext,el,folder)
     }
     const media=/^(VIDEO|AUDIO)$/.test(el?.tagName)
@@ -385,7 +389,7 @@ globalThis.pointSave = function(src,quick){
       const chunks=[]
       recorder.ondataavailable=e=>{if(e.data.size) chunks.push(e.data)}
       recorder.onstop=()=>{
-        if(chunks.length) local(new Blob(chunks,{type:'video/webm'}),'PointSave-'+Date.now()+'.webm',canvas)
+        if(chunks.length) link(new Blob(chunks,{type:'video/webm'}),'PointSave-'+Date.now()+'.webm',preview(canvas))
         close()
       }
       const stop=()=>{if(recorder.state==='recording') recorder.stop()}
