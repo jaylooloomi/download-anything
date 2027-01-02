@@ -1,4 +1,4 @@
-# PointSave · Download Anything
+# Download Anything
 
 [English](../README.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · **한국어**
 
@@ -6,11 +6,11 @@
 
 간직하고 싶은 이미지, 동영상, 음악을 찾았다면 **오른쪽 클릭하고 "다운로드"를 선택하세요.** 원본 링크를 찾거나 다른 사이트에 주소를 붙여 넣을 필요가 없습니다.
 
-**[PointSave 다운로드(ZIP)](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip)** · [설치](#설치) · [오른쪽 클릭으로 저장](#오른쪽-클릭으로-저장) · [모든 탭의 동영상](#모든-탭의-동영상) · [YouTube 화질](#youtube-화질) · [다운로드 센터](#다운로드-센터) · [고양이](#고양이)
+**[ZIP 다운로드](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip)** · [설치](#설치) · [오른쪽 클릭으로 저장](#오른쪽-클릭으로-저장) · [모든 탭의 동영상](#모든-탭의-동영상) · [YouTube 화질](#youtube-화질) · [다운로드 센터](#다운로드-센터) · [고양이](#고양이)
 
-[![검은 고양이가 PointSave 사용법을 안내하는 애니메이션. 오른쪽 클릭, 모든 탭, 화질 선택, 다운로드 센터](demo/pointsave-tour-en.gif)](demo/pointsave-tour-en.mp4)
+[![검은 고양이가 Download Anything 사용법을 안내하는 애니메이션. 오른쪽 클릭, 모든 탭, 화질 선택, 다운로드 센터](demo/tour-en.gif)](demo/tour-en.mp4)
 
-애니메이션을 클릭하면 [46초 고화질 버전](demo/pointsave-tour-en.mp4)(영어)을 볼 수 있습니다.
+애니메이션을 클릭하면 [46초 고화질 버전](demo/tour-en.mp4)(영어)을 볼 수 있습니다.
 
 ## 주요 특징
 
@@ -21,7 +21,7 @@
 - **파일 벽에서 한눈에.** "파일"로 바꾸면 저장한 것이 미리보기로 화면을 가득 채웁니다. 필요한 자료가 바로 눈에 들어옵니다.
 - **추가 설치 없음.** 도우미 앱도, Python도, FFmpeg도 필요 없고 변환 사이트에 올리지도 않습니다.
 
-[![이미지 8장과 동영상 4개를 한꺼번에 저장하고 파일 벽에서 한눈에 보는 애니메이션](demo/pointsave-batch-en.gif)](demo/pointsave-batch-en.mp4)
+[![이미지 8장과 동영상 4개를 한꺼번에 저장하고 파일 벽에서 한눈에 보는 애니메이션](demo/batch-en.gif)](demo/batch-en.mp4)
 
 페이지의 모든 이미지와 모든 탭의 동영상을 한 번에 저장하고, 파일 벽에서 함께 봅니다. 사진: NASA (애니메이션은 영어).
 
@@ -31,19 +31,19 @@ PC용 Chrome 137 이상에서 작동합니다. 다운로드를 제한하는 사�
 
 1. [ZIP 파일](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip)을 **내려받아 압축을 풀고**, `download-anything-main` 폴더를 계속 둘 수 있는 곳으로 옮깁니다.
 2. **확장 프로그램 페이지를 엽니다.** 주소창에 `chrome://extensions/`를 입력하고 Enter를 누릅니다.
-3. **PointSave를 불러옵니다.** 오른쪽 위의 "개발자 모드"를 켜고 "압축해제된 확장 프로그램을 로드합니다"를 누른 뒤 `manifest.json`이 있는 폴더를 선택합니다.
-4. **카드를 확인합니다.** PointSave가 보이고 스위치가 켜져 있으면 끝입니다.
+3. **Download Anything을 불러옵니다.** 오른쪽 위의 "개발자 모드"를 켜고 "압축해제된 확장 프로그램을 로드합니다"를 누른 뒤 `manifest.json`이 있는 폴더를 선택합니다.
+4. **카드를 확인합니다.** Download Anything이 보이고 스위치가 켜져 있으면 끝입니다.
 
-   ![PointSave가 켜진 Chrome 확장 프로그램 페이지](images/chrome-install.png)
+   ![Download Anything이 켜진 Chrome 확장 프로그램 페이지](images/chrome-install.png)
 
-5. **고정하고 새로고침합니다.** 도구 모음의 퍼즐 아이콘에서 PointSave를 고정한 다음, 열려 있던 페이지를 새로고침합니다.
+5. **고정하고 새로고침합니다.** 도구 모음의 퍼즐 아이콘에서 Download Anything을 고정한 다음, 열려 있던 페이지를 새로고침합니다.
 
 > **manifest.json이 보이지 않나요?** 먼저 압축을 풀고 한 단계 더 안쪽 폴더를 열어 보세요. Chrome이 이 폴더에서 불러오므로 설치 후에도 그대로 두세요.
 
 <details>
 <summary>업데이트하려면?</summary>
 
-새 파일을 불러온 폴더에 덮어쓰고 `chrome://extensions/`에서 PointSave 카드의 둥근 화살표를 누른 다음 페이지를 새로고침합니다. 새 폴더를 불러온다면 이전 버전을 먼저 끄세요.
+새 파일을 불러온 폴더에 덮어쓰고 `chrome://extensions/`에서 Download Anything 카드의 둥근 화살표를 누른 다음 페이지를 새로고침합니다. 새 폴더를 불러온다면 이전 버전을 먼저 끄세요.
 
 </details>
 
@@ -51,16 +51,16 @@ PC용 Chrome 137 이상에서 작동합니다. 다운로드를 제한하는 사�
 
 이미지를 오른쪽 클릭하고 **"다운로드(.jpg)"** 를 선택합니다. 동영상과 오디오도 같습니다. 형식을 알 수 있으면 버튼에 확장자가 표시됩니다.
 
-![NASA 사진을 오른쪽 클릭하면 PointSave 버튼이 나타남](images/right-click.png)
+![NASA 사진을 오른쪽 클릭하면 Download Anything 버튼이 나타남](images/right-click.png)
 
 - **버튼이 나오지 않나요?** `Alt + Shift + S`를 누르거나 패널의 "선택 도구"를 누르세요. 대상에 마우스를 올리고 초록색 테두리가 보이면 클릭합니다.
-- **Chrome 기본 메뉴를 쓰려면?** Shift를 누른 채 오른쪽 클릭하세요. Esc를 누르면 PointSave 메뉴가 닫힙니다.
+- **Chrome 기본 메뉴를 쓰려면?** Shift를 누른 채 오른쪽 클릭하세요. Esc를 누르면 Download Anything 메뉴가 닫힙니다.
 
 ## 모든 탭의 동영상
 
-도구 모음의 **PointSave**를 누르고 미리보기와 제목으로 동영상을 찾은 다음 오른쪽 버튼으로 저장합니다. 미리보기를 누르면 해당 탭으로 이동합니다.
+도구 모음의 **Download Anything**을 누르고 미리보기와 제목으로 동영상을 찾은 다음 오른쪽 버튼으로 저장합니다. 미리보기를 누르면 해당 탭으로 이동합니다.
 
-![두 탭의 동영상이 표시된 PointSave 패널](images/popup.png)
+![동영상과 재생 버튼, 저장 버튼이 표시된 Download Anything 패널](images/popup.png)
 
 15초 이하의 동영상은 광고나 예고편인 경우가 많아 "**광고일 수 있음**"에 접혀 있습니다. 동영상이 보이지 않으면 몇 초 재생한 뒤 패널을 다시 여세요. 절전 중인 탭, 제한된 페이지, 일부 삽입 플레이어는 표시되지 않을 수 있습니다.
 
@@ -70,7 +70,7 @@ PC용 Chrome 137 이상에서 작동합니다. 다운로드를 제한하는 사�
 2. YouTube나 스트리밍 동영상이 있으면 "**최대 화질**"을 정하고 "**다운로드**"를 누릅니다.
 3. 작업하는 동안 다운로드 센터를 열어 두세요. 끝나지 않은 항목은 다시 시도할 수 있습니다.
 
-한 번 받을 때마다 "다운로드" 안의 새 폴더에 저장됩니다. 다른 확장 프로그램이 저장 위치를 관리하면 "다운로드"에 바로 저장되고 PointSave가 알려 줍니다.
+한 번 받을 때마다 "다운로드" 안의 새 폴더에 저장됩니다. 다른 확장 프로그램이 저장 위치를 관리하면 "다운로드"에 바로 저장되고 Download Anything이 알려 줍니다.
 
 ### 음악
 
@@ -113,7 +113,7 @@ PC용 Chrome 137 이상에서 작동합니다. 다운로드를 제한하는 사�
 
 파일마다 열기, 폴더 열기, 원본 페이지 열기, 삭제 버튼이 있습니다. **삭제하면 되돌릴 수 없습니다.** 휴지통을 거치지 않고 PC에서 바로 지워집니다. "**모두 삭제**"는 현재 필터와 검색 결과에 있는 파일을 모두 삭제합니다.
 
-목록에는 Chrome의 최근 다운로드 200개 중 PointSave로 저장한 파일이 나옵니다. 옮기거나 삭제한 파일은 표시되지 않습니다.
+목록에는 Chrome의 최근 다운로드 200개 중 Download Anything으로 저장한 파일이 나옵니다. 옮기거나 삭제한 파일은 표시되지 않습니다.
 
 ## 고양이
 
@@ -175,7 +175,7 @@ English, 繁體中文, 简体中文, 日本語, 한국어를 지원합니다. Ch
 
 ## 개인정보
 
-모든 처리는 내 PC에서 이루어집니다. PointSave에는 서버가 없고 아무것도 업로드하지 않습니다.
+모든 처리는 내 PC에서 이루어집니다. Download Anything에는 서버가 없고 아무것도 업로드하지 않습니다.
 
 <details>
 <summary>권한의 용도</summary>
@@ -183,10 +183,21 @@ English, 繁體中文, 简体中文, 日本語, 한국어를 지원합니다. Ch
 - **사이트 접근**: 다운로드 메뉴 표시와 미디어 찾기. 탭은 패널이 열려 있을 때만 확인합니다.
 - **다운로드**: 파일 저장, 일시중지, 다시 시작, 열기, 삭제.
 - **Offscreen**: 웹페이지 안에만 있는 파일 저장.
-- **네트워크 규칙**: PointSave가 보내는 요청만 조정합니다. 예를 들어 스트림이 속한 사이트를 알려 줍니다.
+- **네트워크 규칙**: Download Anything이 보내는 요청만 조정합니다. 예를 들어 스트림이 속한 사이트를 알려 줍니다.
 - **저장 공간**: 최대 200개의 작은 미리보기, 출처 사이트, 페이지 주소를 PC에 보관합니다. 시크릿 창의 페이지 주소는 남기지 않습니다.
 
 </details>
+
+## AI 에이전트에서 사용
+
+PC에서 실행되는 에이전트도 같은 다운로드 기능을 쓸 수 있습니다. [SKILL.md](../skills/download-anything/SKILL.md)를 읽게 하거나 명령을 직접 실행하세요.
+
+```
+node skills/download-anything/scripts/download-anything.mjs list "https://www.nasa.gov/"
+node skills/download-anything/scripts/download-anything.mjs save "https://www.nasa.gov/" --quality 1080
+```
+
+`list`는 페이지의 동영상, 음악, 이미지를 보여 주고, `save`는 하나를 저장한 뒤 위치를 알려 줍니다. Node.js 20 이상이 필요하며 로그인하지 않은 별도의 Chrome을 엽니다. X 같은 일부 사이트에서는 `--show`도 필요합니다.
 
 ## 개발자 정보
 
@@ -197,6 +208,7 @@ English, 繁體中文, 简体中文, 日本語, 한국어를 지원합니다. Ch
 | `src/content/` | 오른쪽 클릭 메뉴, 선택 도구, 고양이 |
 | `src/popup/`, `src/center/`, `src/youtube/` | 패널, 다운로드 센터, YouTube 페이지 |
 | `src/shared/` | 공용 코드와 스타일 |
+| `skills/download-anything/` | AI 에이전트용 스킬과 명령 |
 | `tests/`, `tools/`, `docs/` | 테스트, 빌드와 애니메이션 스크립트, 문서 |
 
 폴더를 그대로 불러올 수 있습니다. 고정된 버전의 패키지로 ZIP을 만들려면 Python 3.11 이상과 Node.js 20 이상에서 `python tools/build.py`를 실행하세요. 테스트는 `node tests/<이름>.cjs`와 `python tests/offline.py`이며 FFmpeg가 필요하고, 후자는 Playwright도 필요합니다. 서드파티 라이선스는 [NOTICE.md](../NOTICE.md), 변경 내역은 [CHANGELOG.md](../CHANGELOG.md)(중국어)에 있습니다.

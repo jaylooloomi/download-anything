@@ -6,7 +6,7 @@ const text=words=>`<small>${words}</small>`
 
 add('',0,0,'ground').style.cssText='left:0;top:480px'
 // 1 Opening
-const title=[add(say('<h1>看得到，</h1>','<h1 style="font-size:66px">If you can see it,</h1>'),60,say(74,90)),add(say('<h1>就能下載。</h1>','<h1 style="font-size:66px">you can save it.</h1>'),60,182),add(say('<h3>跟著小貓，認識 PointSave</h3>','<h3>Meet PointSave. The cat will show you.</h3>'),66,say(310,300))]
+const title=[add(say('<h1>看得到，</h1>','<h1 style="font-size:66px">If you can see it,</h1>'),60,say(74,90)),add(say('<h1>就能下載。</h1>','<h1 style="font-size:66px">you can save it.</h1>'),60,182),add(say('<h3>跟著小貓，認識 Download Anything</h3>','<h3>Meet Download Anything. The cat will show you.</h3>'),66,say(310,300))]
 // 2 Right click
 const player=add('<div class="tabs"><i></i><i></i><i></i></div><div style="position:relative;height:308px">'+picture('sea','film')+'<i class="bar" style="position:absolute;left:20px;right:20px;bottom:16px"><u></u></i></div>',50,46,'card')
 player.style.cssText+=';width:560px;overflow:hidden'
@@ -32,7 +32,7 @@ const head=add(`<h2 style="font-size:50px">${say('這些都可以！','All of th
 const chips=say([['YouTube',52,132],['Twitch 剪輯',240,132],['Vimeo',52,210],['一般影片',212,210],['音樂',402,210],['圖片',52,288]],
   [['YouTube',52,132],['Twitch clips',240,132],['Vimeo',52,210],['Web videos',212,210],['Music',440,210],['Images',52,288]]).map(([n,x,y])=>add(n,x,y,'chip'))
 const note=add(`<span style="font-size:27px">${say('加密或 DRM 影片打不開喵','Not encrypted or DRM videos, meow')}</span>`,56,376)
-const logo=add('<img src="/icons/128.png" width="104" style="display:block">',66,70),name=add('<h1 style="font-size:80px">PointSave</h1>',190,68),
+const logo=add('<img src="/icons/128.png" width="104" style="display:block">',66,70),name=add('<h1 style="font-size:64px;white-space:nowrap">Download Anything</h1>',190,68),
   motto=add(`<h3 style="font-size:${say(40,36)}px">${say('看得到，就能下載。','If you can see it, you can save it.')}</h3>`,66,206),where=add('<span style="font-size:25px">github.com/jaylooloomi/download-anything</span>',66,276)
 // What the cat says: from, to, words, left, top
 const says=[[5.9,9.4,say('在影片上<br><b>按右鍵</b>就好！','Just <b>right-click</b><br>the video!'),655,104],[9.8,11.1,say('存好了！','Saved!'),722,160],[11.2,12.7,say('圖片和音樂<br><b>也可以</b>','Images and<br>music <b>too</b>'),680,104],

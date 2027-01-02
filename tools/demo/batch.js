@@ -37,7 +37,7 @@ const center=browser([[say('下載中心','Download center'),1]],30,34,900,350,`
   <div class="rail">${[say('全部','All'),say('影片','Videos'),say('圖片','Images')].map(name=>`<div>${name}</div>`).join('')}</div>
   <div class="list" style="position:absolute;left:134px;right:16px;top:62px">${wall.slice(0,3).map(item=>row(item,icon('ok',22),`<small>${isVideo(item)?'MP4 · '+item[4]:'JPG · 2.4 MB'}</small>`)).join('')}</div>
   ${wall.map(item=>`<div class="shot tile" style="${photo(item[0])}">${isVideo(item)?`<span class="play">${icon('play',17)}</span>`:''}<p>${item[1]}${isVideo(item)?'.mp4':'.jpg'}</p></div>`).join('')}</div>`)
-const logo=add('<img src="/icons/128.png" width="104" style="display:block">',66,80),name=add('<h1 style="font-size:80px">PointSave</h1>',190,78),
+const logo=add('<img src="/icons/128.png" width="104" style="display:block">',66,80),name=add('<h1 style="font-size:64px;white-space:nowrap">Download Anything</h1>',190,78),
   motto=add(`<h3 style="font-size:38px">${say('看得到，就能下載。','If you can see it, you can save it.')}</h3>`,66,214),
   where=add('<span style="font-size:25px">github.com/jaylooloomi/download-anything</span>',66,284),credit=add(`<span class="credit">${say('示範畫面：NASA','Demo pictures: NASA')}</span>`,66,336)
 

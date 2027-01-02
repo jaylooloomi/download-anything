@@ -125,7 +125,7 @@ $('#deleteAll').onclick=async()=>{
         if(f.state==='complete'&&!await removeFile(f.id)) continue
         await chrome.downloads.erase({id:f.id})
         await chrome.storage.local.remove('download-'+f.id)
-      }catch(e){console.warn('PointSave delete:',e.message)}
+      }catch(e){console.warn('Download Anything delete:',e.message)}
     }
   }finally{
     deleting=false
@@ -225,7 +225,7 @@ $('#search input').oninput=event=>{
 }
 // One at a time, so that a click during an update can't add a row twice.
 let queue=Promise.resolve()
-function refresh(){return queue=queue.then(update).catch(e=>console.warn('PointSave list:',e.message))}
+function refresh(){return queue=queue.then(update).catch(e=>console.warn('Download Anything list:',e.message))}
 async function listed(known){
   known||=new Set(await chrome.storage.local.getKeys())
   return (await chrome.downloads.search({orderBy:['-startTime'],limit:200}))
@@ -349,7 +349,7 @@ async function saveHls(url,info,{choose,status,progress,signal,name}){
       }else await writable.abort()
     }catch(e){
       if(signal.aborted) throw e
-      console.warn('PointSave convert:',e.message)
+      console.warn('Download Anything convert:',e.message)
     }
     signal.throwIfAborted()
     link=URL.createObjectURL(blob)
@@ -394,7 +394,7 @@ async function start(url,info){
       else url=await choose(found.map(({link})=>option(link)))
     }
     if(info.title) $('#task h2').textContent=info.title
-    const {ext}=await saveHls(url,info,{choose,status,signal,name:info.title?fileName(info.title):'PointSave-'+Date.now(),progress:part=>{$('#task progress').value=part}})
+    const {ext}=await saveHls(url,info,{choose,status,signal,name:info.title?fileName(info.title):'Download Anything '+Date.now(),progress:part=>{$('#task progress').value=part}})
     status(ext==='ts'?t('keptTs'):t('downloadDone'))
   }catch(e){status(signal.aborted?t('cancelled'):e.message)}
   finally{

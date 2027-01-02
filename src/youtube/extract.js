@@ -38,7 +38,7 @@ self.onmessage=async({data:id})=>{
     postMessage(JSON.parse(await py.runPythonAsync('inspect_video(requested_id)')))
   }catch(error){
     const message=String(error)
-    console.error('PointSave yt-dlp:',message)
+    console.error('Download Anything yt-dlp:',message)
     if(lastFailure) return postMessage({error:'ytdlpNetwork',detail:lastFailure})
     postMessage({error:/TransportError|Unable to download|HTTP Error|Sign in|not available|Unsupported video|DownloadError|ExtractorError/i.test(message)?
       'ytdlpNoSource':'ytdlpMissing'})

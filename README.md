@@ -1,4 +1,4 @@
-# PointSave · Download Anything
+# Download Anything
 
 **English** · [繁體中文](docs/README.zh-TW.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md)
 
@@ -6,11 +6,11 @@
 
 Found an image, a video or a song you want to keep? **Right-click it and choose "Download".** No hunting for links, no pasting addresses into other websites.
 
-**[Download PointSave (ZIP)](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip)** · [Install](#install) · [Right-click](#right-click-to-download) · [All tabs](#videos-in-all-tabs) · [YouTube](#youtube-quality) · [Download center](#download-center) · [The cat](#the-cat)
+**[Download the ZIP](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip)** · [Install](#install) · [Right-click](#right-click-to-download) · [All tabs](#videos-in-all-tabs) · [YouTube](#youtube-quality) · [Download center](#download-center) · [The cat](#the-cat)
 
-[![A black cat shows how PointSave works: right-click, all tabs, quality and the download center](docs/demo/pointsave-tour-en.gif)](docs/demo/pointsave-tour-en.mp4)
+[![A black cat shows how Download Anything works: right-click, all tabs, quality and the download center](docs/demo/tour-en.gif)](docs/demo/tour-en.mp4)
 
-Click the animation for the [46-second tour in full quality](docs/demo/pointsave-tour-en.mp4).
+Click the animation for the [46-second tour in full quality](docs/demo/tour-en.mp4).
 
 ## Highlights
 
@@ -21,7 +21,7 @@ Click the animation for the [46-second tour in full quality](docs/demo/pointsave
 - **A wall of your files.** Switch to Files and everything you saved fills the screen as thumbnails. Spot the one you need at a glance.
 - **Nothing else to install.** No helper app, no Python, no FFmpeg, no upload to a conversion site.
 
-[![Eight images and four videos are saved in two batches, then appear together on the file wall](docs/demo/pointsave-batch-en.gif)](docs/demo/pointsave-batch-en.mp4)
+[![Eight images and four videos are saved in two batches, then appear together on the file wall](docs/demo/batch-en.gif)](docs/demo/batch-en.mp4)
 
 Save every image on a page, then the videos in all your tabs, and find them together on the wall. Pictures: NASA.
 
@@ -31,19 +31,19 @@ Works in Chrome 137 or later on a computer. Some websites limit downloads. Save 
 
 1. **Download and unzip** the [ZIP file](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip). Move the `download-anything-main` folder somewhere it can stay.
 2. **Open the extensions page.** Type `chrome://extensions/` in the address bar and press Enter.
-3. **Load PointSave.** Turn on **Developer mode** at the top right, click **Load unpacked**, and choose the folder that contains `manifest.json`.
-4. **Check the card.** PointSave appears, and its switch is on.
+3. **Load Download Anything.** Turn on **Developer mode** at the top right, click **Load unpacked**, and choose the folder that contains `manifest.json`.
+4. **Check the card.** Download Anything appears, and its switch is on.
 
-   ![The Chrome extensions page with PointSave turned on](docs/images/chrome-install.png)
+   ![The Chrome extensions page with Download Anything turned on](docs/images/chrome-install.png)
 
-5. **Pin it and reload.** Click the puzzle icon in the toolbar, pin PointSave, then reload the pages you already had open.
+5. **Pin it and reload.** Click the puzzle icon in the toolbar, pin Download Anything, then reload the pages you already had open.
 
-> **Can't find manifest.json?** Unzip the file first, then open the folder one level deeper. Keep the folder after installing, because Chrome loads PointSave from it.
+> **Can't find manifest.json?** Unzip the file first, then open the folder one level deeper. Keep the folder after installing, because Chrome loads Download Anything from it.
 
 <details>
 <summary>How do I update?</summary>
 
-Copy the new files over the folder you loaded, open `chrome://extensions/`, click the round arrow on the PointSave card, and reload your pages. If you load a new folder instead, turn the old version off first.
+Copy the new files over the folder you loaded, open `chrome://extensions/`, click the round arrow on the Download Anything card, and reload your pages. If you load a new folder instead, turn the old version off first.
 
 </details>
 
@@ -51,16 +51,16 @@ Copy the new files over the folder you loaded, open `chrome://extensions/`, clic
 
 Right-click an image and choose **Download (.jpg)**. Videos and audio work the same way. The button shows the file type when it is known.
 
-![Right-clicking a NASA photo shows the PointSave download button](docs/images/right-click.png)
+![Right-clicking a NASA photo shows the download button](docs/images/right-click.png)
 
 - **No download button?** Press `Alt + Shift + S`, or click **Picker** in the panel. Point at what you want until it has a green frame, then click it.
-- **Want Chrome's own menu?** Hold Shift while you right-click. Press Esc to close the PointSave menu.
+- **Want Chrome's own menu?** Hold Shift while you right-click. Press Esc to close the Download Anything menu.
 
 ## Videos in all tabs
 
-Click **PointSave** in the toolbar. Find the video by its thumbnail and title, then press the button on the right. Click the thumbnail to go to its tab.
+Click **Download Anything** in the toolbar. Find the video by its thumbnail and title, then press the button on the right. Click the thumbnail to go to its tab.
 
-![The PointSave panel lists videos from two tabs](docs/images/popup.png)
+![The Download Anything panel shows a video with its controls and download button](docs/images/popup.png)
 
 Videos of 15 seconds or less are often ads or previews, so they are folded under **Likely ads**. If a video is missing, play it for a few seconds and open the panel again. Sleeping tabs, restricted pages and some embedded players may not be listed.
 
@@ -70,7 +70,7 @@ Videos of 15 seconds or less are often ads or previews, so they are folded under
 2. Set **Max quality** if there are YouTube or streaming videos, then click **Download**.
 3. Keep the download center open while it works. You can retry anything that did not finish.
 
-Each batch gets its own folder inside Downloads. If another extension controls where files go, they are saved directly in Downloads and PointSave tells you.
+Each batch gets its own folder inside Downloads. If another extension controls where files go, they are saved directly in Downloads and Download Anything tells you.
 
 ### Music
 
@@ -113,7 +113,7 @@ Open **Download center** from the panel to see progress and to pause, resume or 
 
 Each file has buttons to open it, show it in its folder, open the page it came from, or delete it. **Deleting is permanent**: the file leaves your computer without going to the recycle bin. **Delete all** removes every file in the current filter and search.
 
-The list covers PointSave files among Chrome's last 200 downloads. Files you have moved or deleted are left out.
+The list covers Download Anything files among Chrome's last 200 downloads. Files you have moved or deleted are left out.
 
 ## The cat
 
@@ -148,7 +148,7 @@ Press `Alt + Shift + S`, or click **Picker** in the panel.
 
 - **Previews.** Thumbnails on video sites are often short clips. Open the video's own page first.
 - **Streams (HLS).** Unencrypted videos are saved as MP4 without re-encoding, up to 1 GiB in total. Live, encrypted and DRM-protected streams are not supported. A few formats are kept as TS, which VLC plays.
-- **Blobs.** Large files take a few seconds to prepare, so keep the page open. During an ad, PointSave looks for the longer main video.
+- **Blobs.** Large files take a few seconds to prepare, so keep the page open. During an ad, Download Anything looks for the longer main video.
 - **Recording.** It contains only what plays after you start, with the sound of the whole tab. Keep the tab visible. It suits short clips.
 
 </details>
@@ -175,7 +175,7 @@ The extension speaks English, 繁體中文, 简体中文, 日本語 and 한국�
 
 ## Privacy
 
-Everything happens on your computer. PointSave has no server and uploads nothing.
+Everything happens on your computer. Download Anything has no server and uploads nothing.
 
 <details>
 <summary>What the permissions are for</summary>
@@ -183,10 +183,21 @@ Everything happens on your computer. PointSave has no server and uploads nothing
 - **Access to websites**: to show the download menu and find media. Tabs are checked only while the panel is open.
 - **Downloads**: to save, pause, resume, open and delete files.
 - **Offscreen**: to save files that exist only inside a web page.
-- **Network rules**: to adjust only PointSave's own requests, such as naming the website a stream belongs to.
+- **Network rules**: to adjust only Download Anything's own requests, such as naming the website a stream belongs to.
 - **Storage**: small previews, the source site and the page address of up to 200 downloads stay on your computer. Page addresses from incognito windows are not kept.
 
 </details>
+
+## For AI agents
+
+An agent on your computer can use the same downloader. Point it to [SKILL.md](skills/download-anything/SKILL.md), or run the command yourself:
+
+```
+node skills/download-anything/scripts/download-anything.mjs list "https://www.nasa.gov/"
+node skills/download-anything/scripts/download-anything.mjs save "https://www.nasa.gov/" --quality 1080
+```
+
+`list` shows the videos, music and images on a page. `save` downloads one and reports where it is. It needs Node.js 20 or later and starts a separate Chrome without your sign-ins. Some sites, such as X, also need `--show`.
 
 ## For developers
 
@@ -197,6 +208,7 @@ Everything happens on your computer. PointSave has no server and uploads nothing
 | `src/content/` | Right-click menu, picker and cat |
 | `src/popup/`, `src/center/`, `src/youtube/` | Panel, download center, YouTube page |
 | `src/shared/` | Shared code and styles |
+| `skills/download-anything/` | Skill and command for AI agents |
 | `tests/`, `tools/`, `docs/` | Tests, build and demo scripts, documents |
 
 The folder runs as it is. To build a ZIP from pinned packages, run `python tools/build.py` with Python 3.11 and Node.js 20 or later. Tests are `node tests/<name>.cjs` and `python tests/offline.py`. They need FFmpeg, and the last one needs Playwright. Third-party licenses are in [NOTICE.md](NOTICE.md), changes in [CHANGELOG.md](CHANGELOG.md).

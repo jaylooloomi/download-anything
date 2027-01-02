@@ -1,4 +1,4 @@
-# PointSave · Download Anything
+# Download Anything
 
 [English](../README.md) · **繁體中文** · [日本語](README.ja.md) · [한국어](README.ko.md)
 
@@ -6,11 +6,11 @@
 
 看到想收藏的圖片、影片或音樂，**按右鍵，選「下載」**。不用找原始連結，也不用把網址貼到其他網站。
 
-**[下載 PointSave（ZIP）](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip)** · [安裝](#安裝) · [右鍵下載](#右鍵下載) · [各分頁影片](#各分頁影片) · [YouTube 畫質](#youtube-畫質) · [下載中心](#下載中心) · [小貓](#小貓)
+**[下載安裝檔（ZIP）](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip)** · [安裝](#安裝) · [右鍵下載](#右鍵下載) · [各分頁影片](#各分頁影片) · [YouTube 畫質](#youtube-畫質) · [下載中心](#下載中心) · [小貓](#小貓)
 
-[![小黑貓帶路的 PointSave 教學動畫，示範右鍵下載、各分頁影片、選擇畫質和下載中心](demo/pointsave-tour.gif)](demo/pointsave-tour.mp4)
+[![小黑貓帶路的 Download Anything 教學動畫，示範右鍵下載、各分頁影片、選擇畫質和下載中心](demo/tour.gif)](demo/tour.mp4)
 
-點動畫可以看 [46 秒的高畫質版本](demo/pointsave-tour.mp4)。
+點動畫可以看 [46 秒的高畫質版本](demo/tour.mp4)。
 
 ## 產品特點
 
@@ -21,7 +21,7 @@
 - **檔案牆，一眼找到素材。** 切換到「檔案」，存過的內容以縮圖鋪滿整面，想要的那一個一眼就能認出來。
 - **不用另外安裝。** 不需要 Windows 助手、Python 或 FFmpeg，檔案也不會上傳到轉檔網站。
 
-[![批次下載八張圖片和四支影片，再到檔案牆一次看完](demo/pointsave-batch.gif)](demo/pointsave-batch.mp4)
+[![批次下載八張圖片和四支影片，再到檔案牆一次看完](demo/batch.gif)](demo/batch.mp4)
 
 整頁的圖片、各分頁的影片，各按一次就存好，再到檔案牆一起看。畫面素材：NASA。
 
@@ -31,19 +31,19 @@
 
 1. **下載並解壓縮** [ZIP 檔](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip)，把 `download-anything-main` 資料夾移到打算長期保留的位置。
 2. **開啟擴充功能頁面。** 在網址列輸入 `chrome://extensions/`，按 Enter。
-3. **載入 PointSave。** 開啟右上角的「開發人員模式」，按「載入未封裝項目」，選擇含有 `manifest.json` 的資料夾。
-4. **確認安裝成功。** 看到 PointSave 卡片，而且開關已開啟。
+3. **載入 Download Anything。** 開啟右上角的「開發人員模式」，按「載入未封裝項目」，選擇含有 `manifest.json` 的資料夾。
+4. **確認安裝成功。** 看到 Download Anything 卡片，而且開關已開啟。
 
-   ![Chrome 擴充功能頁面，PointSave 已啟用](images/chrome-install.png)
+   ![Chrome 擴充功能頁面，Download Anything 已啟用](images/chrome-install.png)
 
-5. **釘選並重新整理。** 點工具列的拼圖圖示，把 PointSave 釘上去，再重新整理原本開著的網頁。
+5. **釘選並重新整理。** 點工具列的拼圖圖示，把 Download Anything 釘上去，再重新整理原本開著的網頁。
 
-> **找不到 manifest.json？** 請先解壓縮，再往內開一層。安裝後請保留資料夾，Chrome 會從這裡載入 PointSave。
+> **找不到 manifest.json？** 請先解壓縮，再往內開一層。安裝後請保留資料夾，Chrome 會從這裡載入 Download Anything。
 
 <details>
 <summary>如何更新？</summary>
 
-把新版檔案覆蓋到原本載入的資料夾，前往 `chrome://extensions/`，按 PointSave 卡片上的圓形箭頭，再重新整理網頁。如果改用新資料夾載入，請先停用舊版。
+把新版檔案覆蓋到原本載入的資料夾，前往 `chrome://extensions/`，按 Download Anything 卡片上的圓形箭頭，再重新整理網頁。如果改用新資料夾載入，請先停用舊版。
 
 </details>
 
@@ -51,16 +51,16 @@
 
 對著圖片按右鍵，選 **「下載（.jpg）」**。影片和音訊也一樣。能判斷格式時，按鈕會顯示副檔名。
 
-![在 NASA 的照片上按右鍵，出現 PointSave 下載按鈕](images/right-click.png)
+![在 NASA 的照片上按右鍵，出現 Download Anything 下載按鈕](images/right-click.png)
 
 - **沒有出現下載按鈕？** 按 `Alt + Shift + S`，或點面板裡的「選擇器」。把滑鼠移到目標上，看到綠框後點一下。
-- **想用 Chrome 原本的選單？** 按住 Shift 再按右鍵。按 Esc 可以關閉 PointSave 選單。
+- **想用 Chrome 原本的選單？** 按住 Shift 再按右鍵。按 Esc 可以關閉 Download Anything 選單。
 
 ## 各分頁影片
 
-點工具列上的 **PointSave**，從縮圖和標題找到影片，按右側的按鈕就能下載。點縮圖可以切到那個分頁。
+點工具列上的 **Download Anything**，從縮圖和標題找到影片，按右側的按鈕就能下載。點縮圖可以切到那個分頁。
 
-![PointSave 面板列出兩個分頁的影片](images/popup.png)
+![Download Anything 面板顯示影片、播放控制和下載按鈕](images/popup.png)
 
 15 秒以內的影片常是廣告或預覽，會收在 **「可能是廣告」** 裡。找不到影片時，先播放幾秒再打開面板。休眠分頁、受限網頁和部分嵌入式播放器可能不會列出。
 
@@ -70,7 +70,7 @@
 2. 有 YouTube 或串流影片時，可以設定 **「畫質上限」**，再按 **「下載」**。
 3. 下載期間請保持下載中心開啟。沒有完成的項目可以重試。
 
-每一批會存進「下載」裡的新資料夾。如果其他擴充功能控制了下載位置，檔案會直接存在「下載」，PointSave 會提示您。
+每一批會存進「下載」裡的新資料夾。如果其他擴充功能控制了下載位置，檔案會直接存在「下載」，Download Anything 會提示您。
 
 ### 音樂
 
@@ -113,7 +113,7 @@
 
 每個檔案都有按鈕，可以開啟、顯示所在資料夾、開啟來源網頁或刪除。**刪除無法復原**：檔案會直接從電腦移除，不會進資源回收筒。**「全部刪除」** 會刪除目前分類和搜尋結果裡的所有檔案。
 
-清單來自 Chrome 最近 200 筆下載中由 PointSave 儲存的檔案。已移走或刪除的檔案不會列出。
+清單來自 Chrome 最近 200 筆下載中由 Download Anything 儲存的檔案。已移走或刪除的檔案不會列出。
 
 ## 小貓
 
@@ -148,7 +148,7 @@
 
 - **預覽片段。** 影片網站的縮圖常是幾秒的片段，請先進入影片頁面。
 - **串流（HLS）。** 未加密的影片會存成 MP4，不重新編碼，總量上限 1 GiB。直播、加密和 DRM 串流不支援。少數格式會保留為 TS，可用 VLC 播放。
-- **Blob。** 較大的檔案要準備幾秒，期間請保持網頁開啟。播放廣告時，PointSave 會尋找較長的正片。
+- **Blob。** 較大的檔案要準備幾秒，期間請保持網頁開啟。播放廣告時，Download Anything 會尋找較長的正片。
 - **錄影。** 只包含開始之後的內容，聲音來自整個分頁。請保持分頁可見，適合短片。
 
 </details>
@@ -175,7 +175,7 @@
 
 ## 隱私
 
-所有處理都在您的電腦上完成。PointSave 沒有伺服器，也不會上傳任何內容。
+所有處理都在您的電腦上完成。Download Anything 沒有伺服器，也不會上傳任何內容。
 
 <details>
 <summary>各項權限的用途</summary>
@@ -183,10 +183,21 @@
 - **網站存取**：顯示下載選單、尋找媒體。只有面板開啟時才會檢查各分頁。
 - **下載**：儲存、暫停、繼續、開啟和刪除檔案。
 - **Offscreen**：儲存只存在網頁裡的檔案。
-- **網路規則**：只調整 PointSave 自己的請求，例如標明串流屬於哪個網站。
+- **網路規則**：只調整 Download Anything 自己的請求，例如標明串流屬於哪個網站。
 - **儲存空間**：最多 200 筆下載的預覽小圖、來源網站和網頁網址，只存在您的電腦。無痕視窗的網頁網址不會保留。
 
 </details>
+
+## 給 AI agent 使用
+
+在您電腦上執行的 agent 也能用同一套下載功能。請它讀 [SKILL.md](../skills/download-anything/SKILL.md)，或自己執行指令：
+
+```
+node skills/download-anything/scripts/download-anything.mjs list "https://www.nasa.gov/"
+node skills/download-anything/scripts/download-anything.mjs save "https://www.nasa.gov/" --quality 1080
+```
+
+`list` 列出頁面上的影片、音樂和圖片，`save` 下載其中一個並回報檔案位置。需要 Node.js 20 以上，會另外開一個未登入的 Chrome。X 等部分網站要加上 `--show`。
 
 ## 開發者資訊
 
@@ -197,6 +208,7 @@
 | `src/content/` | 右鍵選單、選擇器、小貓 |
 | `src/popup/`、`src/center/`、`src/youtube/` | 面板、下載中心、YouTube 頁面 |
 | `src/shared/` | 共用程式與樣式 |
+| `skills/download-anything/` | 給 AI agent 的 skill 與指令 |
 | `tests/`、`tools/`、`docs/` | 測試、打包與動畫腳本、文件 |
 
 資料夾可以直接載入使用。要從鎖定版本的套件建立 ZIP，請用 Python 3.11 和 Node.js 20 以上執行 `python tools/build.py`。測試為 `node tests/<名稱>.cjs` 和 `python tests/offline.py`，需要 FFmpeg，後者另需 Playwright。第三方授權見 [NOTICE.md](../NOTICE.md)，更新內容見 [CHANGELOG.md](../CHANGELOG.md)。

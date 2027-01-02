@@ -53,7 +53,7 @@ async function download(url,info,title) {
   await remember(id,info)
   return id
 }
-const fileName=title=>'PointSave - '+title.replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,96).trim()
+const fileName=title=>'Download Anything - '+title.replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,96).trim()
 // Resolves when Chrome has finished the file. Events also arrive on time in a
 // background tab, where timers may run only once a minute.
 function follow(id,progress,signal){
@@ -85,7 +85,7 @@ function follow(id,progress,signal){
 }
 function folderName(date=new Date()){
   const two=n=>String(n).padStart(2,'0')
-  return 'PointSave '+[date.getFullYear(),two(date.getMonth()+1),two(date.getDate())].join('-')+' '+
+  return 'Download Anything '+[date.getFullYear(),two(date.getMonth()+1),two(date.getDate())].join('-')+' '+
     [date.getHours(),date.getMinutes(),date.getSeconds()].map(two).join('')
 }
 // Puts a coming download into a folder, by its address. Chrome lets the most recently

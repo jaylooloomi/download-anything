@@ -72,8 +72,8 @@ server.listen(mode==='--serve'?8123:0,'127.0.0.1',async()=>{
   const ffmpeg=(...args)=>execFileSync('ffmpeg',['-v','error','-y','-framerate',String(FPS),'-i',path.join(folder,'%05d.jpg'),...args])
   const out=path.join(root,'docs/demo')
   fs.mkdirSync(out,{recursive:true})
-  ffmpeg('-c:v','libx264','-preset','slow','-crf','20','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',path.join(out,'pointsave-'+scene+'.mp4'))
+  ffmpeg('-c:v','libx264','-preset','slow','-crf','20','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',path.join(out,scene+'.mp4'))
   // GitHub plays GIFs inside a README, but no MP4 from the repository.
-  ffmpeg('-vf','fps=10,scale=880:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',path.join(out,'pointsave-'+scene+'.gif'))
+  ffmpeg('-vf','fps=10,scale=880:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',path.join(out,scene+'.gif'))
   fs.rmSync(folder,{recursive:true})
 })

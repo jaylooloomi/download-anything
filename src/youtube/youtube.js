@@ -118,7 +118,7 @@ async function inspect(){
       return choose(choices)
     }catch(error){
       if(signal.aborted) return
-      console.warn('PointSave lookup:',error.message)
+      console.warn('Download Anything lookup:',error.message)
       errors.push(error.message)
     }
   }
@@ -161,7 +161,7 @@ async function save(track,handle,advance){
       }catch(error){
         if(signal.aborted) throw error
         advance(-got)
-        console.warn('PointSave range:',offset,error.message)
+        console.warn('Download Anything range:',offset,error.message)
         if(error.name==='QuotaExceededError') throw Error(t('diskFull'))
         if(++failures>5) throw Error(t('gaveUp',error.message))
         await wait(Math.min(1000*2**(failures-1),10000))

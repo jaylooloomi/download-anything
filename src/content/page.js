@@ -51,8 +51,8 @@ globalThis.pointSavePage ||= (()=>{
     const area=v=>v.offsetWidth*v.offsetHeight
     return area(el)>0&&[...document.querySelectorAll('video')].every(v=>area(v)<=area(el))
   }
-  // A short clip in the main player of a page about a much longer video.
-  const advert=el=>el?.tagName==='VIDEO'&&el.duration<=90&&stated()>=el.duration*2&&hero(el)
+  // A short clip in the main player of a page about a much longer video. Ads do not loop, teasers do.
+  const advert=el=>el?.tagName==='VIDEO'&&!el.loop&&el.duration<=90&&stated()>=el.duration*2&&hero(el)
   function mimeExt(value){
     const mime=value.split(';')[0].toLowerCase()
     return ({'audio/mpeg':'mp3','audio/mp4':'m4a','image/jpeg':'jpg','image/svg+xml':'svg',

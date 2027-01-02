@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PointSave｜看得到，就能下載。</title>
+<title>Download Anything｜看得到，就能下載。</title>
 <meta name="description" content="免費的 Chrome 擴充功能。對圖片、影片、音樂按右鍵就能下載，自動分類，還有一隻小黑貓。">
-<meta property="og:title" content="PointSave｜看得到，就能下載。">
+<meta property="og:title" content="Download Anything｜看得到，就能下載。">
 <meta property="og:description" content="Right-click any image, video or song to save it. Free Chrome extension, with a cat.">
 <meta property="og:image" content="https://jaylooloomi.github.io/download-anything/site/cover.png">
 <meta property="og:type" content="website">
@@ -25,7 +25,7 @@ document.documentElement.lang=chosen||(/^zh/i.test(navigator.language)?'zh-Hant'
 <a class="skip" href="#tour"><b class="zh">跳到內容</b><b class="en">Skip to content</b></a>
 
 <header class="top">
-  <a class="brand" href="#top"><img src="site/icon.png" width="32" height="32" alt="">PointSave</a>
+  <a class="brand" href="#top"><img src="site/icon.png" width="32" height="32" alt="">Download Anything</a>
   <nav>
     <a class="wide" href="#play"><span class="zh">試玩</span><span class="en">Try it</span></a>
     <a class="wide" href="#support"><span class="zh">支援內容</span><span class="en">What works</span></a>
@@ -42,7 +42,7 @@ document.documentElement.lang=chosen||(/^zh/i.test(navigator.language)?'zh-Hant'
     <p class="zh">對圖片、影片、音樂按右鍵，存進電腦。免費的 Chrome 擴充功能，附一隻貓。</p>
     <p class="en">Right-click an image, a video or a song and it’s on your computer. A free Chrome extension that comes with a cat.</p>
     <div class="actions">
-      <a class="button" href="https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip"><span class="zh">下載 PointSave</span><span class="en">Download PointSave</span></a>
+      <a class="button" href="https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip"><span class="zh">免費下載</span><span class="en">Download for free</span></a>
       <a class="quiet" href="#tour"><span class="zh">看 46 秒動畫</span><span class="en">Watch the 46-second tour</span></a>
     </div>
     <p class="fine"><span class="zh">電腦版 Chrome 137 以上</span><span class="en">Chrome 137 or later, on a computer</span></p>
@@ -51,8 +51,8 @@ document.documentElement.lang=chosen||(/^zh/i.test(navigator.language)?'zh-Hant'
 
 <section class="tour" id="tour">
   <h2><span class="zh">一隻貓帶你走完</span><span class="en">Let the cat show you</span></h2>
-  <div class="zh"><video controls playsinline preload="none" poster="site/poster.jpg" width="1920" height="1080" src="demo/pointsave-tour.mp4"></video></div>
-  <div class="en"><video controls playsinline preload="none" poster="site/poster-en.jpg" width="1920" height="1080" src="demo/pointsave-tour-en.mp4"></video></div>
+  <div class="zh"><video controls playsinline preload="none" poster="site/poster.jpg" width="1920" height="1080" src="demo/tour.mp4"></video></div>
+  <div class="en"><video controls playsinline preload="none" poster="site/poster-en.jpg" width="1920" height="1080" src="demo/tour-en.mp4"></video></div>
   <p class="en note">The tour has no sound, so you can watch it at work.</p>
   <p class="zh note">動畫沒有聲音，上班也能看。</p>
 </section>
@@ -66,11 +66,11 @@ document.documentElement.lang=chosen||(/^zh/i.test(navigator.language)?'zh-Hant'
   <div class="game">
     <ol class="quests">
       <li data-quest="0"><button type="button"><b class="zh">存下這張照片</b><b class="en">Save this photo</b><span class="zh">對照片按右鍵，選「下載」。觸控裝置點一下就好。</span><span class="en">Right-click it and choose Download. On a touch screen, tap it.</span></button></li>
-      <li data-quest="1"><button type="button"><b class="zh">找回那首歌</b><b class="en">Find that song</b><span class="zh">分頁太多了。按右上角的 PointSave，把歌存下來。</span><span class="en">Too many tabs. Open PointSave at the top right and save the song.</span></button></li>
+      <li data-quest="1"><button type="button"><b class="zh">找回那首歌</b><b class="en">Find that song</b><span class="zh">分頁太多了。按右上角的 Download Anything，把歌存下來。</span><span class="en">Too many tabs. Open Download Anything at the top right and save the song.</span></button></li>
       <li data-quest="2"><button type="button"><b class="zh">挑一個畫質</b><b class="en">Pick a quality</b><span class="zh">選好畫質，按「下載 MP4」。</span><span class="en">Choose one, then press Download MP4.</span></button></li>
     </ol>
     <div class="browser" id="stage">
-      <div class="strip"><span class="tab on" id="tabname"></span><span class="tab"></span><span class="tab"></span><span class="tab"></span><button type="button" id="toolbar" aria-label="PointSave"><img src="site/icon.png" width="26" height="26" alt=""></button></div>
+      <div class="strip"><span class="tab on" id="tabname"></span><span class="tab"></span><span class="tab"></span><span class="tab"></span><button type="button" id="toolbar" aria-label="Download Anything"><img src="site/icon.png" width="26" height="26" alt=""></button></div>
       <div class="page" id="page"></div>
       <point-cat id="helper" pose="sit" aria-hidden="true"></point-cat>
       <p class="result" id="result" aria-live="polite"></p>
@@ -84,8 +84,8 @@ document.documentElement.lang=chosen||(/^zh/i.test(navigator.language)?'zh-Hant'
     <p class="zh">下載的檔案自動分成影片、圖片、音樂和其他。切換到檔案牆，縮圖鋪滿整面，用眼睛找就好。</p>
     <p class="en">Downloads sort themselves into videos, images, music and other. Switch to the file wall and let your eyes do the searching.</p>
   </div>
-  <div class="reel zh"><video controls playsinline preload="none" poster="site/wall-zh.jpg" width="1920" height="1080" src="demo/pointsave-batch.mp4" aria-label="批次下載圖片和影片，再到檔案牆一次看完"></video><p class="note">24 秒看完：批次下載圖片、批次下載影片、打開檔案牆。畫面素材：NASA。</p></div>
-  <div class="reel en"><video controls playsinline preload="none" poster="site/wall-en.jpg" width="1920" height="1080" src="demo/pointsave-batch-en.mp4" aria-label="Save images and videos in batches, then see them on the file wall"></video><p class="note">24 seconds: save all images, save all videos, open the file wall. Pictures: NASA.</p></div>
+  <div class="reel zh"><video controls playsinline preload="none" poster="site/wall-zh.jpg" width="1920" height="1080" src="demo/batch.mp4" aria-label="批次下載圖片和影片，再到檔案牆一次看完"></video><p class="note">24 秒看完：批次下載圖片、批次下載影片、打開檔案牆。畫面素材：NASA。</p></div>
+  <div class="reel en"><video controls playsinline preload="none" poster="site/wall-en.jpg" width="1920" height="1080" src="demo/batch-en.mp4" aria-label="Save images and videos in batches, then see them on the file wall"></video><p class="note">24 seconds: save all images, save all videos, open the file wall. Pictures: NASA.</p></div>
   <div class="filters" role="group" aria-label="Filter">
     <button type="button" data-kind="all" aria-pressed="true"><span class="zh">全部</span><span class="en">All</span></button>
     <button type="button" data-kind="video" aria-pressed="false"><span class="zh">影片</span><span class="en">Videos</span></button>
@@ -130,7 +130,7 @@ document.documentElement.lang=chosen||(/^zh/i.test(navigator.language)?'zh-Hant'
     <li><b><span class="zh">按「載入未封裝項目」</span><span class="en">Click Load unpacked</span></b><span class="zh">選擇裡面有 <code>manifest.json</code> 的資料夾。</span><span class="en">Choose the folder that contains <code>manifest.json</code>.</span></li>
   </ol>
   <div class="actions">
-    <a class="button" href="https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip"><span class="zh">下載 PointSave</span><span class="en">Download PointSave</span></a>
+    <a class="button" href="https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip"><span class="zh">免費下載</span><span class="en">Download for free</span></a>
     <a class="quiet zh" href="https://github.com/jaylooloomi/download-anything/blob/main/docs/README.zh-TW.md#安裝">看圖文教學</a>
     <a class="quiet en" href="https://github.com/jaylooloomi/download-anything#install">See the full guide</a>
   </div>

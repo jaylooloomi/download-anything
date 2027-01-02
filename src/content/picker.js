@@ -92,7 +92,7 @@ globalThis.pointSave = function(src,quick){
   const page=globalThis.pointSavePage
   const titleOf=el=>page.label(el)||page.title()
   const mediaName=el=>/^(VIDEO|AUDIO)$/.test(el?.tagName)?
-    'PointSave - '+titleOf(el).replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,96).trim():'PointSave-'+Date.now()
+    'Download Anything - '+titleOf(el).replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,96).trim():'Download Anything '+Date.now()
   const hls=url=>/\.m3u8(?:[?#]|$)/i.test(url)
   function resources(){
     const links=new Set(performance.getEntriesByType('resource').map(x=>x.name).concat(page.playlists())
@@ -215,7 +215,7 @@ globalThis.pointSave = function(src,quick){
     canvas.getContext('2d').drawImage(el,0,0)
     const png=await new Promise(resolve=>canvas.toBlob(resolve))
     if(!png) throw Error(t('imageFailed'))
-    await local(png,'PointSave-'+Date.now()+'.png',el)
+    await local(png,'Download Anything '+Date.now()+'.png',el)
   }
   // The download center finds the playlist that is as long as this video and offers its sizes.
   async function sendStream(el){
@@ -351,7 +351,7 @@ globalThis.pointSave = function(src,quick){
       await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)))
       const {image,thumb}=await send({rect:area})
       const bytes=Uint8Array.from(atob(image.split(',')[1]),c=>c.charCodeAt(0))
-      await local(new Blob([bytes],{type:'image/png'}),'PointSave-'+Date.now()+'.png',thumb)
+      await local(new Blob([bytes],{type:'image/png'}),'Download Anything '+Date.now()+'.png',thumb)
       done(t('screenshotSent'))
     })
     const button=menu.lastChild
@@ -400,7 +400,7 @@ globalThis.pointSave = function(src,quick){
       const chunks=[]
       recorder.ondataavailable=e=>{if(e.data.size) chunks.push(e.data)}
       recorder.onstop=()=>{
-        if(chunks.length) link(new Blob(chunks,{type:'video/webm'}),'PointSave-'+Date.now()+'.webm',preview(canvas))
+        if(chunks.length) link(new Blob(chunks,{type:'video/webm'}),'Download Anything '+Date.now()+'.webm',preview(canvas))
         close()
       }
       const stop=()=>{if(recorder.state==='recording') recorder.stop()}
