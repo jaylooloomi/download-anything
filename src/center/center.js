@@ -134,17 +134,17 @@ $('#deleteAll').onclick=async()=>{
 }
 function updateRow(row,f){
   const file=f.filename.split(/[\\/]/).pop()
-  const key=[file,f.state,f.paused,f.bytesReceived].join('|')
+  const key=[file,f.state,f.paused,f.canResume,f.bytesReceived].join('|')
   if(row.key===key) return
   row.key=key
   row.name.textContent=row.name.title=file||t('downloading')
   const active=f.state==='in_progress'
   row.node.classList.toggle('active',f.state!=='complete')
-  const state=f.state==='interrupted'?t('interrupted'):active?t(f.paused?'paused':'downloading'):''
+  const state=f.state==='interrupted'?t(f.error==='USER_CANCELED'?'cancelled':'interrupted'):active?t(f.paused?'paused':'downloading'):''
   const total=active&&f.totalBytes>0?' / '+size(f.totalBytes):''
   row.meta.textContent=[state,dates.format(new Date(f.startTime)),size(f.bytesReceived)+total,
     file.match(/\.(\w{1,5})$/)?.[1].toUpperCase(),row.site].filter(Boolean).join(' · ')
-  const mode=[f.state,f.paused].join()
+  const mode=[f.state,f.paused,f.canResume].join()
   if(row.mode===mode) return
   row.mode=mode
   row.actions.replaceChildren()
@@ -165,6 +165,8 @@ function updateRow(row,f){
     sourceButton(row)
     bin(row,t('deleteFile'),()=>askDelete(f.id,file))
   }else{
+    // After a lost connection Chrome can often go on where it stopped.
+    if(f.canResume) button(row.actions,t('resume'),()=>chrome.downloads.resume(f.id))
     sourceButton(row)
     bin(row,t('removeEntry'),()=>forget(f.id))
   }
@@ -316,7 +318,7 @@ for(const view of ['List','Wall']) $('#view'+view).onclick=()=>{
 setView()
 refresh()
 setInterval(refresh,2000)
-chrome.downloads.onChanged.addListener(change=>{if(change.exists||change.state) refresh()})
+chrome.downloads.onChanged.addListener(change=>{if(change.exists||change.state||change.paused||change.filename) refresh()})
 let busy=false
 addEventListener('beforeunload',event=>{if(busy) event.preventDefault()})
 // Downloads a playlist and saves it as MP4, or as TS if MP4 can't hold its codecs.

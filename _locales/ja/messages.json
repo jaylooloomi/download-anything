@@ -192,5 +192,5 @@
   "menuClose": {"message": "メニューを閉じる"},
   "pet": {"message": "ペット"},
   "feedPet": {"message": "魚をあげる"},
-  "petPages": {"message": "すべてのページに表示"}
+  "petPages": {"message": "全ページにペット"}
 }
