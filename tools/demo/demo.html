@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><title>PointSave 教學動畫</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#fdf3e1;font-family:"Segoe UI","Microsoft JhengHei",sans-serif;color:#3b2f2a;overflow:hidden}
+#stage{position:relative;width:960px;height:540px;overflow:hidden;background:#fdf3e1;transform-origin:0 0}
+#stage>*{position:absolute}
+.ground{left:0;right:0;bottom:0;height:60px;background:#e9c893;border-top:5px solid #3b2f2a}
+.card,.menu,.bubble{background:#fffdf8;border:5px solid #3b2f2a}
+.card{border-radius:20px;box-shadow:9px 9px 0 #f2b880}
+h1{font-size:84px;line-height:1.25;white-space:nowrap}h2{font-size:32px;margin-bottom:14px}h3{font-size:29px;font-weight:600;white-space:nowrap}
+.bubble{border-radius:32px;padding:16px 26px;font-size:33px;line-height:1.45;white-space:nowrap;transform-origin:80% 110%}
+.bubble b{color:#c8401f}
+.bubble:after{content:'';position:absolute;right:62px;bottom:-21px;width:26px;height:26px;background:#fffdf8;border:solid #3b2f2a;border-width:0 5px 5px 0;transform:skewY(38deg)}
+.bubble.side:after{right:-20px;bottom:24px;transform:rotate(-45deg) skew(8deg,8deg)}
+.tabs{height:38px;display:flex;gap:9px;align-items:center;padding-left:16px;background:#f6d7ae;border-bottom:4px solid #3b2f2a}
+.tabs i{width:13px;height:13px;border-radius:9px;background:#3b2f2a66}
+.menu{display:flex;gap:13px;align-items:center;font-size:27px;font-weight:600;padding:10px 20px;border-radius:14px;white-space:nowrap;box-shadow:6px 6px 0 #0003;transform-origin:0 0}
+.menu.on{background:#ffd9a0}
+.row{display:flex;gap:16px;align-items:center;height:84px;padding:0 10px;font-size:25px}.row div{flex:1;white-space:nowrap}.row small{display:block;font-size:19px;color:#7a675c}
+.row svg.pic{width:100px;height:58px;border-radius:9px;flex:none}
+.round{width:54px;height:54px;border-radius:50%;background:#ef7d57;color:#fff;display:grid;place-items:center;flex:none}.round.ok{background:#3f9172}
+.tick{width:34px;height:34px;border-radius:9px;border:4px solid #3b2f2a;background:#fff;display:grid;place-items:center;flex:none;overflow:hidden}
+.bar{display:block;height:11px;border-radius:9px;background:#eadcc8;margin-top:9px;overflow:hidden}.bar u{display:block;height:100%;background:#ef7d57}
+.size{display:flex;justify-content:space-between;padding:12px 20px;border-radius:14px;font-size:27px;margin-bottom:9px;border:4px solid #d9c3a5}.size.on{background:#ffd9a0;border-color:#3b2f2a}
+.go{background:#ef7d57;color:#fff;font-weight:700;font-size:25px;padding:8px 24px;border-radius:30px}
+.pill{font-size:33px;font-weight:700;padding:16px 30px;border-radius:18px;border:5px solid #3b2f2a;white-space:nowrap}
+.chip{font-size:31px;padding:9px 25px;border-radius:40px;background:#fffdf8;border:4px solid #3b2f2a;white-space:nowrap}
+.tab{width:190px;height:62px;border-radius:14px;background:#fffdf8;border:5px solid #3b2f2a;padding:12px 16px;font-size:20px;white-space:nowrap}
+.file{width:104px;height:84px;border-radius:14px;background:#fffdf8;border:5px solid #3b2f2a;display:grid;place-items:center;font-weight:800;font-size:25px;color:#c8401f}
+.ring{width:70px;height:70px;border-radius:50%;border:6px solid #c8401f}
+.rope{width:14px;border-radius:8px;background:repeating-linear-gradient(-35deg,#c89b6c 0 10px,#a47449 10px 15px);transform-origin:50% 0}
+.i{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;display:block}
+</style>
+<div id="stage"></div>
+<script>
+// The cat comes from the extension itself, so it always looks the same as in the product.
+Object.defineProperty(document,'hidden',{value:false})
+Object.assign(window.chrome??={},{runtime:{id:'demo'},i18n:{getMessage:()=>''},storage:{local:{get:async()=>({}),set:async()=>{}},onChanged:{addListener(){}}}})
+</script>
+<script src="/src/content/pet.js"></script>
+<script src="demo.js"></script>
+</html>

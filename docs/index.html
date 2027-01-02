@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PointSave｜看得到，就能下載。</title>
+<meta name="description" content="免費的 Chrome 擴充功能。對圖片、影片、音樂按右鍵就能下載，自動分類，還有一隻小黑貓。">
+<meta property="og:title" content="PointSave｜看得到，就能下載。">
+<meta property="og:description" content="Right-click any image, video or song to save it. Free Chrome extension, with a cat.">
+<meta property="og:image" content="https://jaylooloomi.github.io/download-anything/site/cover.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1230">
+<link rel="icon" href="site/icon.png">
+<link rel="preload" href="site/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/site.css">
+<script>
+// The language: what the visitor chose before, or what the browser asks for.
+{let chosen;try{chosen=localStorage.language}catch{}
+document.documentElement.lang=chosen||(/^zh/i.test(navigator.language)?'zh-Hant':'en')}
+</script>
+<script type="module" src="site/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#tour"><b class="zh">跳到內容</b><b class="en">Skip to content</b></a>
+
+<header class="top">
+  <a class="brand" href="#top"><img src="site/icon.png" width="32" height="32" alt="">PointSave</a>
+  <nav>
+    <a class="wide" href="#play"><span class="zh">試玩</span><span class="en">Try it</span></a>
+    <a class="wide" href="#support"><span class="zh">支援內容</span><span class="en">What works</span></a>
+    <a class="wide" href="https://github.com/jaylooloomi/download-anything">GitHub</a>
+    <button id="language" type="button"><span class="zh" lang="en">English</span><span class="en" lang="zh-Hant">中文</span></button>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="sky" aria-hidden="true"><svg id="stars"></svg><div class="moon"></div><div class="cloud"></div><svg id="far"></svg><div class="mist"></div><svg id="near"></svg><div class="ridge"><svg viewBox="0 0 820 180" preserveAspectRatio="none"><path fill="#05081a" d="M0 180 74 61h746v119z"/><path fill="none" stroke="#ffe9a8" stroke-width="2.5" d="M1 178 74 61h746" opacity=".75"/><path stroke="#0f1533" stroke-width="3" d="M60 88h760M43 116h777M26 144h794"/></svg></div><point-cat id="lookout" pose="sit"></point-cat></div>
+  <div class="words">
+    <h1><span class="zh">看得到，<br>就能下載。</span><span class="en">If you can see it, you can save it.</span></h1>
+    <p class="zh">對圖片、影片、音樂按右鍵，存進電腦。免費的 Chrome 擴充功能，附一隻貓。</p>
+    <p class="en">Right-click an image, a video or a song and it’s on your computer. A free Chrome extension that comes with a cat.</p>
+    <div class="actions">
+      <a class="button" href="https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip"><span class="zh">下載 PointSave</span><span class="en">Download PointSave</span></a>
+      <a class="quiet" href="#tour"><span class="zh">看 46 秒動畫</span><span class="en">Watch the 46-second tour</span></a>
+    </div>
+    <p class="fine"><span class="zh">電腦版 Chrome 137 以上</span><span class="en">Chrome 137 or later, on a computer</span></p>
+  </div>
+</section>
+
+<section class="tour" id="tour">
+  <h2><span class="zh">一隻貓帶你走完</span><span class="en">Let the cat show you</span></h2>
+  <video controls playsinline preload="none" poster="site/poster.jpg" width="1920" height="1080" src="demo/pointsave-tour.mp4"></video>
+  <p class="en note">The tour has no sound. Its captions are in Chinese.</p>
+  <p class="zh note">動畫沒有聲音，上班也能看。</p>
+</section>
+
+<section class="play" id="play">
+  <div class="intro">
+    <h2><span class="zh">先別急著裝，試玩三個任務</span><span class="en">Try it before you install</span></h2>
+    <p class="zh">這是模擬畫面，不會真的下載檔案。</p>
+    <p class="en">This is a simulation. Nothing is really downloaded.</p>
+  </div>
+  <div class="game">
+    <ol class="quests">
+      <li data-quest="0"><button type="button"><b class="zh">存下這張照片</b><b class="en">Save this photo</b><span class="zh">對照片按右鍵，選「下載」。觸控裝置點一下就好。</span><span class="en">Right-click it and choose Download. On a touch screen, tap it.</span></button></li>
+      <li data-quest="1"><button type="button"><b class="zh">找回那首歌</b><b class="en">Find that song</b><span class="zh">分頁太多了。按右上角的 PointSave，把歌存下來。</span><span class="en">Too many tabs. Open PointSave at the top right and save the song.</span></button></li>
+      <li data-quest="2"><button type="button"><b class="zh">挑一個畫質</b><b class="en">Pick a quality</b><span class="zh">選好畫質，按「下載 MP4」。</span><span class="en">Choose one, then press Download MP4.</span></button></li>
+    </ol>
+    <div class="browser" id="stage">
+      <div class="strip"><span class="tab on" id="tabname"></span><span class="tab"></span><span class="tab"></span><span class="tab"></span><button type="button" id="toolbar" aria-label="PointSave"><img src="site/icon.png" width="26" height="26" alt=""></button></div>
+      <div class="page" id="page"></div>
+      <point-cat id="helper" pose="sit" aria-hidden="true"></point-cat>
+      <p class="result" id="result" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="wall" id="wall">
+  <div class="intro">
+    <h2><span class="zh">存了三百個檔案，也找得到那一個</span><span class="en">Three hundred files in, you still find the one</span></h2>
+    <p class="zh">下載的檔案自動分成影片、圖片、音樂和其他。切換到檔案牆，縮圖鋪滿整面，用眼睛找就好。</p>
+    <p class="en">Downloads sort themselves into videos, images, music and other. Switch to the file wall and let your eyes do the searching.</p>
+  </div>
+  <div class="filters" role="group" aria-label="Filter">
+    <button type="button" data-kind="all" aria-pressed="true"><span class="zh">全部</span><span class="en">All</span></button>
+    <button type="button" data-kind="video" aria-pressed="false"><span class="zh">影片</span><span class="en">Videos</span></button>
+    <button type="button" data-kind="image" aria-pressed="false"><span class="zh">圖片</span><span class="en">Images</span></button>
+    <button type="button" data-kind="music" aria-pressed="false"><span class="zh">音樂</span><span class="en">Music</span></button>
+    <button type="button" data-kind="other" aria-pressed="false"><span class="zh">其他</span><span class="en">Other</span></button>
+  </div>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<section class="support" id="support">
+  <h2><span class="zh">哪些抓得了</span><span class="en">What works</span></h2>
+  <div class="columns">
+    <dl>
+      <div><dt>YouTube</dt><dd><span class="zh">影片和 Shorts，畫質自己選</span><span class="en">Videos and Shorts, in the quality you pick</span></dd></div>
+      <div><dt><span class="zh">Twitch 剪輯</span><span class="en">Twitch clips</span></dt><dd><span class="zh">直接存成 MP4</span><span class="en">Saved as MP4</span></dd></div>
+      <div><dt>Vimeo</dt><dd><span class="zh">沒有加密的影片</span><span class="en">Videos that aren’t encrypted</span></dd></div>
+      <div><dt><span class="zh">一般網頁影片</span><span class="en">Videos on other sites</span></dt><dd><span class="zh">MP4、WebM，以及未加密的串流</span><span class="en">MP4, WebM and unencrypted streams</span></dd></div>
+      <div><dt><span class="zh">音樂</span><span class="en">Music</span></dt><dd>MP3, M4A</dd></div>
+      <div><dt><span class="zh">圖片</span><span class="en">Images</span></dt><dd><span class="zh">一張，或整頁一起存</span><span class="en">One, or the whole page at once</span></dd></div>
+    </dl>
+    <aside>
+      <h3><span class="zh">抓不了的，先說清楚</span><span class="en">What doesn’t</span></h3>
+      <p class="zh">Netflix 這類有 DRM 保護的影片、加密串流、直播。需要登入的內容也可能失敗。</p>
+      <p class="en">DRM-protected video such as Netflix, encrypted streams and live broadcasts. Content behind a sign-in may fail too.</p>
+      <p class="zh">請只儲存你有權使用的內容。</p>
+      <p class="en">Save only what you have the right to keep.</p>
+      <point-cat pose="sleep" aria-hidden="true"></point-cat>
+    </aside>
+  </div>
+</section>
+
+<section class="install" id="install">
+  <h2><span class="zh">四步裝好</span><span class="en">Installed in four steps</span></h2>
+  <ol>
+    <li><b><span class="zh">下載並解壓縮</span><span class="en">Download and unzip</span></b><span class="zh">把資料夾放在不會刪掉的地方。</span><span class="en">Put the folder somewhere it can stay.</span></li>
+    <li><b><span class="zh">打開擴充功能頁面</span><span class="en">Open the extensions page</span></b><span class="zh">在網址列輸入 <code>chrome://extensions</code></span><span class="en">Type <code>chrome://extensions</code> in the address bar.</span></li>
+    <li><b><span class="zh">開啟「開發人員模式」</span><span class="en">Turn on Developer mode</span></b><span class="zh">開關在頁面右上角。</span><span class="en">The switch is at the top right.</span></li>
+    <li><b><span class="zh">按「載入未封裝項目」</span><span class="en">Click Load unpacked</span></b><span class="zh">選擇裡面有 <code>manifest.json</code> 的資料夾。</span><span class="en">Choose the folder that contains <code>manifest.json</code>.</span></li>
+  </ol>
+  <div class="actions">
+    <a class="button" href="https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip"><span class="zh">下載 PointSave</span><span class="en">Download PointSave</span></a>
+    <a class="quiet zh" href="https://github.com/jaylooloomi/download-anything/blob/main/docs/README.zh-TW.md#安裝">看圖文教學</a>
+    <a class="quiet en" href="https://github.com/jaylooloomi/download-anything#install">See the full guide</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <button type="button" id="feed"><span class="zh">餵牠一條小魚</span><span class="en">Feed the cat</span></button>
+  <div class="floor" id="floor"><point-cat id="resident" pose="sit" aria-hidden="true"></point-cat></div>
+  <div class="ground"><p><span class="zh">檔案都在你的電腦上處理，不會上傳。</span><span class="en">Everything happens on your computer. Nothing is uploaded.</span></p>
+  <p><a href="https://github.com/jaylooloomi/download-anything">GitHub</a> · <a href="https://github.com/jaylooloomi/download-anything/issues"><span class="zh">回報問題</span><span class="en">Report a problem</span></a></p></div>
+</footer>
+
+<div class="descent" aria-hidden="true"><i></i><point-cat id="climber" pose="ropeaway"></point-cat></div>
+</body>
+</html>

@@ -1,187 +1,195 @@
-# PointSave 2.13 · Download Anything
+# PointSave · Download Anything
 
-## 看得到，就能下載。
+**English** · [繁體中文](docs/README.zh-TW.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md)
 
-在 Chrome 裡看到想收藏的圖片或影片，**按右鍵，選「下載」**。不用找原始連結，也不用把網址貼到其他網站。
+## If you can see it, you can save it.
 
-**[下載 PointSave ZIP](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip)** · [安裝教學](#安裝教學) · [右鍵下載](#右鍵下載) · [各分頁影片](#各分頁影片) · [YouTube 畫質](#youtube-畫質) · [下載中心](#下載中心) · [小貓](#小貓)
+Found an image, a video or a song you want to keep? **Right-click it and choose "Download".** No hunting for links, no pasting addresses into other websites.
 
-適用於桌面版 Chrome 137 以上。只需安裝擴充功能，無須另裝 Windows 助手、Python 或 FFmpeg。部分網站會限制下載，請只儲存有權使用的內容。
+**[Download PointSave (ZIP)](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip)** · [Install](#install) · [Right-click](#right-click-to-download) · [All tabs](#videos-in-all-tabs) · [YouTube](#youtube-quality) · [Download center](#download-center) · [The cat](#the-cat)
 
-## 安裝教學
+[![A black cat shows how PointSave works: right-click, all tabs, quality and the download center](docs/demo/pointsave-tour.webp)](docs/demo/pointsave-tour.mp4)
 
-1. **下載並解壓縮** [原始碼 ZIP](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip)。把解壓縮後的 `download-anything-main` 資料夾移到打算長期保留的位置。
-2. **開啟擴充功能頁面**。將 `chrome://extensions/` 貼到 Chrome 網址列，按 Enter。
-3. **載入 PointSave**。開啟右上角的「開發人員模式」，再按左上角的「載入未封裝項目」。選擇打開後就能看到 `manifest.json` 的資料夾。
-4. **確認安裝成功**。看到下圖的「點選下載 PointSave」卡片，且右下角開關已開啟，就表示載入成功。
+Click the animation for the [46-second tour in full quality](docs/demo/pointsave-tour.mp4) (in Chinese).
 
-   ![Chrome 擴充功能頁面，右上方是開發人員模式，左上方是載入未封裝項目，中間是已啟用的 PointSave](docs/images/chrome-install.png)
+## Highlights
 
-5. **釘選並重新整理**。點 Chrome 工具列的拼圖圖示，按 PointSave 旁的圖釘。回到已開啟的網頁，重新整理後就能使用。
+- **Right-click and save.** Images, videos and music on ordinary web pages.
+- **Every tab in one panel.** See what is playing where, and download one or many at once.
+- **Pick your quality.** Video and audio are joined into one MP4 inside Chrome.
+- **Sorted for you.** Downloads are filed under Videos, Images, Music and Other, so you never dig through one long list.
+- **A wall of your files.** Switch to Files and everything you saved fills the screen as thumbnails. Spot the one you need at a glance.
+- **Nothing else to install.** No helper app, no Python, no FFmpeg, no upload to a conversion site.
 
-> **找不到 manifest.json？** 請先解壓縮，再往內開一層確認。要選的是包含 `manifest.json`、`_locales` 和 `vendor` 的整個資料夾。安裝後請保留它，Chrome 會從這裡載入外掛。
+Works in Chrome 137 or later on a computer. Some websites limit downloads. Save only what you have the right to keep.
+
+## Install
+
+1. **Download and unzip** the [ZIP file](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip). Move the `download-anything-main` folder somewhere it can stay.
+2. **Open the extensions page.** Type `chrome://extensions/` in the address bar and press Enter.
+3. **Load PointSave.** Turn on **Developer mode** at the top right, click **Load unpacked**, and choose the folder that contains `manifest.json`.
+4. **Check the card.** PointSave appears, and its switch is on.
+
+   ![The Chrome extensions page with PointSave turned on](docs/images/chrome-install.png)
+
+5. **Pin it and reload.** Click the puzzle icon in the toolbar, pin PointSave, then reload the pages you already had open.
+
+> **Can't find manifest.json?** Unzip the file first, then open the folder one level deeper. Keep the folder after installing, because Chrome loads PointSave from it.
 
 <details>
-<summary>已經裝過舊版，如何更新？</summary>
+<summary>How do I update?</summary>
 
-將新版解壓縮後的檔案覆蓋到原本載入的資料夾，前往 `chrome://extensions/`，按 PointSave 卡片上的圓形箭頭，確認版本號後重新整理網頁。如果改用新資料夾載入，請先停用舊版，避免出現兩份選單。
+Copy the new files over the folder you loaded, open `chrome://extensions/`, click the round arrow on the PointSave card, and reload your pages. If you load a new folder instead, turn the old version off first.
 
 </details>
 
-## 右鍵下載
+## Right-click to download
 
-第一次使用，可以在一般網頁找張圖片試試。對著圖片按右鍵，點 **「下載（.jpg）」** 就能存檔。影片和音訊也能這樣操作，不必先開啟選擇器。按鈕會依來源顯示副檔名，無法判斷格式時只顯示「下載」。
+Right-click an image and choose **Download (.jpg)**. Videos and audio work the same way. The button shows the file type when it is known.
 
-![在 NASA 的地出照片上按右鍵，PointSave 顯示下載 JPG 按鈕](docs/images/right-click.png)
+![Right-clicking a NASA photo shows the PointSave download button](docs/images/right-click.png)
 
-- **沒有出現下載按鈕？** 按 `Alt + Shift + S`，或點 PointSave 面板下方的「選擇器」。將滑鼠移到目標上，看到綠框後點一下。
-- **想用原本的右鍵選單？** 按住 Shift 再按右鍵。按 Esc 可關閉選單或退出選擇器。
+- **No download button?** Press `Alt + Shift + S`, or click **Picker** in the panel. Point at what you want until it has a green frame, then click it.
+- **Want Chrome's own menu?** Hold Shift while you right-click. Press Esc to close the PointSave menu.
 
-## 各分頁影片
+## Videos in all tabs
 
-開了好幾個分頁，忘了影片在哪裡？點工具列上的 **PointSave**，從縮圖和標題找到影片，按右側的 **「下載」**。點縮圖或片名可以切回原分頁，左下方的播放鍵可以播放或暫停。
+Click **PointSave** in the toolbar. Find the video by its thumbnail and title, then press the button on the right. Click the thumbnail to go to its tab.
 
-![PointSave 面板列出兩個分頁的影片，每支影片右側都有下載按鈕](docs/images/popup.png)
+![The PointSave panel lists videos from two tabs](docs/images/popup.png)
 
-15 秒以內的影片常是廣告或預覽片段，會收在最下面的「可能是廣告」，點一下就能展開下載。
+Videos of 15 seconds or less are often ads or previews, so they are folded under **Likely ads**. If a video is missing, play it for a few seconds and open the panel again. Sleeping tabs, restricted pages and some embedded players may not be listed.
 
-面板開啟時每 2.5 秒更新一次。若找不到影片，先切回原分頁播放幾秒，再打開面板。休眠分頁、受限網頁和部分嵌入式播放器可能不會列出。
+### Download several at once
 
-### 批次下載影片
+1. Click **Select** at the bottom right, then tick the videos or click **Select all**.
+2. Set **Max quality** if there are YouTube or streaming videos, then click **Download**.
+3. Keep the download center open while it works. You can retry anything that did not finish.
 
-1. 在面板右下方按 **「選取」**，勾選影片或按「全選」。「可能是廣告」裡的短片不會被全選。
-2. 有 YouTube 或串流影片時可以選畫質上限，再按 **「下載 N 部」**。
-3. 下載中心會顯示每部影片的進度，請保持該分頁開啟。沒有完成的項目可以重試。
+Each batch gets its own folder inside Downloads. If another extension controls where files go, they are saved directly in Downloads and PointSave tells you.
 
-每一批會存進「下載」裡的新資料夾，例如 `PointSave 2027-01-02 044040`。批次存圖也一樣。如果電腦上有其他擴充功能控制下載位置，檔案會改存在「下載」資料夾，PointSave 會顯示提示。
+### Music
 
-### 下載音樂
+Play the song, open the panel and press the button. Streamed music is saved as M4A, and MP3 files stay MP3. Encrypted or DRM-protected music is not supported.
 
-先在網頁播放音樂，再打開面板，按 **「下載」**。串流音樂會存成 M4A，原本就是 MP3 的會保留 MP3。加密或有 DRM 保護的音樂不支援。請只下載您有權儲存的內容。
+## YouTube quality
 
-## YouTube 畫質
+1. Open a video or Short, then download it from the panel or by right-clicking.
+2. Check the title, choose a quality, and click **Download MP4**.
 
-1. 開啟 YouTube 影片或 Shorts，從 PointSave 面板按「下載」，也可以在影片上按右鍵選「下載（.mp4）」。
-2. 在新分頁核對片名，依畫質和預估大小選一項。**往下捲動，按「下載 MP4」**。
+   ![Choosing 1080p, with the estimated file size on the right](docs/images/b-quality.png)
 
-   ![選擇影片畫質頁面，示範選取 1080p，右側顯示預估檔案大小](docs/images/b-quality.png)
-
-3. **保持下載分頁開啟**，可以切到其他分頁。PointSave 會在 Chrome 內合併影像和聲音。看到「MP4 已儲存」後，按「顯示檔案」即可找到影片。
+3. Keep that tab open until it says the MP4 is saved. You can use other tabs meanwhile.
 
 <details>
-<summary>查看下載完成畫面與畫質、空間限制</summary>
+<summary>Limits and details</summary>
 
-![另一個選擇 720p 的下載範例，完成後顯示 MP4 已儲存與顯示檔案按鈕](docs/images/b-720p-saved.png)
-
-- 外掛先向 YouTube 播放器 API 查詢畫質，失敗時自動改用內建的 yt-dlp 再查一次，約需 10 秒。不使用第三方下載服務。
-- 1080p 以下優先使用 H.264，更高畫質使用 AV1。清單會標示 AV1，可用 Chrome 或 VLC 播放。影音合併時不重新編碼。
-- 下載期間請預留約為檔案大小兩倍的磁碟空間。影音先寫入 Chrome 的私有磁碟空間，暫存檔會在完成、取消或下次下載時刪除。連線中斷或來源網址被拒時會自動重試並接續。
-- 需要登入、有年齡限制、兒童專屬、直播、加密或 DRM 的影片可能沒有可用畫質。
+- Up to 1080p, H.264 is preferred. Higher qualities use AV1, which plays in Chrome and VLC. Nothing is re-encoded.
+- Keep about twice the file size free on your disk while downloading.
+- If the first lookup fails, the built-in yt-dlp tries again, which takes about 10 seconds.
+- Videos that need sign-in, have an age limit, are made for kids, are live, or are encrypted may not be available.
 
 </details>
 
-## 下載中心
+## Download center
 
-點 PointSave 面板下方的 **「下載中心」**，可以查看進度、暫停、繼續或取消下載。連線中斷的下載如果能續傳，也可以按「繼續」接著下載。完成後按 **「開啟」** 圖示或點預覽圖，會用電腦預設的程式開啟檔案。按資料夾圖示 **「顯示檔案」** 會開啟檔案所在的資料夾。滑鼠移到圖示上會顯示名稱。沒有副檔名的舊檔案只能顯示所在資料夾。
+Open **Download center** from the panel to see progress and to pause, resume or cancel. If the connection drops and the server allows it, **Resume** continues where it stopped.
 
-![下載中心按時間列出縮圖、檔名、大小、格式、來源網站和顯示檔案按鈕](docs/images/center-2.9.0.png)
+![The download center lists files with thumbnail, name, size, type and source](docs/images/center-2.9.0.png)
 
-### 縮圖檢視
+### Find files fast
 
-按下載中心右上角的 **「檔案」**，會用整面縮圖顯示下載的檔案。點縮圖可以開啟，滑鼠移上去會顯示檔名和開啟、顯示檔案、刪除按鈕。拖動右上方的拉桿可以調整縮圖大小，縮小後一次能看到更多。按「清單」可以切換回來，下次開啟會沿用上次的選擇。
+- **Sorted by type.** The menu on the left shows All, Videos, Images, Music or Other.
+- **Files view.** Click **Files** at the top right for a wall of thumbnails. Drag the slider to make them smaller and see more at once.
+- **Search.** Type part of a file name at the top.
 
-![縮圖檢視](docs/images/wall.png)
+![Files view: a wall of thumbnails](docs/images/wall.png)
 
-### 清單內容
+### File actions
 
-下載中心從 Chrome 最近 200 筆下載中列出 PointSave 項目，先顯示 10 筆，往下捲動會載入更多。已刪除或移走的檔案不會顯示。左側的選單預設收合成圖示，按標題左邊的側欄圖示可以展開。選單可以依影片、圖片、音樂、其他篩選，上方可以搜尋檔名。按連結圖示可以開啟來源網頁；2.7 以前的下載沒有存網頁網址，只會開啟該網站首頁，YouTube 影片則會開啟原影片。按垃圾桶圖示可以刪除檔案，確認後會從電腦永久刪除，不會移到資源回收筒。按「全部刪除」會刪除目前篩選與搜尋結果的所有檔案，進行中的下載和無法刪除的檔案會保留。從 2.2.1 起，Blob 和錄影檔也會列在這裡。若要找舊版儲存的 Blob 或錄影檔，請在網址列輸入 `chrome://downloads/` 查看。
+Each file has buttons to open it, show it in its folder, open the page it came from, or delete it. **Deleting is permanent**: the file leaves your computer without going to the recycle bin. **Delete all** removes every file in the current filter and search.
 
-## 小貓
+The list covers PointSave files among Chrome's last 200 downloads. Files you have moved or deleted are left out.
 
-一隻小黑貓會陪您逛網頁。牠住在下載中心，也會出現在一般網頁的底部。
+## The cat
 
-![小貓的四種動作：走來走去、爬繩子、吃小魚、打瞌睡](docs/images/cat.png)
+A small black cat keeps you company. It lives in the download center and walks along the bottom of web pages.
 
-- **自己散步**　牠會走動、坐下、打瞌睡，也會走到畫面兩側爬繩子，再滑下來。
-- **餵小魚**　點一下小貓，旁邊會掉下一條小魚，牠會走過去吃掉。
-- **不擋畫面**　框選截圖和錄影時，小貓會自動躲開。系統設定為減少動態效果時，牠會坐著不動。
+![The cat walks, climbs a rope, eats a fish and naps](docs/images/cat.png)
 
-想關掉牠，請打開下載中心，左側選單下方有兩個開關：
+- **It has its own life.** It walks, sits, naps, climbs ropes at the sides of the page and slides down again.
+- **Feed it.** Click the cat and a fish drops down. It walks over and eats it.
+- **It stays out of the way.** It hides during screenshots and recording, and sits still if your system asks for less motion.
 
-| 圖示 | 開關 | 作用 |
+Two switches at the bottom left of the download center control it:
+
+| Icon | Switch | What it does |
 |---|---|---|
-| 腳印 | 小寵物 | 顯示或關閉小貓 |
-| 地球 | 寵物常駐網頁 | 關閉後，小貓只留在下載中心 |
+| Paw | Pet | Shows or hides the cat |
+| Globe | Pet on all pages | When off, the cat stays in the download center |
 
-## 更多操作
+## More tools
 
-按 `Alt + Shift + S` 開啟選擇器，或從 PointSave 面板點「選擇器」。
+Press `Alt + Shift + S`, or click **Picker** in the panel.
 
-| 想做什麼 | 怎麼操作 |
-| --- | --- |
-| 一次儲存整頁圖片 | 點「批次存圖」。外掛會下載本頁 `img` 元素的目前來源，排除重複網址。 |
-| 下載串流影片 | 先播放影片，對影片按右鍵選「下載（.mp4）」，再選畫質。也可在 M3U8 連結上按右鍵選「下載（.mp4）」。 |
-| 擷取部分畫面 | 按住滑鼠左鍵拖曳框選範圍，放開後點「下載（.png）」。 |
-| 錄下接下來的片段 | 點「錄影」，點選或框選區域，分享**目前分頁**。按 Esc 或停止分享即可儲存 WebM。 |
-
-<details>
-<summary>串流、Blob 和錄影有哪些限制？</summary>
-
-- **預覽片段**　影片網站首頁的縮圖常是幾秒的預覽片段，直接下載只會存到片段。請先進入影片頁播放，再下載。
-- **來源與 Blob**　「媒體」會掃描頁面元素與瀏覽器保留的資源紀錄，可能包含廣告或其他影片。一般 Blob 可直接儲存，較大的檔案要先準備幾秒，期間請保持網頁開啟。影片 Blob 無法讀取時，會依片長找出正片的串流，開啟新分頁供您選畫質；無法確認時才會列出來源讓您選。正在播放片頭廣告時，會改選明顯更長的正片，找不到正片就請您等廣告結束。失效的圖片 Blob 會嘗試讀取來源或轉存 PNG。跨框架、已釋放或未保留的來源可能找不到。
-- **影片面板**　串流影片按「下載」會直接進入畫質選擇。「來源」在原分頁列出候選連結。「錄製」會切回原分頁，確認後才開始錄影。「前往」可回到無法直接操作的播放器。
-- **HLS**　多種畫質會開啟新分頁供選擇，單一畫質自動合併。保持分頁開啟直到完成。未加密隨選影片會在 Chrome 內直接存成 MP4，不重新編碼。少數 MP4 無法容納的編碼會保留為 TS，可用 VLC 播放。合併使用記憶體，總量上限 1 GiB。影像和聲音分開的串流會自動合併。直播、加密或 DRM、時間軸中斷及部分需登入的串流不支援。
-- **錄影**　僅適用於支援螢幕分享的安全頁面。錄影只包含開始錄製後的內容，分享音訊會包含整個分頁的聲音。錄製期間請保持分頁可見，避免縮放、捲動或調整視窗大小。錄影暫存於記憶體，適合短片。
-
-</details>
-
-## 語言
-
-介面支援繁體中文、简体中文、English、日本語、한국어，依 Chrome 的顯示語言自動切換。其他語言顯示英文。
-
-## 權限與隱私
-
-HTTP/HTTPS 網站權限用於跨來源串流和媒體操作。一般 HTTP 與 HTTPS 頁面及其子框架會載入右鍵事件監聽器。面板開啟期間會查詢各分頁影片、檢查 Blob 是否可讀、載入網站提供的縮圖或在本機擷取影片預覽。關閉面板即停止輪詢，不會將分頁清單寫入儲存空間。選取媒體時可能讀取播放清單或檔案標頭。offscreen 權限用於在背景儲存只存在網頁裡的 Blob 檔案。declarativeNetRequest 權限只修改外掛自己發出的請求，不影響網頁：移除 YouTube 請求的 Origin 標頭，以及下載串流時向影音伺服器標明影片所在的網站（只含網域）。下載管理使用 Chrome downloads 權限，播放清單網址暫存於工作階段。下載中心的預覽小圖、來源網站名稱與來源網頁網址存在本機，最多 200 筆。無痕視窗的網頁網址不會儲存。沒有預覽小圖的舊紀錄會向原下載網址讀取圖片或影片畫面。截圖和影音合併在本機處理，沒有上傳服務。僅儲存有權使用的內容。
-
-## 驗證範圍
-
-PointSave 2.1.0 於 2027 年 1 月 2 日在 Windows 11 的 Google Chrome 159.0.8154.113 正式版以未封裝方式載入，未登入 YouTube，從外掛介面實際下載下列影片。
-
-| 影片 | 畫質 | 檔案大小 | 下載片長 | 耗時 |
-|---|---|---|---|---|
-| qNZjfDzFfjY | 720p H.264 + AAC | 1.73 GiB | 8271.2 秒 | 152 秒 |
-| y8iD9BsZ4f8 | 1080p H.264 + AAC | 28.9 MiB | 542.9 秒 | 6 秒 |
-| y8iD9BsZ4f8 | 2160p AV1 + AAC | 64.3 MiB | 542.9 秒 | 23 秒（期間注入 403 與斷線） |
-| y8iD9BsZ4f8 | 360p，經 yt-dlp 備援 | 11.3 MiB | 542.9 秒 | 3 秒 |
-
-2.2.0 再次從兩支影片下載成功，並補測錄影、截圖、批次存圖及五種語言的介面。以上檔案均經 FFmpeg 完整解碼且沒有錯誤。2.13.0 在真實網站重測下載，結果見下表與 [網站相容性報告](docs/site-compatibility.md)。完整紀錄見 [2.13.3 驗證報告](docs/verification-2.13.3.md)、[2.13.2 驗證報告](docs/verification-2.13.2.md)、[2.13.1 驗證報告](docs/verification-2.13.1.md)、[2.13.0 驗證報告](docs/verification-2.13.0.md)、[2.6.0 驗證報告](docs/verification-2.6.0.md)、[2.5.0 驗證報告](docs/verification-2.5.0.md)、[2.4.0 驗證報告](docs/verification-2.4.0.md)、[2.3.0 驗證報告](docs/verification-2.3.0.md)、[2.2.0 驗證報告](docs/verification-2.2.0.md) 與 [2.1.0 驗證報告](docs/verification-2.1.0.md)。
-
-### 網站支援情形
-
-| 網站 | 狀態 | 說明 |
-|---|---|---|
-| YouTube | ✅ | 可選畫質，自動合併影音 |
-| Twitch 剪輯 | ✅ | 直接儲存 MP4 |
-| XVideos、XNXX | ✅ | 可選畫質 |
-| xHamster | ✅ | 可選畫質，片頭廣告期間會改選正片 |
-| Vimeo | 🟡 | 未加密影片可下載，有 DRM 的不支援 |
-| Niconico | 🔴 | 測試的影片使用加密串流 |
-| Pornhub | ✅ | 儲存播放器目前的畫質 |
-
-以上只代表測試過的影片，網站改版後結果可能不同。
-
-## 開發與離線測試
-
-| 位置 | 內容 |
+| To do this | Do this |
 |---|---|
-| `manifest.json`、`_locales/` | 擴充功能設定與五種語言，Chrome 規定放在根目錄 |
-| `src/background/` | 背景程式、Blob 儲存 |
-| `src/content/` | 在網頁裡執行：右鍵選單、選擇器、小貓 |
-| `src/popup/`、`src/center/`、`src/youtube/` | 面板、下載中心、YouTube 下載頁 |
-| `src/shared/` | 共用的程式與樣式 |
-| `icons/`、`vendor/`、`licenses/` | 圖示、內建的第三方程式與授權 |
-| `tests/`、`tools/`、`docs/` | 測試、打包腳本、文件 |
+| Save all images on a page | Click **Save images** |
+| Save a streaming video | Play it, right-click it, choose **Download (.mp4)**, then pick a quality |
+| Take a screenshot of an area | Drag over the area, then click **Download (.png)** |
+| Record what plays next | Click **Record**, pick an area and share the **current tab**. Press Esc to save a WebM |
 
-使用 Python 3.11 以上和 Node.js 20 以上執行 `python tools/build.py`，從鎖定版本的 npm 和 PyPI 建立安裝 ZIP。已附上 vendor 目錄的版本可直接載入，不需執行建置。第三方授權與來源列於 [NOTICE.md](NOTICE.md)。
+<details>
+<summary>Limits of streams, blobs and recording</summary>
 
-測試需要 FFmpeg 與 ffprobe。執行 `node tests/startup.cjs`（畫質查詢）與 `node tests/remux.cjs`（影音合併）與 `node tests/locales.cjs`（翻譯完整性）與 `node tests/convert.cjs`（HLS 轉 MP4）與 `node tests/hls.cjs`（影音分離串流）與 `node tests/blob.cjs`（Blob 儲存）。另安裝 Python Playwright 與 Chrome 後，可執行 `python tests/offline.py`。測試在暫存資料夾將網路請求導向本機樣本，不連線到 YouTube，不修改發布程式。
+- **Previews.** Thumbnails on video sites are often short clips. Open the video's own page first.
+- **Streams (HLS).** Unencrypted videos are saved as MP4 without re-encoding, up to 1 GiB in total. Live, encrypted and DRM-protected streams are not supported. A few formats are kept as TS, which VLC plays.
+- **Blobs.** Large files take a few seconds to prepare, so keep the page open. During an ad, PointSave looks for the longer main video.
+- **Recording.** It contains only what plays after you start, with the sound of the whole tab. Keep the tab visible. It suits short clips.
+
+</details>
+
+## Supported websites
+
+| Website | Status | Notes |
+|---|---|---|
+| YouTube | ✅ | Choice of quality |
+| Twitch clips | ✅ | Saved as MP4 |
+| XVideos, XNXX, xHamster | ✅ | Choice of quality |
+| Pornhub | ✅ | Saves the quality the player is using |
+| Vimeo | 🟡 | Unencrypted videos only |
+| Niconico | 🔴 | The tested video was encrypted |
+
+This covers the videos we tested. Websites change, so results can too. See the [compatibility report](docs/site-compatibility.md) and the latest [test report](docs/verification-2.13.3.md) (in Chinese).
+
+## Languages
+
+The extension speaks English, 繁體中文, 简体中文, 日本語 and 한국어. It follows Chrome's language and uses English for all others.
+
+## Privacy
+
+Everything happens on your computer. PointSave has no server and uploads nothing.
+
+<details>
+<summary>What the permissions are for</summary>
+
+- **Access to websites**: to show the download menu and find media. Tabs are checked only while the panel is open.
+- **Downloads**: to save, pause, resume, open and delete files.
+- **Offscreen**: to save files that exist only inside a web page.
+- **Network rules**: to adjust only PointSave's own requests, such as naming the website a stream belongs to.
+- **Storage**: small previews, the source site and the page address of up to 200 downloads stay on your computer. Page addresses from incognito windows are not kept.
+
+</details>
+
+## For developers
+
+| Path | Contents |
+|---|---|
+| `manifest.json`, `_locales/` | Settings and five languages |
+| `src/background/` | Service worker and blob saving |
+| `src/content/` | Right-click menu, picker and cat |
+| `src/popup/`, `src/center/`, `src/youtube/` | Panel, download center, YouTube page |
+| `src/shared/` | Shared code and styles |
+| `tests/`, `tools/`, `docs/` | Tests, build and demo scripts, documents |
+
+The folder runs as it is. To build a ZIP from pinned packages, run `python tools/build.py` with Python 3.11 and Node.js 20 or later. Tests are `node tests/<name>.cjs` and `python tests/offline.py`. They need FFmpeg, and the last one needs Playwright. Third-party licenses are in [NOTICE.md](NOTICE.md), changes in [CHANGELOG.md](CHANGELOG.md).
