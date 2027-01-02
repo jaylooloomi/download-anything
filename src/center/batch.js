@@ -64,7 +64,7 @@ function batchYouTube(job,max,signal){
   return new Promise((resolve,reject)=>{
     const frame=document.createElement('iframe')
     frame.hidden=true
-    frame.src='youtube.html?max='+max+'#'+job.item.youtube
+    frame.src='/src/youtube/youtube.html?max='+max+'#'+job.item.youtube
     let observer
     const stop=()=>frame.contentDocument?.querySelector('#cancel')?.click()
     const finish=(settle,value)=>{

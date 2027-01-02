@@ -126,7 +126,7 @@
 
 ## 權限與隱私
 
-HTTP/HTTPS 網站權限用於跨來源串流和媒體操作。一般 HTTP 與 HTTPS 頁面及其子框架會載入右鍵事件監聽器。面板開啟期間會查詢各分頁影片、檢查 Blob 是否可讀、載入網站提供的縮圖或在本機擷取影片預覽。關閉面板即停止輪詢，不會將分頁清單寫入儲存空間。選取媒體時可能讀取播放清單或檔案標頭。offscreen 權限用於在背景儲存只存在網頁裡的 Blob 檔案。declarativeNetRequest 權限只用來移除外掛自己對 YouTube 請求的 Origin 標頭，不影響網頁。下載管理使用 Chrome downloads 權限，播放清單網址暫存於工作階段。下載中心的預覽小圖、來源網站名稱與來源網頁網址存在本機，最多 200 筆。無痕視窗的網頁網址不會儲存。沒有預覽小圖的舊紀錄會向原下載網址讀取圖片或影片畫面。截圖和影音合併在本機處理，沒有上傳服務。僅儲存有權使用的內容。
+HTTP/HTTPS 網站權限用於跨來源串流和媒體操作。一般 HTTP 與 HTTPS 頁面及其子框架會載入右鍵事件監聽器。面板開啟期間會查詢各分頁影片、檢查 Blob 是否可讀、載入網站提供的縮圖或在本機擷取影片預覽。關閉面板即停止輪詢，不會將分頁清單寫入儲存空間。選取媒體時可能讀取播放清單或檔案標頭。offscreen 權限用於在背景儲存只存在網頁裡的 Blob 檔案。declarativeNetRequest 權限只修改外掛自己發出的請求，不影響網頁：移除 YouTube 請求的 Origin 標頭，以及下載串流時向影音伺服器標明影片所在的網站（只含網域）。下載管理使用 Chrome downloads 權限，播放清單網址暫存於工作階段。下載中心的預覽小圖、來源網站名稱與來源網頁網址存在本機，最多 200 筆。無痕視窗的網頁網址不會儲存。沒有預覽小圖的舊紀錄會向原下載網址讀取圖片或影片畫面。截圖和影音合併在本機處理，沒有上傳服務。僅儲存有權使用的內容。
 
 ## 驗證範圍
 
@@ -139,7 +139,7 @@ PointSave 2.1.0 於 2027 年 1 月 2 日在 Windows 11 的 Google Chrome 159.0.8
 | y8iD9BsZ4f8 | 2160p AV1 + AAC | 64.3 MiB | 542.9 秒 | 23 秒（期間注入 403 與斷線） |
 | y8iD9BsZ4f8 | 360p，經 yt-dlp 備援 | 11.3 MiB | 542.9 秒 | 3 秒 |
 
-2.2.0 再次從兩支影片下載成功，並補測錄影、截圖、批次存圖及五種語言的介面。以上檔案均經 FFmpeg 完整解碼且沒有錯誤。2.13.0 在真實網站重測下載，結果見下表與 [網站相容性報告](docs/site-compatibility.md)。完整紀錄見 [2.13.1 驗證報告](docs/verification-2.13.1.md)、[2.13.0 驗證報告](docs/verification-2.13.0.md)、[2.6.0 驗證報告](docs/verification-2.6.0.md)、[2.5.0 驗證報告](docs/verification-2.5.0.md)、[2.4.0 驗證報告](docs/verification-2.4.0.md)、[2.3.0 驗證報告](docs/verification-2.3.0.md)、[2.2.0 驗證報告](docs/verification-2.2.0.md) 與 [2.1.0 驗證報告](docs/verification-2.1.0.md)。
+2.2.0 再次從兩支影片下載成功，並補測錄影、截圖、批次存圖及五種語言的介面。以上檔案均經 FFmpeg 完整解碼且沒有錯誤。2.13.0 在真實網站重測下載，結果見下表與 [網站相容性報告](docs/site-compatibility.md)。完整紀錄見 [2.13.2 驗證報告](docs/verification-2.13.2.md)、[2.13.1 驗證報告](docs/verification-2.13.1.md)、[2.13.0 驗證報告](docs/verification-2.13.0.md)、[2.6.0 驗證報告](docs/verification-2.6.0.md)、[2.5.0 驗證報告](docs/verification-2.5.0.md)、[2.4.0 驗證報告](docs/verification-2.4.0.md)、[2.3.0 驗證報告](docs/verification-2.3.0.md)、[2.2.0 驗證報告](docs/verification-2.2.0.md) 與 [2.1.0 驗證報告](docs/verification-2.1.0.md)。
 
 ### 網站支援情形
 
@@ -148,15 +148,25 @@ PointSave 2.1.0 於 2027 年 1 月 2 日在 Windows 11 的 Google Chrome 159.0.8
 | YouTube | ✅ | 可選畫質，自動合併影音 |
 | Twitch 剪輯 | ✅ | 直接儲存 MP4 |
 | XVideos、XNXX | ✅ | 可選畫質 |
-| xHamster | 🟡 | 片頭廣告期間可選正片畫質；播放正片時尚未用 2.13 重測 |
+| xHamster | ✅ | 可選畫質，片頭廣告期間會改選正片 |
 | Vimeo | 🟡 | 未加密影片可下載，有 DRM 的不支援 |
 | Niconico | 🔴 | 測試的影片使用加密串流 |
-| Pornhub | ⚪ | 尚未驗證 |
+| Pornhub | ✅ | 儲存播放器目前的畫質 |
 
 以上只代表測試過的影片，網站改版後結果可能不同。
 
 ## 開發與離線測試
 
-使用 Python 3.11 以上和 Node.js 20 以上執行 `python build.py`，從鎖定版本的 npm 和 PyPI 建立安裝 ZIP。已附上 vendor 目錄的版本可直接載入，不需執行建置。第三方授權與來源列於 [NOTICE.md](NOTICE.md)。
+| 位置 | 內容 |
+|---|---|
+| `manifest.json`、`_locales/` | 擴充功能設定與五種語言，Chrome 規定放在根目錄 |
+| `src/background/` | 背景程式、Blob 儲存 |
+| `src/content/` | 在網頁裡執行：右鍵選單、選擇器、小貓 |
+| `src/popup/`、`src/center/`、`src/youtube/` | 面板、下載中心、YouTube 下載頁 |
+| `src/shared/` | 共用的程式與樣式 |
+| `icons/`、`vendor/`、`licenses/` | 圖示、內建的第三方程式與授權 |
+| `tests/`、`tools/`、`docs/` | 測試、打包腳本、文件 |
+
+使用 Python 3.11 以上和 Node.js 20 以上執行 `python tools/build.py`，從鎖定版本的 npm 和 PyPI 建立安裝 ZIP。已附上 vendor 目錄的版本可直接載入，不需執行建置。第三方授權與來源列於 [NOTICE.md](NOTICE.md)。
 
 測試需要 FFmpeg 與 ffprobe。執行 `node tests/startup.cjs`（畫質查詢）與 `node tests/remux.cjs`（影音合併）與 `node tests/locales.cjs`（翻譯完整性）與 `node tests/convert.cjs`（HLS 轉 MP4）與 `node tests/hls.cjs`（影音分離串流）與 `node tests/blob.cjs`（Blob 儲存）。另安裝 Python Playwright 與 Chrome 後，可執行 `python tests/offline.py`。測試在暫存資料夾將網路請求導向本機樣本，不連線到 YouTube，不修改發布程式。

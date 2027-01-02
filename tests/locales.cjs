@@ -15,7 +15,9 @@ for(const [lang,messages] of Object.entries(all)){
   }
   assert.ok(messages.appName.message.length<=75&&messages.appDescription.message.length<=132,lang)
 }
-for(const file of readdirSync(root).filter(f=>/\.(js|html)$|^manifest/.test(f))){
+const sources=readdirSync(path.join(root,'src'),{recursive:true}).filter(f=>/\.(js|html)$/.test(f)).map(f=>'src/'+f)
+assert.ok(sources.length>20)
+for(const file of ['manifest.json',...sources]){
   const source=read(file)
   for(const [,key] of source.matchAll(/\bt\('(\w+)'|data-i18n(?:-[\w-]+)?="(\w+)"|__MSG_(\w+)__/g).map(m=>[0,m[1]||m[2]||m[3]])) assert.ok(all.en[key],file+' '+key)
   assert.doesNotMatch(source,/[\u4e00-\u9fff]/,file+' has untranslated text')

@@ -31,8 +31,8 @@ class FileReader{
 const urls={createObjectURL:blob=>{const url='blob:test/'+blobs.size;blobs.set(url,blob);return url},revokeObjectURL:url=>log.push({revoked:url})}
 const document={createElement:()=>({click(){log.push({saved:this.href,name:this.download})}})}
 const scope={}
-new Function('globalThis','chrome','FileReader','PerformanceObserver',read('page.js'))(scope,chrome,FileReader,class{observe(){}})
-new Function('chrome','URL','document','close','setTimeout',read('keep.js'))(chrome,urls,document,()=>closed++,f=>f())
+new Function('globalThis','chrome','FileReader','PerformanceObserver',read('src/content/page.js'))(scope,chrome,FileReader,class{observe(){}})
+new Function('chrome','URL','document','close','setTimeout',read('src/background/keep.js'))(chrome,urls,document,()=>closed++,f=>f())
 ;(async()=>{
   const {keep}=scope.pointSavePage
   const bytes=Buffer.alloc((8<<20)*2+12345,0)

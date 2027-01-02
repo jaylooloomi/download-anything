@@ -41,14 +41,13 @@ class Fixture(SimpleHTTPRequestHandler):
         self.do_GET()
 
 def prepare(folder):
-    for name in ['youtube.html','chrome.css','pages.css','youtube.css','48.png','extract.py','innertube.js','remux.js','i18n.js','history.js','storage.js']:
-        shutil.copy(root/name,folder)
+    shutil.copytree(root/'src',folder/'src')
     shutil.copytree(root/'vendor',folder/'vendor')
     # Redirect only the two network boundaries inside the temporary test copy.
-    s=(root/'extract.js').read_text(encoding='utf-8').replace('xhr.open(method,u.href,false)',"""xhr.open(method,u.pathname==='/watch'?'watch.html':'player.json',false)""")
-    (folder/'extract.js').write_text(s,encoding='utf-8')
-    s=(root/'youtube.js').read_text(encoding='utf-8').replace('fetch(track.url,','fetch(new URL(track.url).pathname,')
-    (folder/'youtube.js').write_text(s,encoding='utf-8')
+    s=(root/'src/youtube/extract.js').read_text(encoding='utf-8').replace('xhr.open(method,u.href,false)',"""xhr.open(method,u.pathname==='/watch'?'/watch.html':'/player.json',false)""")
+    (folder/'src/youtube/extract.js').write_text(s,encoding='utf-8')
+    s=(root/'src/youtube/youtube.js').read_text(encoding='utf-8').replace('fetch(track.url,','fetch(new URL(track.url).pathname,')
+    (folder/'src/youtube/youtube.js').write_text(s,encoding='utf-8')
     fragmented=['-movflags','+frag_keyframe+empty_moov+default_base_moof']
     tracks=[]
     for itag,h in ((134,360),(136,720)):
@@ -88,7 +87,7 @@ chrome.i18n={getUILanguage:()=>'zh-TW',getMessage:(key,values=[])=>messages[key]
       onChanged:{addListener(){},removeListener(){}},
       search:async()=>{await new Promise(r=>setTimeout(r,1500));return [{state:'complete',fileSize:window.saved}]}}
 const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=async function(){window.saved=(await (await fetch(this.href)).blob()).size;click.call(this);for(const f of [...chrome.downloads.onCreated.listeners]) f({id:123,url:this.href})}""")
-    page.goto(f'http://127.0.0.1:{server.server_port}/youtube.html#{video_id}')
+    page.goto(f'http://127.0.0.1:{server.server_port}/src/youtube/youtube.html#{video_id}')
     page.locator('#cancel').click()
     assert page.locator('#status').inner_text()=='已取消'
     page.locator('#cancel').click()

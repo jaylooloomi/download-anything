@@ -1,4 +1,4 @@
-importScripts('youtube-id.js','history.js')
+importScripts('/src/shared/youtube-id.js','/src/shared/history.js')
 const t=chrome.i18n.getMessage
 chrome.runtime.onInstalled.addListener(async () => {
   await chrome.contextMenus.removeAll()
@@ -51,17 +51,17 @@ async function crop(tab, rect) {
 async function openVideo(href,tabId){
   const id=pointSaveVideoId(href)
   if(!id) throw Error(t('badVideoUrl'))
-  await chrome.tabs.create({url:chrome.runtime.getURL('youtube.html')+'?source='+tabId+'#'+id})
+  await chrome.tabs.create({url:chrome.runtime.getURL('src/youtube/youtube.html')+'?source='+tabId+'#'+id})
 }
 async function center(url,info){
   const key=crypto.randomUUID()
   if(url) await chrome.storage.session.set({[key]:{...info,...(typeof url==='string'?{url}:{})}})
-  await chrome.tabs.create({url:chrome.runtime.getURL('center.html')+(url?'#'+key:'')})
+  await chrome.tabs.create({url:chrome.runtime.getURL('src/center/center.html')+(url?'#'+key:'')})
 }
 async function run(tab,url,frameId=0){
   try{
     const target={tabId:tab.id,frameIds:[frameId]}
-    await chrome.scripting.executeScript({target,files:['page.js','picker.js']})
+    await chrome.scripting.executeScript({target,files:['src/content/page.js','src/content/picker.js']})
     await chrome.scripting.executeScript({target,func:src=>globalThis.pointSave(src),args:[url||null]})
   }catch{await notice(tab,t('pageBlocked'))}
 }
@@ -69,7 +69,7 @@ async function run(tab,url,frameId=0){
 let keeper
 const openKeeper=()=>keeper??=(async()=>{
   if(!await chrome.offscreen.hasDocument())
-    await chrome.offscreen.createDocument({url:'keep.html',reasons:['BLOBS'],justification:'Saves files that only exist inside a page'})
+    await chrome.offscreen.createDocument({url:'src/background/keep.html',reasons:['BLOBS'],justification:'Saves files that only exist inside a page'})
 })().finally(()=>{keeper=null})
 // Files saved by a page do not carry the extension's id, so match the announced address.
 chrome.downloads.onCreated.addListener(async item=>{
@@ -89,7 +89,7 @@ chrome.contextMenus.onClicked.addListener((info,tab)=>{
   return run(tab)
 })
 chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
-  if(sender.url===chrome.runtime.getURL('popup.html') && Number.isInteger(msg.focusTab)){
+  if(sender.url===chrome.runtime.getURL('src/popup/popup.html') && Number.isInteger(msg.focusTab)){
     chrome.tabs.update(msg.focusTab,{active:true})
       .then(tab=>chrome.windows.update(tab.windowId,{focused:true}))
       .then(()=>reply({ok:true}),()=>reply({ok:false}))

@@ -24,11 +24,11 @@ self.onmessage=async({data:id})=>{
   if(!/^[\w-]{11}$/.test(id)) return
   try{
     postMessage({stage:'stagePython'})
-    const {loadPyodide}=await import('./vendor/pyodide.mjs')
+    const {loadPyodide}=await import('/vendor/pyodide.mjs')
     const [py,zip,code]=await Promise.all([
-      loadPyodide({indexURL:new URL('vendor/',location.href).href}),
-      fetch('vendor/yt-dlp.zip').then(r=>r.arrayBuffer()),
-      fetch('extract.py').then(r=>r.text())
+      loadPyodide({indexURL:new URL('/vendor/',location.href).href}),
+      fetch('/vendor/yt-dlp.zip').then(r=>r.arrayBuffer()),
+      fetch('/src/youtube/extract.py').then(r=>r.text())
     ])
     postMessage({stage:'stageYtdlp'})
     py.FS.writeFile('/tmp/yt.zip',new Uint8Array(zip))

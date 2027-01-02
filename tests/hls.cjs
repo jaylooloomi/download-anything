@@ -15,7 +15,7 @@ const fetch=async url=>{
 }
 const chrome={runtime:{getURL:file=>pathToFileURL(path.join(root,file)).href}}
 const {assemble,mergeToMp4,matchPlaylists}=new Function('chrome','fetch','t','load','globalThis','$',
-  read('hls.js')+read('convert.js').replaceAll('await import(','await load(')+read('batch.js')+';return {assemble,mergeToMp4,matchPlaylists}')(
+  read('src/shared/hls.js')+read('src/shared/convert.js').replaceAll('await import(','await load(')+read('src/center/batch.js')+';return {assemble,mergeToMp4,matchPlaylists}')(
   chrome,fetch,key=>key,url=>import(url),{},()=>{})
 const {signal}=new AbortController()
 const ffmpeg=(...args)=>execFileSync('ffmpeg',['-v','error','-y',...args])

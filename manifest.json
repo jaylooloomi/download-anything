@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_appName__",
   "default_locale": "en",
-  "version": "2.13.1",
+  "version": "2.13.2",
   "description": "__MSG_appDescription__",
   "permissions": [
     "activeTab",
@@ -15,16 +15,16 @@
     "declarativeNetRequestWithHostAccess"
   ],
   "background": {
-    "service_worker": "worker.js"
+    "service_worker": "src/background/worker.js"
   },
   "action": {
-    "default_popup": "popup.html",
+    "default_popup": "src/popup/popup.html",
     "default_title": "__MSG_actionTitle__"
   },
   "icons": {
-    "16": "16.png",
-    "48": "48.png",
-    "128": "128.png"
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
   },
   "commands": {
     "picker": {
@@ -46,10 +46,10 @@
         "http://*/*"
       ],
       "js": [
-        "youtube-id.js",
-        "page.js",
-        "picker.js",
-        "direct.js"
+        "src/shared/youtube-id.js",
+        "src/content/page.js",
+        "src/content/picker.js",
+        "src/content/direct.js"
       ],
       "all_frames": true,
       "run_at": "document_start"
@@ -60,7 +60,7 @@
         "http://*/*"
       ],
       "js": [
-        "pet.js"
+        "src/content/pet.js"
       ],
       "run_at": "document_idle"
     }

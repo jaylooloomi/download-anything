@@ -87,7 +87,7 @@ function lookupWithYtDlp(report){
       worker?.terminate()
       settle(value)
     }
-    worker=new Worker('extract.js',{type:'module'})
+    worker=new Worker('/src/youtube/extract.js',{type:'module'})
     worker.onerror=()=>finish(reject,Error(t('ytdlpMissing')))
     worker.onmessage=({data})=>{
       if(data.stage) return report(t(data.stage))

@@ -3,7 +3,7 @@ const {readFileSync,writeFileSync,mkdtempSync,rmSync}=require('node:fs')
 const {execFileSync}=require('node:child_process')
 const assert=require('node:assert/strict')
 const os=require('node:os'),path=require('node:path')
-const source=readFileSync(path.join(__dirname,'../remux.js'),'utf8')
+const source=readFileSync(path.join(__dirname,'../src/youtube/remux.js'),'utf8')
 // The second build treats every file as larger than 4 GB to cover 64-bit offsets.
 const builds=[source,source.replace('total>4e9','total>0')].map(s=>new Function('t',s+';return remuxMp4')(key=>key))
 assert.notEqual(source,source.replace('total>4e9','total>0'))

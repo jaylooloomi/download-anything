@@ -74,7 +74,7 @@ async function startJob(cards,single){
     title:item.title,site:item.site,page:item.page,thumb:item.thumb.length>45000?'':item.thumb}))
   const key=crypto.randomUUID()
   await chrome.storage.session.set({[key]:{items,single,max:Number($('#max').value)}})
-  await chrome.tabs.create({url:chrome.runtime.getURL('center.html')+'#'+key})
+  await chrome.tabs.create({url:chrome.runtime.getURL('src/center/center.html')+'#'+key})
   window.close()
 }
 $('#batchBar').onsubmit=event=>{
@@ -101,7 +101,7 @@ async function visit(item){
 async function openStream(item,{links,duration,hero,origin}){
   const key=crypto.randomUUID()
   await chrome.storage.session.set({[key]:{links,duration,hero,origin,title:item.title,site:item.site,page:item.page,thumb:item.thumb}})
-  await chrome.tabs.create({url:chrome.runtime.getURL('center.html')+'#'+key})
+  await chrome.tabs.create({url:chrome.runtime.getURL('src/center/center.html')+'#'+key})
   window.close()
 }
 async function act(card,type){
@@ -111,7 +111,7 @@ async function act(card,type){
   card.working=true
   try{
     if(type==='save' && item.youtube){
-      return await chrome.tabs.create({url:chrome.runtime.getURL('youtube.html')+'?source='+item.tabId+'#'+item.youtube})
+      return await chrome.tabs.create({url:chrome.runtime.getURL('src/youtube/youtube.html')+'?source='+item.tabId+'#'+item.youtube})
     }
     // The download center finds the playlist of a music stream by its length.
     if(type==='save' && item.audio && (item.mode==='sources'||item.format==='HLS')) return await startJob([card],true)
@@ -123,7 +123,7 @@ async function act(card,type){
       // The download center finds the video's own playlist and offers its sizes.
       if(source.links.length && (item.mode==='sources'||source.advert)) return await openStream(item,source)
       if(source.advert) return notify(t('adPlaying'))
-      await chrome.scripting.executeScript({target,files:['page.js','picker.js']})
+      await chrome.scripting.executeScript({target,files:['src/content/page.js','src/content/picker.js']})
     }
     const [response]=await chrome.scripting.executeScript({target,func:inspectVideos,args:[{type,id:item.id,mode:item.mode}]})
     if(!response?.result) throw Error()
@@ -193,7 +193,7 @@ async function scan(){
         const frames=await Promise.race([
           (async()=>{
             // Pages opened before the extension was updated don't have it yet.
-            await chrome.scripting.executeScript({target,files:['page.js'],injectImmediately:true})
+            await chrome.scripting.executeScript({target,files:['src/content/page.js'],injectImmediately:true})
             return chrome.scripting.executeScript({target,func:inspectVideos,injectImmediately:true})
           })(),
           new Promise(resolve=>setTimeout(resolve,4000))
@@ -227,11 +227,11 @@ async function scan(){
   }finally{busy=false;$('#refresh').disabled=false}
 }
 $('#refresh').onclick=scan
-$('#center').onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('center.html')})
+$('#center').onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('src/center/center.html')})
 $('#picker').onclick=async()=>{
   try{
     const target={tabId:active}
-    await chrome.scripting.executeScript({target,files:['picker.js']})
+    await chrome.scripting.executeScript({target,files:['src/content/picker.js']})
     await chrome.scripting.executeScript({target,func:()=>globalThis.pointSave()})
     window.close()
   }catch{notify(t('pickerNeedsPage'))}

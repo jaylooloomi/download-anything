@@ -6,7 +6,7 @@ const assert=require('node:assert/strict')
 const os=require('node:os'),path=require('node:path')
 const root=path.join(__dirname,'..')
 // A data module may import files only through the real import of this script.
-const source=readFileSync(path.join(root,'convert.js'),'utf8').replace('await import(','await load(')
+const source=readFileSync(path.join(root,'src/shared/convert.js'),'utf8').replace('await import(','await load(')
 const chrome={runtime:{getURL:file=>pathToFileURL(path.join(root,file)).href}}
 const convertToMp4=new Function('chrome','load',source+';return convertToMp4')(chrome,url=>import(url))
 const dir=mkdtempSync(path.join(os.tmpdir(),'pointsave-'))

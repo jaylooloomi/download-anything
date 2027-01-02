@@ -2,7 +2,7 @@
 const {readFileSync}=require('node:fs')
 const assert=require('node:assert/strict')
 const path=require('node:path')
-const source=readFileSync(path.join(__dirname,'../innertube.js'),'utf8')
+const source=readFileSync(path.join(__dirname,'../src/youtube/innertube.js'),'utf8')
 const messages=JSON.parse(readFileSync(path.join(__dirname,'../_locales/zh_TW/messages.json'),'utf8'))
 const t=(key,...values)=>messages[key].message.replace(/\$(\d)/g,(_,n)=>values[n-1])
 const id='qNZjfDzFfjY'
