@@ -1,10 +1,10 @@
 // Draws a scene frame by frame in Chrome and makes an MP4 and a GIF for the READMEs of it.
-// Usage: node tools/demo/render.cjs <tour|batch|batch-en> [--serve | --at=1,7.8,30 <folder>]   Needs Chrome and FFmpeg.
+// Usage: node tools/demo/render.cjs <tour|tour-en|batch|batch-en> [--serve | --at=1,7.8,30 <folder>]   Needs Chrome and FFmpeg.
 const {spawn,execFileSync}=require('node:child_process')
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),os=require('node:os')
 const root=path.join(__dirname,'../..'),FPS=30,WORKERS=3
 const chrome=process.env.CHROME||{win32:'C:/Program Files/Google/Chrome/Application/chrome.exe',darwin:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}[process.platform]||'google-chrome'
-const scenes={tour:['demo.html',46],batch:['batch.html',24],'batch-en':['batch.html?en',24]}
+const scenes={tour:['demo.html',46],'tour-en':['demo.html?en',46],batch:['batch.html',24],'batch-en':['batch.html?en',24]}
 const [scene,mode,target]=process.argv.slice(2)
 if(!scenes[scene]) throw Error('Name a scene: '+Object.keys(scenes).join(', '))
 const [document,LENGTH]=scenes[scene]

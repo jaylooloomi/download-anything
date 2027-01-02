@@ -1,5 +1,7 @@
 // What the scenes share: timing, things that appear, the cat and the mouse pointer.
 // A scene defines frame(t), moves and high for the cat, and path, presses and visits for the mouse.
+// Every scene comes in Chinese, and in English with ?en.
+const say=(zh,en)=>location.search==='?en'?en:zh
 const stage=document.querySelector('#stage')
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v))
 const part=(t,from,to)=>clamp((t-from)/(to-from))

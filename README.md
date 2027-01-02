@@ -8,9 +8,9 @@ Found an image, a video or a song you want to keep? **Right-click it and choose 
 
 **[Download PointSave (ZIP)](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip)** · [Install](#install) · [Right-click](#right-click-to-download) · [All tabs](#videos-in-all-tabs) · [YouTube](#youtube-quality) · [Download center](#download-center) · [The cat](#the-cat)
 
-[![A black cat shows how PointSave works: right-click, all tabs, quality and the download center](docs/demo/pointsave-tour.gif)](docs/demo/pointsave-tour.mp4)
+[![A black cat shows how PointSave works: right-click, all tabs, quality and the download center](docs/demo/pointsave-tour-en.gif)](docs/demo/pointsave-tour-en.mp4)
 
-Click the animation for the [46-second tour in full quality](docs/demo/pointsave-tour.mp4) (in Chinese).
+Click the animation for the [46-second tour in full quality](docs/demo/pointsave-tour-en.mp4).
 
 ## Highlights
 

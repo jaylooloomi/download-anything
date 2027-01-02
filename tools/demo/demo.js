@@ -6,38 +6,39 @@ const text=words=>`<small>${words}</small>`
 
 add('',0,0,'ground').style.cssText='left:0;top:480px'
 // 1 Opening
-const title=[add('<h1>看得到，</h1>',60,74),add('<h1>就能下載。</h1>',60,182),add('<h3>跟著小貓，認識 PointSave</h3>',66,310)]
+const title=[add(say('<h1>看得到，</h1>','<h1 style="font-size:66px">If you can see it,</h1>'),60,say(74,90)),add(say('<h1>就能下載。</h1>','<h1 style="font-size:66px">you can save it.</h1>'),60,182),add(say('<h3>跟著小貓，認識 PointSave</h3>','<h3>Meet PointSave. The cat will show you.</h3>'),66,say(310,300))]
 // 2 Right click
 const player=add('<div class="tabs"><i></i><i></i><i></i></div><div style="position:relative;height:308px">'+picture('sea','film')+'<i class="bar" style="position:absolute;left:20px;right:20px;bottom:16px"><u></u></i></div>',50,46,'card')
 player.style.cssText+=';width:560px;overflow:hidden'
 player.querySelector('.film').style.cssText='width:100%;height:100%'
-const menu=add(icon('save')+'下載（.mp4）',250,190,'menu'),file=add('MP4',0,0,'file'),kinds=['JPG','MP3'].map(k=>add(k,0,0,'file'))
+const menu=add(icon('save')+say('下載（.mp4）','Download (.mp4)'),250,190,'menu'),file=add('MP4',0,0,'file'),kinds=['JPG','MP3'].map(k=>add(k,0,0,'file'))
 // 3 All tabs
-const tabs=['海邊日落','夜間電台','登山紀錄','新聞','食譜','地圖'].map((name,i)=>add(name,40+i%3*200,60+Math.floor(i/3)*110,'tab'))
-const panel=add([['sea','海邊日落','影片 · 播放中'],['night','夜間電台','音樂 · MP3'],['hill','登山紀錄','影片 · 已暫停']].map(([k,n,s])=>row(k,n,text(s),'<span class="end"></span>')).join('')+
-  '<div class="foot" style="display:flex;justify-content:space-between;align-items:center;height:68px;padding:0 10px;border-top:4px solid #eadcc8;font-size:25px"><span>已全選</span><span class="go">下載 3 個</span></div>',50,40,'card')
+const tabs=say(['海邊日落','夜間電台','登山紀錄','新聞','食譜','地圖'],['Sunset','Night radio','Hiking trip','News','Recipes','Maps']).map((name,i)=>add(name,40+i%3*200,60+Math.floor(i/3)*110,'tab'))
+const panel=add([['sea',say('海邊日落','Sunset'),say('影片 · 播放中','Video · Playing')],['night',say('夜間電台','Night radio'),say('音樂 · MP3','Music · MP3')],['hill',say('登山紀錄','Hiking trip'),say('影片 · 已暫停','Video · Paused')]].map(([k,n,s])=>row(k,n,text(s),'<span class="end"></span>')).join('')+
+  '<div class="foot" style="display:flex;justify-content:space-between;align-items:center;height:68px;padding:0 10px;border-top:4px solid #eadcc8;font-size:25px"><span>'+say('已全選','All selected')+'</span><span class="go">'+say('下載 3 個','Download 3')+'</span></div>',50,40,'card')
 panel.style.cssText+=';width:520px;padding:10px;overflow:hidden'
 // 4 Quality
-const quality=add('<h2>選哪個畫質？</h2>'+[['1080p','126 MB'],['720p','62 MB'],['360p','18 MB']].map(([a,b])=>`<div class="size"><b>${a}</b><span>${b}</span></div>`).join(''),50,52,'card')
+const quality=add('<h2>'+say('選哪個畫質？','Which quality?')+'</h2>'+[['1080p','126 MB'],['720p','62 MB'],['360p','18 MB']].map(([a,b])=>`<div class="size"><b>${a}</b><span>${b}</span></div>`).join(''),50,52,'card')
 quality.style.cssText+=';width:480px;padding:22px 24px 14px'
-const seen=add('畫面',0,150,'pill'),heard=add('聲音',0,150,'pill'),joined=add('MP4',0,150,'pill')
+const seen=add(say('畫面','Video'),0,150,'pill'),heard=add(say('聲音','Audio'),0,150,'pill'),joined=add('MP4',0,150,'pill')
 seen.style.background='#bfe3ff';heard.style.background='#ffd1dc';joined.style.background='#ffd9a0'
 // 5 Download center
-const center=add(row('sea','海邊日落.mp4','<i class="bar"><u></u></i>','<span class="end"></span>')+row('show','演唱會片段.mp4','<i class="bar"><u></u></i>','<span class="end"></span>')+row('hill','山上的早晨.jpg',text('已完成 · 2.4 MB'),icon('ok')),50,40,'card')
+const center=add(row('sea',say('海邊日落.mp4','Sunset.mp4'),'<i class="bar"><u></u></i>','<span class="end"></span>')+row('show',say('演唱會片段.mp4','Concert clip.mp4'),'<i class="bar"><u></u></i>','<span class="end"></span>')+row('hill',say('山上的早晨.jpg','Mountain morning.jpg'),text(say('已完成','Done')+' · 2.4 MB'),icon('ok')),50,40,'card')
 center.style.cssText+=';width:540px;padding:12px'
 const rope=add('',0,0,'rope')
 rope.style.cssText+=';left:823px;top:0;height:462px'
 // 6 What it supports, and the end
-const head=add('<h2 style="font-size:50px">這些都可以！</h2>',52,44)
-const chips=[['YouTube',52,132],['Twitch 剪輯',240,132],['Vimeo',52,210],['一般影片',212,210],['音樂',402,210],['圖片',52,288]].map(([n,x,y])=>add(n,x,y,'chip'))
-const note=add('<span style="font-size:27px">加密或 DRM 影片打不開喵</span>',56,376)
+const head=add(`<h2 style="font-size:50px">${say('這些都可以！','All of these work!')}</h2>`,52,44)
+const chips=say([['YouTube',52,132],['Twitch 剪輯',240,132],['Vimeo',52,210],['一般影片',212,210],['音樂',402,210],['圖片',52,288]],
+  [['YouTube',52,132],['Twitch clips',240,132],['Vimeo',52,210],['Web videos',212,210],['Music',440,210],['Images',52,288]]).map(([n,x,y])=>add(n,x,y,'chip'))
+const note=add(`<span style="font-size:27px">${say('加密或 DRM 影片打不開喵','Not encrypted or DRM videos, meow')}</span>`,56,376)
 const logo=add('<img src="/icons/128.png" width="104" style="display:block">',66,70),name=add('<h1 style="font-size:80px">PointSave</h1>',190,68),
-  motto=add('<h3 style="font-size:40px">看得到，就能下載。</h3>',66,206),where=add('<span style="font-size:25px">github.com/jaylooloomi/download-anything</span>',66,276)
+  motto=add(`<h3 style="font-size:${say(40,36)}px">${say('看得到，就能下載。','If you can see it, you can save it.')}</h3>`,66,206),where=add('<span style="font-size:25px">github.com/jaylooloomi/download-anything</span>',66,276)
 // What the cat says: from, to, words, left, top
-const says=[[5.9,9.4,'在影片上<br><b>按右鍵</b>就好！',655,104],[9.8,11.1,'存好了！',722,160],[11.2,12.7,'圖片和音樂<br><b>也可以</b>',680,104],
-  [13.5,15.3,'分頁開太多？',668,150],[15.6,17.9,'<b>我幫你找！</b>',676,150],[18,20.8,'也能<br><b>一次下載</b>',690,104],
-  [21.7,24.6,'畫質<b>自己選</b>',674,150],[25,28.8,'畫面和聲音<br><b>我會合好</b>',676,104],
-  [32.2,34.5,'累了可以<b>暫停</b>',380,370,1],[34.6,36.3,'再從中間<b>繼續</b>',380,370,1]]
+const says=[[5.9,9.4,say('在影片上<br><b>按右鍵</b>就好！','Just <b>right-click</b><br>the video!'),655,104],[9.8,11.1,say('存好了！','Saved!'),722,160],[11.2,12.7,say('圖片和音樂<br><b>也可以</b>','Images and<br>music <b>too</b>'),680,104],
+  [13.5,15.3,say('分頁開太多？','Lots of tabs?'),668,150],[15.6,17.9,say('<b>我幫你找！</b>','<b>I’ll find it!</b>'),676,150],[18,20.8,say('也能<br><b>一次下載</b>','Save them<br><b>all at once</b>'),690,104],
+  [21.7,24.6,say('畫質<b>自己選</b>','<b>You</b> choose'),674,150],[25,28.8,say('畫面和聲音<br><b>我會合好</b>','I <b>join</b> video<br>and audio'),676,104],
+  [32.2,34.5,say('累了可以<b>暫停</b>','<b>Pause</b> it'),380,370,1],[34.6,36.3,say('再從中間<b>繼續</b>','Then <b>resume</b>'),380,370,1]]
   .map(([from,to,words,x,y,side])=>({from,to,el:add(words,x,y,'bubble'+(side?' side':''))}))
 const fish=add(''),heart=add('')
 fish.style.zIndex=heart.style.zIndex=7
@@ -119,6 +120,7 @@ function frame(t){
   heart.style.left='708px';heart.style.top=mix(310,250,love)+'px'
 }
 window.ready=(async()=>{
+  document.documentElement.lang=say('zh-Hant','en')
   const source=await (await fetch('/src/content/pet.js')).text()
   fish.innerHTML=source.match(/const fish=`([\s\S]*?)`/)[1]
   fish.querySelector('.bones').style.stroke='#8d7566'

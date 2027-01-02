@@ -1,7 +1,6 @@
 // 24 seconds: save all images of a page, save the videos of all tabs, find everything on the file wall.
 // batch.html shows it in Chinese, batch.html?en in English. The pictures are stills of NASA videos.
 const LENGTH=24
-const say=(zh,en)=>location.search==='?en'?en:zh
 const photo=name=>`background-image:url(photos/${name}.jpg)`
 // name, title, width:height on the wall
 const images=[['launchpad',say('發射台','Launch pad'),1.35],['nebula',say('星雲','Nebula'),.72],['earth',say('地球','Earth'),1.35],['eclipse',say('日食','Eclipse'),.72],

@@ -8,9 +8,9 @@
 
 **[PointSave をダウンロード（ZIP）](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip)** · [インストール](#インストール) · [右クリックで保存](#右クリックで保存) · [全タブの動画](#全タブの動画) · [YouTube の画質](#youtube-の画質) · [ダウンロード センター](#ダウンロード-センター) · [黒猫](#黒猫)
 
-[![黒猫が PointSave の使い方を案内するアニメーション。右クリック、全タブ、画質選択、ダウンロード センター](demo/pointsave-tour.gif)](demo/pointsave-tour.mp4)
+[![黒猫が PointSave の使い方を案内するアニメーション。右クリック、全タブ、画質選択、ダウンロード センター](demo/pointsave-tour-en.gif)](demo/pointsave-tour-en.mp4)
 
-アニメーションをクリックすると [46 秒の高画質版](demo/pointsave-tour.mp4)（中国語）を見られます。
+アニメーションをクリックすると [46 秒の高画質版](demo/pointsave-tour-en.mp4)（英語）を見られます。
 
 ## 特長
 

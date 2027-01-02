@@ -8,9 +8,9 @@
 
 **[PointSave 다운로드(ZIP)](https://github.com/jaylooloomi/download-anything/archive/refs/heads/main.zip)** · [설치](#설치) · [오른쪽 클릭으로 저장](#오른쪽-클릭으로-저장) · [모든 탭의 동영상](#모든-탭의-동영상) · [YouTube 화질](#youtube-화질) · [다운로드 센터](#다운로드-센터) · [고양이](#고양이)
 
-[![검은 고양이가 PointSave 사용법을 안내하는 애니메이션. 오른쪽 클릭, 모든 탭, 화질 선택, 다운로드 센터](demo/pointsave-tour.gif)](demo/pointsave-tour.mp4)
+[![검은 고양이가 PointSave 사용법을 안내하는 애니메이션. 오른쪽 클릭, 모든 탭, 화질 선택, 다운로드 센터](demo/pointsave-tour-en.gif)](demo/pointsave-tour-en.mp4)
 
-애니메이션을 클릭하면 [46초 고화질 버전](demo/pointsave-tour.mp4)(중국어)을 볼 수 있습니다.
+애니메이션을 클릭하면 [46초 고화질 버전](demo/pointsave-tour-en.mp4)(영어)을 볼 수 있습니다.
 
 ## 주요 특징
 
