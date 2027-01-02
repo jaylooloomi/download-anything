@@ -17,6 +17,6 @@ for folder,names in [('pyodide','pyodide.mjs pyodide.asm.mjs pyodide.asm.wasm py
     for name in names.split():
         shutil.copyfile(tools/'node_modules'/folder/name,vendor/name)
 with ZipFile(root.parent/'PointSave-2.14.0.zip','w',ZIP_DEFLATED) as z:
-    for pattern in ['manifest.json','README.md','NOTICE.md','CHANGELOG.md','src/**/*','icons/*','vendor/*','licenses/*','_locales/*/*']:
+    for pattern in ['manifest.json','LICENSE','README.md','NOTICE.md','CHANGELOG.md','src/**/*','icons/*','vendor/*','licenses/*','_locales/*/*']:
         for f in sorted(root.glob(pattern)):
             if f.is_file():z.write(f,'PointSave/'+str(f.relative_to(root)))
