@@ -1,6 +1,7 @@
 // Runs in Chrome's isolated world, once per accessible frame while the popup is open.
 async function inspectVideos(action) {
   const state = globalThis.psMedia ||= { entries:new WeakMap(), sounds:new Map(), next:0 }
+  const page=globalThis.pointSavePage
   const videos = [...document.querySelectorAll('video,audio')]
   const source = v => [v.currentSrc, v.src, v.querySelector('source[src]')?.src].find(url => url && !globalThis.pointSaveIsPage?.(url)) || ''
   if(action){
@@ -13,10 +14,9 @@ async function inspectVideos(action) {
     const video=videos.find(v=>state.entries.get(v)?.id===action.id)
     if(!video || source(video)!==state.entries.get(video).url) return false
     if(action.type==='source'){
-      const links=[...video.querySelectorAll('source[src]')].map(s=>s.src)
-        .concat(performance.getEntriesByType('resource').map(r=>r.name),[...document.links].map(a=>a.href))
-        .filter(url=>/^https?:.*\.m3u8([?#]|$)/i.test(url))
-      return {url:source(video),links:[...new Set(links)],duration:video.duration,origin:location.origin}
+      const links=[...video.querySelectorAll('source[src]')].map(s=>s.src).filter(url=>/^https?:.*\.m3u8([?#]|$)/i.test(url))
+      const advert=page.advert(video)
+      return {url:source(video),links:[...new Set([...links,...page.playlists()])],duration:page.length(video),advert,hero:page.hero(video),origin:location.origin}
     }
     if(action.type==='back'||action.type==='forward'){
       video.currentTime=Math.max(0,Math.min(video.duration,video.currentTime+(action.type==='back'?-10:10)))
@@ -34,12 +34,10 @@ async function inspectVideos(action) {
     return true
   }
   const metadata=navigator.mediaSession?.metadata
-  // Some sites title a song without an artist "Song - undefined".
-  const clean=text=>text?.replace(/\s+[-–—|·]\s+(undefined|null)\s*$/,'')
+  const {clean}=page
   const poster=document.querySelector('meta[property="og:image"]')?.content
   const hls=/\.m3u8([?#]|$)/i
-  const playlist=videos.length && (performance.getEntriesByType('resource').some(r=>hls.test(r.name)) ||
-    [...document.links].some(a=>hls.test(a.href)))
+  const playlist=videos.length && page.playlists().length>0
   // During an ad, the player metadata describes the ad and not the requested video.
   const youtube=globalThis.pointSaveVideoId?.(location.href)||''
   const watch=youtube && document.title.replace(/^\(\d+\)\s*/,'').match(/^(.+) - YouTube$/)?.[1]
@@ -69,8 +67,7 @@ async function inspectVideos(action) {
     const mode=direct?'download':candidates?'sources':audio?'visit':
       window===window.top && navigator.mediaDevices?.getDisplayMedia?'record':'visit'
     const main=shown.length===1 || !v.paused
-    const label=v.title || v.getAttribute('aria-label') || v.closest('figure')?.querySelector('figcaption')?.textContent
-    const title=watch || clean(label) || (main && clean(metadata?.title)) || (clean(document.title)||location.hostname)+(shown.length>1?' · '+(index+1):'')
+    const title=watch || page.label(v) || (main && clean(metadata?.title)) || (clean(document.title)||location.hostname)+(shown.length>1&&!page.hero(v)?' · '+(index+1):'')
     let image=youtube?'https://i.ytimg.com/vi/'+youtube+'/mqdefault.jpg':v.poster || (main && (metadata?.artwork?.[0]?.src || poster))
     if(!audio && !image && v.readyState>=2 && !entry.attempted){
       entry.attempted=true
@@ -86,6 +83,7 @@ async function inspectVideos(action) {
     const thumb=/^(https?:|data:image\/(png|jpeg|webp|gif|avif);)/i.test(image) && image.length<180000?image:''
     const duration=Number.isFinite(v.duration)?v.duration:0
     result.push({id:entry.id,youtube,audio,
+      playlist:mode==='sources'&&playlist,
       site:location.hostname.replace(/^www\./,''),title:title.trim().slice(0,200),thumb,
       artist:main && !advert && metadata?.artist || '',mode,paused:v.paused,position:v.currentTime,duration,
       format:hls.test(url)?'HLS':v.videoHeight?v.videoHeight+'p':audio?url.match(/\.(\w{2,4})(?:[?#]|$)/)?.[1].toUpperCase()||'':''})

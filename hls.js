@@ -19,73 +19,96 @@ async function assemble(source, choose, progress, signal) {
     if(!res.ok || (range && res.status!==206)) fail(t('hlsHttp',res.status))
     return res
   }
-  let url=resolve(source), lines, base
-  for(let depth=0;depth<5;depth++){
-    const res=await read(url)
-    base=res.url
-    lines=(await res.text()).split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
-    if(lines[0]!=='#EXTM3U') fail(t('hlsNotPlaylist'))
-    if(lines.some(s=>/^#EXT-X-(SESSION-)?KEY:/.test(s)&&!/^#EXT-X-KEY:METHOD=NONE$/.test(s)))
-      fail(t('hlsEncrypted'))
-    const variants=[]
-    lines.forEach((s,i)=>{
-      if(!s.startsWith('#EXT-X-STREAM-INF:')) return
-      const height=s.match(/RESOLUTION=\d+x(\d+)/)?.[1]
-      const rate=Number(s.match(/BANDWIDTH=(\d+)/)?.[1]||0)
-      variants.push({url:resolve(lines[i+1],base),rate,height:Number(height||0),label:(height?height+'p · ':'')+Math.round(rate/1000)+' kbps'})
-    })
-    if(!variants.length) break
-    if(lines.some(s=>s.startsWith('#EXT-X-MEDIA:')&&s.includes('TYPE=AUDIO')&&s.includes('URI='))) fail(t('hlsSeparateAudio'))
-    if(depth===4) fail(t('hlsDepth'))
-    url=await choose(variants.sort((a,b)=>b.rate-a.rate))
+  const attribute=(line,name)=>{
+    const found=line.match(new RegExp('[:,]'+name+'=(?:"([^"]*)"|([^,]*))'))
+    return found?.[1]??found?.[2]
   }
-  if(!lines.includes('#EXT-X-ENDLIST')) fail(t('hlsLive'))
-  const parts=[]
-  let pending,mp4=false
-  function append(path,spec){
-    const url=resolve(path,base)
-    let range
-    if(spec){
-      const [length,offset]=spec.split('@').map(Number)
-      const prev=parts.at(-1)
-      const start=offset??(prev?.url===url?prev.range?.end+1:NaN)
-      if(!Number.isSafeInteger(start)||start<0||!Number.isSafeInteger(length)||length<=0) fail(t('hlsRange'))
-      range={start,end:start+length-1}
+  // Follows a playlist down to its segments. Sound may be listed on its own.
+  async function open(url){
+    let lines,base,audio
+    for(let depth=0;depth<5;depth++){
+      const res=await read(url)
+      base=res.url
+      lines=(await res.text()).split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
+      if(lines[0]!=='#EXTM3U') fail(t('hlsNotPlaylist'))
+      if(lines.some(s=>/^#EXT-X-(SESSION-)?KEY:/.test(s)&&!/^#EXT-X-KEY:METHOD=NONE$/.test(s)))
+        fail(t('hlsEncrypted'))
+      const variants=[]
+      lines.forEach((s,i)=>{
+        if(!s.startsWith('#EXT-X-STREAM-INF:')) return
+        const height=attribute(s,'RESOLUTION')?.split('x')[1]
+        const rate=Number(attribute(s,'BANDWIDTH')||0)
+        const codec=/av01/.test(attribute(s,'CODECS'))?' · AV1':''
+        variants.push({url:resolve(lines[i+1],base),group:attribute(s,'AUDIO'),rate,height:Number(height||0),label:(height?height+'p · ':'')+Math.round(rate/1000)+' kbps'+codec})
+      })
+      if(!variants.length) break
+      if(depth===4) fail(t('hlsDepth'))
+      url=await choose(variants.sort((a,b)=>b.height-a.height||b.rate-a.rate))
+      const {group}=variants.find(v=>v.url===url)
+      const tracks=group?lines.filter(s=>s.startsWith('#EXT-X-MEDIA:')&&attribute(s,'TYPE')==='AUDIO'&&attribute(s,'GROUP-ID')===group):[]
+      const track=tracks.find(s=>attribute(s,'DEFAULT')==='YES')||tracks[0]
+      const path=track&&attribute(track,'URI')
+      // Without an address of its own, the sound is part of the video.
+      if(path&&resolve(path,base)!==url) audio=resolve(path,base)
     }
-    parts.push({url,range})
-  }
-  for(const s of lines){
-    if(s.startsWith('#EXT-X-MAP:')){
-      if(parts.length) fail(t('hlsInit'))
-      mp4=true
-      append(s.match(/URI="([^"]+)"/)?.[1],s.match(/BYTERANGE="([^"]+)"/)?.[1])
-    } else if(s.startsWith('#EXT-X-BYTERANGE:')) pending=s.split(':')[1]
-    else if(/^#EXT-X-(GAP|DISCONTINUITY)$/.test(s)) fail(t('hlsGap'))
-    else if(!s.startsWith('#')) {append(s,pending);pending=null}
-  }
-  if(parts.length<=Number(mp4)) fail(t('hlsEmpty'))
-  const chunks=[]
-  let size=0,sound=''
-  for(const part of parts){
-    const res=await read(part.url,part.range)
-    let piece=await res.blob()
-    size+=piece.size
-    if(!piece.size || size>1024**3) fail(t('hlsTooBig'))
-    if(part.range && piece.size!==part.range.end-part.range.start+1) fail(t('shortRange'))
-    if(!chunks.length){
-      const head=new Uint8Array(await piece.slice(0,12).arrayBuffer())
-      if(mp4){
-        if(!['ftyp','moov'].includes(String.fromCharCode(...head.slice(4,8)))) fail(t('hlsFormat'))
-      }else if(head[0]!==71){
-        const [a,b]=new Uint8Array(await (await withoutTag(piece)).slice(0,2).arrayBuffer())
-        if(a!==0xff||(b&0xe0)!==0xe0) fail(t('hlsFormat'))
-        sound=b&6?'mp3':'aac'
+    if(!lines.includes('#EXT-X-ENDLIST')) fail(t('hlsLive'))
+    const parts=[]
+    let pending,mp4=false
+    function append(path,spec){
+      const url=resolve(path,base)
+      let range
+      if(spec){
+        const [length,offset]=spec.split('@').map(Number)
+        const prev=parts.at(-1)
+        const start=offset??(prev?.url===url?prev.range?.end+1:NaN)
+        if(!Number.isSafeInteger(start)||start<0||!Number.isSafeInteger(length)||length<=0) fail(t('hlsRange'))
+        range={start,end:start+length-1}
       }
+      parts.push({url,range})
     }
-    if(sound) piece=await withoutTag(piece)
-    chunks.push(piece)
-    progress(chunks.length,parts.length,size)
+    for(const s of lines){
+      if(s.startsWith('#EXT-X-MAP:')){
+        if(parts.length) fail(t('hlsInit'))
+        mp4=true
+        append(s.match(/URI="([^"]+)"/)?.[1],s.match(/BYTERANGE="([^"]+)"/)?.[1])
+      } else if(s.startsWith('#EXT-X-BYTERANGE:')) pending=s.split(':')[1]
+      else if(/^#EXT-X-(GAP|DISCONTINUITY)$/.test(s)) fail(t('hlsGap'))
+      else if(!s.startsWith('#')) {append(s,pending);pending=null}
+    }
+    if(parts.length<=Number(mp4)) fail(t('hlsEmpty'))
+    return {parts,mp4,audio}
   }
-  if(sound) return {blob:new Blob(chunks,{type:sound==='mp3'?'audio/mpeg':'audio/aac'}),ext:sound}
-  return {blob:new Blob(chunks,{type:mp4?'video/mp4':'video/mp2t'}),ext:mp4?'mp4':'ts'}
+  const main=await open(resolve(source))
+  const extra=main.audio&&await open(main.audio)
+  const total=main.parts.length+(extra?.parts.length||0)
+  let size=0,count=0
+  async function collect({parts,mp4}){
+    const chunks=[]
+    let sound=''
+    for(const part of parts){
+      const res=await read(part.url,part.range)
+      let piece=await res.blob()
+      size+=piece.size
+      if(!piece.size || size>1024**3) fail(t('hlsTooBig'))
+      if(part.range && piece.size!==part.range.end-part.range.start+1) fail(t('shortRange'))
+      if(!chunks.length){
+        const head=new Uint8Array(await piece.slice(0,12).arrayBuffer())
+        if(mp4){
+          if(!['ftyp','moov'].includes(String.fromCharCode(...head.slice(4,8)))) fail(t('hlsFormat'))
+        }else if(head[0]!==71){
+          const [a,b]=new Uint8Array(await (await withoutTag(piece)).slice(0,2).arrayBuffer())
+          if(a!==0xff||(b&0xe0)!==0xe0) fail(t('hlsFormat'))
+          sound=b&6?'mp3':'aac'
+        }
+      }
+      if(sound) piece=await withoutTag(piece)
+      chunks.push(piece)
+      progress(++count,total,size)
+    }
+    if(sound) return {blob:new Blob(chunks,{type:sound==='mp3'?'audio/mpeg':'audio/aac'}),ext:sound}
+    return {blob:new Blob(chunks,{type:mp4?'video/mp4':'video/mp2t'}),ext:mp4?'mp4':'ts'}
+  }
+  const result=await collect(main)
+  if(extra) result.audio=(await collect(extra)).blob
+  return result
 }

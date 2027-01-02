@@ -55,13 +55,13 @@ async function openVideo(href,tabId){
 }
 async function center(url,info){
   const key=crypto.randomUUID()
-  if(url) await chrome.storage.session.set({[key]:{url,...info}})
+  if(url) await chrome.storage.session.set({[key]:{...info,...(typeof url==='string'?{url}:{})}})
   await chrome.tabs.create({url:chrome.runtime.getURL('center.html')+(url?'#'+key:'')})
 }
 async function run(tab,url,frameId=0){
   try{
     const target={tabId:tab.id,frameIds:[frameId]}
-    await chrome.scripting.executeScript({target,files:['picker.js']})
+    await chrome.scripting.executeScript({target,files:['page.js','picker.js']})
     await chrome.scripting.executeScript({target,func:src=>globalThis.pointSave(src),args:[url||null]})
   }catch{await notice(tab,t('pageBlocked'))}
 }
@@ -101,8 +101,8 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
     if(msg.newFolder) return {folder:folderName()}
     if(/^PointSave [\d -]+$/.test(msg.folder)) sortInto(msg.folder,msg.local||msg.url)
     if(msg.local) return chrome.storage.session.set({['local-'+msg.local]:info})
-    if(msg.center) return center(msg.url,info)
-    return {id:await download(msg.url,info)}
+    if(msg.center) return center(msg.url||msg.links,{...info,links:msg.links,duration:msg.duration,hero:msg.hero,title:msg.title})
+    return {id:await download(msg.url,info,msg.name)}
   }
   task().then(result=>reply(result||{}),e=>reply({error:e.message}))
   return true

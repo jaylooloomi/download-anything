@@ -98,6 +98,12 @@ async function visit(item){
   if(!reply?.ok) throw Error()
   window.close()
 }
+async function openStream(item,{links,duration,hero}){
+  const key=crypto.randomUUID()
+  await chrome.storage.session.set({[key]:{links,duration,hero,title:item.title,site:item.site,page:item.page,thumb:item.thumb}})
+  await chrome.tabs.create({url:chrome.runtime.getURL('center.html')+'#'+key})
+  window.close()
+}
 async function act(card,type){
   const item=card.item
   const target={tabId:item.tabId,documentIds:[item.documentId]}
@@ -110,7 +116,15 @@ async function act(card,type){
     // The download center finds the playlist of a music stream by its length.
     if(type==='save' && item.audio && (item.mode==='sources'||item.format==='HLS')) return await startJob([card],true)
     if(type==='visit'||(type==='save' && item.mode==='visit')) return await visit(item)
-    if(type==='save') await chrome.scripting.executeScript({target,files:['picker.js']})
+    if(type==='save'){
+      const [reply]=await chrome.scripting.executeScript({target,func:inspectVideos,args:[{type:'source',id:item.id}]})
+      const source=reply?.result
+      if(!source) throw Error()
+      // The download center finds the video's own playlist and offers its sizes.
+      if(source.links.length && (item.mode==='sources'||source.advert)) return await openStream(item,source)
+      if(source.advert) return notify(t('adPlaying'))
+      await chrome.scripting.executeScript({target,files:['page.js','picker.js']})
+    }
     const [response]=await chrome.scripting.executeScript({target,func:inspectVideos,args:[{type,id:item.id,mode:item.mode}]})
     if(!response?.result) throw Error()
     if(type!=='save') return scan()
@@ -133,7 +147,7 @@ function createCard(){
 function update(card,item){
   const find=s=>card.querySelector(s)
   const {title,site,artist,format,paused,position,duration,thumb}=item
-  const mode=item.audio&&item.mode==='sources'?'download':item.mode
+  const mode=(item.audio||item.playlist)&&item.mode==='sources'?'download':item.mode
   if(item.audio) find('.cover svg').innerHTML='<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>'
   find('.transport').hidden=!!item.remote
   if(thumb!==card.item?.thumb){
@@ -174,25 +188,33 @@ async function scan(){
     const tabs=(await chrome.tabs.query({})).filter(t=>!t.discarded && !t.frozen && /^https?:/.test(t.url||''))
     tabs.sort((a,b)=>Number(b.id===active)-Number(a.id===active))
     const seen=new Set()
-    await Promise.all(tabs.map(async tab=>{
+    const read=async(tab,target)=>{
       try{
         const frames=await Promise.race([
-          chrome.scripting.executeScript({target:{tabId:tab.id,allFrames:true},func:inspectVideos}),
-          new Promise(resolve=>setTimeout(()=>resolve([]),4000))
+          (async()=>{
+            // Pages opened before the extension was updated don't have it yet.
+            await chrome.scripting.executeScript({target,files:['page.js'],injectImmediately:true})
+            return chrome.scripting.executeScript({target,func:inspectVideos,injectImmediately:true})
+          })(),
+          new Promise(resolve=>setTimeout(resolve,4000))
         ])
-        for(const {documentId,result} of frames){
+        // Keep what is known about a page that is too busy to answer.
+        if(!frames) for(const key of cards.keys()) if(key.startsWith(tab.id+'/')) seen.add(key)
+        for(const {documentId,result} of frames||[]){
           for(const video of result||[]){
             const key=tab.id+'/'+documentId+'/'+video.id
             seen.add(key)
-            if(!cards.has(key)){
-              const card=createCard()
-              cards.set(key,card)
-            }
+            if(!cards.has(key)) cards.set(key,createCard())
             update(cards.get(key),{...video,...(video.youtube?{mode:'download',format:'MP4'}:{}),documentId,tabId:tab.id,windowId:tab.windowId,page:tab.incognito?'':tab.url})
           }
         }
         group()
       }catch{} // Chrome internal pages, revoked access and closed tabs.
+    }
+    // The page itself comes first, as its ad frames may never finish loading.
+    await Promise.all(tabs.map(async tab=>{
+      await read(tab,{tabId:tab.id})
+      await read(tab,{tabId:tab.id,allFrames:true})
     }))
     for(const [key,card] of cards) if(!seen.has(key)){card.remove();cards.delete(key)}
     group()

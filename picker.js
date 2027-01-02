@@ -76,9 +76,13 @@ globalThis.pointSave = function(src,quick){
     setTimeout(()=>URL.revokeObjectURL(a.href),60000)
     return {url:a.href}
   }
+  const page=globalThis.pointSavePage
+  const titleOf=el=>page.label(el)||page.title()
+  const mediaName=el=>/^(VIDEO|AUDIO)$/.test(el?.tagName)?
+    'PointSave - '+titleOf(el).replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,96).trim():'PointSave-'+Date.now()
   const hls=url=>/\.m3u8(?:[?#]|$)/i.test(url)
   function resources(){
-    const links=new Set(performance.getEntriesByType('resource').map(x=>x.name)
+    const links=new Set(performance.getEntriesByType('resource').map(x=>x.name).concat(page.playlists())
       .filter(url=>hls(url)||/\.(mp4|webm|mp3|ogg|m4a|mov)([?#]|$)/i.test(url)))
     for(const el of document.querySelectorAll('video,audio,source,a[href]')){
       const url=el.currentSrc||el.src||el.href
@@ -182,9 +186,10 @@ globalThis.pointSave = function(src,quick){
       const blob=await r.blob()
       if(!blob.size) throw Error(t('blobEmpty'))
       const ext=mimeExt(blob.type)||'bin'
-      return local(blob,'PointSave-'+Date.now()+'.'+ext,el,folder)
+      return local(blob,mediaName(el)+'.'+ext,el,folder)
     }
-    return send({url,center:hls(url),folder,thumb:preview(el||document.querySelector('video'))})
+    const media=/^(VIDEO|AUDIO)$/.test(el?.tagName)
+    return send({url,center:hls(url),title:media||hls(url)?titleOf(el||document.body):'',name:media?titleOf(el):'',folder,thumb:preview(el||document.querySelector('video'))})
   }
   function elementFor(url){
     return [...document.querySelectorAll('video,audio,img')].find(el=>(el.currentSrc||el.src)===url)
@@ -208,13 +213,17 @@ globalThis.pointSave = function(src,quick){
     if(!png) throw Error(t('imageFailed'))
     await local(png,'PointSave-'+Date.now()+'.png',el)
   }
+  // The download center finds the playlist that is as long as this video and offers its sizes.
+  async function sendStream(el){
+    await send({center:true,links:page.playlists(),duration:page.length(el),hero:page.hero(el),title:titleOf(el),thumb:page.advert(el)?el.poster:preview(el)})
+    close()
+  }
   function mediaFallback(el){
     const youtube=/(^|\.)youtube(?:-nocookie)?\.com$/.test(location.hostname)
     const video=el?.tagName==='VIDEO'
     const sources=[...el?.querySelectorAll('source[src]')||[]].map(node=>node.src)
       .filter(link=>/^https?:/.test(link)&&!globalThis.pointSaveIsPage?.(link))
-    const links=[...new Set([...sources,...resources().filter(hls)])]
-    if(links.length) return list(links,t('candidates'))
+    if(sources.length) return list([...new Set(sources)],t('candidates'))
     panel(video?(youtube?t('foundYoutube'):t('foundVideo')):t('noDirect'))
     const note=document.createElement('p')
     note.textContent=t('noDirectNote')
@@ -229,13 +238,18 @@ globalThis.pointSave = function(src,quick){
     btn(menu,t('close'),close)
   }
   async function save(url,el=elementFor(url)){
+    if(page.advert(el)){
+      if(!page.playlists().length) return done(t('adPlaying'))
+      return sendStream(el).catch(e=>done(e.message))
+    }
     try{await file(url,el);done(hls(url)?t('seeCenter'):t('sentToChrome'))}
     catch(e){
       if(!url.startsWith('blob:')) return done(e.message)
       if(el?.tagName==='IMG'){
         try{await recoverImage(el,url);done(t('imageSent'))}
         catch{done(t('imageUnreadable'))}
-      }else mediaFallback(el)
+      }else if(page.playlists().length&&/^(VIDEO|AUDIO)$/.test(el?.tagName)) return sendStream(el).catch(e=>done(e.message))
+      else mediaFallback(el)
     }
   }
   async function batch(){
@@ -336,7 +350,7 @@ globalThis.pointSave = function(src,quick){
         const original=imageSource(item.el)
         const ext=original?await format(original):'png'
         if(ext) rename(ext)
-      }
+      }else if(item.el?.tagName==='VIDEO'&&page.playlists().length) rename('mp4')
     })
 
   }
@@ -389,7 +403,8 @@ globalThis.pointSave = function(src,quick){
     listen('keydown',e=>{if(e.key==='Escape') close()})
     if(!quick.fallback) listen('scroll',e=>{if(e.target!==host) close()})
     listen('blur',e=>{if(e.target===window) close()})
-    listen('resize',close)
+    // A video that switches its quality sends this event too.
+    listen('resize',e=>{if(e.target===window) close()})
     return
   }
   reset()

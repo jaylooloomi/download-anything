@@ -332,7 +332,12 @@ async function saveHls(url,info,{choose,status,progress,signal,name}){
     progress(0)
     folder=await jobStorage()
     let {blob,ext}=result
-    if(ext!=='mp3') try{
+    if(result.audio){
+      const handle=await folder.file('output')
+      await mergeToMp4(blob,result.audio,await handle.createWritable(),progress,signal)
+      blob=new Blob([await handle.getFile()],{type:'video/mp4'})
+      ext='mp4'
+    }else if(ext!=='mp3') try{
       const handle=await folder.file('output')
       const writable=await handle.createWritable()
       const converted=await convertToMp4(blob,writable,progress,signal)
@@ -362,16 +367,32 @@ async function start(url,info){
   const signal=controller.signal
   const status=text=>$('#statusLine').textContent=text
   $('#abort').onclick=()=>controller.abort()
-  const choose=variants=>new Promise((resolve,reject)=>{
-    status(t('pickQuality'))
+  let prompt=t('pickQuality')
+  const choose=(variants,text=prompt)=>new Promise((resolve,reject)=>{
+    status(text)
     signal.addEventListener('abort',()=>reject(signal.reason),{once:true})
     for(const v of variants) button($('#choices'),v.label,()=>{
       $('#choices').replaceChildren()
       resolve(v.url)
     })
   })
+  // Names a playlist by the end of its path, as no size is known.
+  const option=link=>({url:link,label:new URL(link).pathname.split('/').slice(-2).join('/').slice(-60)})
   try{
-    const {ext}=await saveHls(url,info,{choose,status,signal,name:'PointSave-'+Date.now(),progress:part=>{$('#task progress').value=part}})
+    if(!url){
+      status(t('readingPlaylist'))
+      const {links,duration,hero}=info
+      const found=links.length>1?await matchPlaylists(links,duration,signal,hero):[{link:links[0]}]
+      if(found[0]?.advert){
+        const s=Math.round(found[0].length)
+        prompt=t('adSkipped',Math.floor(s/60)+':'+String(s%60).padStart(2,'0'))
+      }
+      if(!found.length) url=await choose(links.slice(0,24).map(option),t('pickSource'))
+      else if(found[0].sizes||found.length===1) url=found[0].link
+      else url=await choose(found.map(({link})=>option(link)))
+    }
+    if(info.title) $('#task h2').textContent=info.title
+    const {ext}=await saveHls(url,info,{choose,status,signal,name:info.title?fileName(info.title):'PointSave-'+Date.now(),progress:part=>{$('#task progress').value=part}})
     status(ext==='ts'?t('keptTs'):t('downloadDone'))
   }catch(e){status(signal.aborted?t('cancelled'):e.message)}
   finally{

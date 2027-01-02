@@ -23,22 +23,34 @@ const show=(job,part)=>{
   if(part>=0) job.bar.value=Math.min(1,part)
   else job.bar.removeAttribute('value')
 }
-// A page can hold several playlists, ads included. Only one as long as the video is right.
-async function matchPlaylist(links,duration,signal){
+// A page can hold several playlists, ads included. Only those as long as the video are
+// right. The one with the most sizes comes first.
+async function matchPlaylists(links,duration,signal,hero){
   const read=async url=>{
-    const response=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(8000)])})
+    const response=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(20000)])})
     return {url:response.url,lines:response.ok?(await response.text()).split(/\r?\n/).map(s=>s.trim()).filter(Boolean):[]}
   }
-  for(const link of links.slice(0,12)){
+  const found=await Promise.all(links.slice(0,24).map(async link=>{
     try{
       let {url,lines}=await read(link)
+      const sizes=lines.filter(s=>s.startsWith('#EXT-X-STREAM-INF:')).length
       const variant=lines.findIndex(s=>s.startsWith('#EXT-X-STREAM-INF:'))
       if(variant>=0) lines=(await read(new URL(lines[variant+1],url).href)).lines
       const length=lines.reduce((sum,s)=>sum+(Number(s.match(/^#EXTINF:([\d.]+)/)?.[1])||0),0)
-      if(length&&Math.abs(length-duration)<=Math.max(2,duration*0.02)) return link
+      if(length) return {link,sizes,length}
     }catch{if(signal.aborted) throw signal.reason}
-  }
-  throw Error(t('batchNoMatch'))
+  }))
+  const order=list=>list.sort((a,b)=>b.sizes-a.sizes)
+  const like=length=>order(found.filter(x=>x&&Math.abs(x.length-length)<=Math.max(2,length*0.02)))
+  // Before the video of the main player comes an ad. The longest playlist belongs to the video.
+  const longest=Math.max(0,...found.map(x=>x?.length||0))
+  if(hero&&duration>0&&duration<=90&&longest>90&&longest>=duration*3) return like(longest).map(x=>({...x,advert:true}))
+  return like(duration)
+}
+async function matchPlaylist(links,duration,signal,hero){
+  const [best]=await matchPlaylists(links,duration,signal,hero)
+  if(!best) throw Error(t('batchNoMatch'))
+  return best.link
 }
 async function batchFile(job,id,signal){
   const file=await follow(id,f=>{
@@ -102,7 +114,7 @@ async function batchStream(job,url,max,signal){
 async function batchBlob(job,origin,signal){
   claimFile('blob:'+origin+'/')
   const target={tabId:job.item.tabId,documentIds:[job.item.documentId]}
-  await chrome.scripting.executeScript({target,files:['picker.js']})
+  await chrome.scripting.executeScript({target,files:['page.js','picker.js']})
   let found
   const created=new Promise((resolve,reject)=>{
     found=file=>{if(file.url.startsWith('blob:'+origin+'/')) resolve(file.id)}
@@ -144,11 +156,13 @@ async function runBatch(jobs,max){
       }
     }])
     try{
-      const {url,links,duration,origin}=await askPage(job.item,'source')
+      const {url,links,duration,origin,advert,hero}=await askPage(job.item,'source')
+      if(advert&&!links.length) throw Error(t('adPlaying'))
+      if(advert) return queue.push([job,async()=>batchStream(job,await matchPlaylist(links,duration,signal),max,signal)])
       if(url.startsWith('blob:')&&job.item.mode==='download') queue.push([job,()=>batchBlob(job,origin,signal)])
       else if(/\.m3u8([?#]|$)/i.test(url)) queue.push([job,()=>batchStream(job,url,max,signal)])
-      else if(/^(https?|data):/.test(url)) files.push([job,async()=>{claimFile(url);await batchFile(job,await download(url,job.item),signal)}])
-      else queue.push([job,async()=>batchStream(job,await matchPlaylist(links,duration,signal),max,signal)])
+      else if(/^(https?|data):/.test(url)) files.push([job,async()=>{claimFile(url);await batchFile(job,await download(url,job.item,job.item.title),signal)}])
+      else queue.push([job,async()=>batchStream(job,await matchPlaylist(links,duration,signal,hero),max,signal)])
     }catch(e){mark(job,'failed',e.message)}
   }))
   queue.sort((a,b)=>jobs.indexOf(a[0])-jobs.indexOf(b[0]))

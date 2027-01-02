@@ -92,3 +92,48 @@ async function convertToMp4(blob,writable,progress,signal){
   signal.throwIfAborted()
   return tracks.some(track=>track.type==='video')?'mp4':'m4a'
 }
+// Joins a stream's video with its separate sound, again without re-encoding.
+async function mergeToMp4(video,audio,writable,progress,signal){
+  const bad=()=>{throw Error(t('muxFailed'))}
+  const {Input,Output,BlobSource,StreamTarget,Mp4OutputFormat,EncodedPacketSink,EncodedVideoPacketSource,EncodedAudioPacketSource,
+    MPEG_TS,MP4,ADTS,MP3}=await import(chrome.runtime.getURL('vendor/mediabunny.min.mjs'))
+  // A restarted clock can't be matched between two files.
+  for(const blob of [video,audio])
+    if(new Uint8Array(await blob.slice(0,1).arrayBuffer())[0]===0x47&&await unwrapClock(blob)!==blob) bad()
+  const open=blob=>new Input({source:new BlobSource(blob),formats:[MPEG_TS,MP4,ADTS,MP3]})
+  const sound=open(audio)
+  const tracks=[await open(video).getPrimaryVideoTrack(),await sound.getPrimaryAudioTrack()]
+  if(tracks.includes(null)) bad()
+  const format=new Mp4OutputFormat({fastStart:false}),holds=format.getSupportedCodecs()
+  const output=new Output({format,target:new StreamTarget(writable,{chunked:true})})
+  const starts=await Promise.all(tracks.map(track=>track.getFirstTimestamp()))
+  // Plain AAC and MP3 files carry no clock. They start with the video.
+  const bare=[ADTS,MP3].includes(await sound.getFormat())
+  const base=bare?[starts[0],starts[1]]:[Math.min(...starts),Math.min(...starts)]
+  const length=await tracks[0].computeDuration()-starts[0]
+  const jobs=[]
+  for(const [i,track] of tracks.entries()){
+    const codec=await track.getCodec()
+    if(!holds.includes(codec)) bad()
+    const source=i?new EncodedAudioPacketSource(codec):new EncodedVideoPacketSource(codec)
+    if(i) output.addAudioTrack(source,{languageCode:await track.getLanguageCode()})
+    else output.addVideoTrack(source,{rotation:await track.getRotation()})
+    jobs.push({source,base:base[i],config:await track.getDecoderConfig(),packets:new EncodedPacketSink(track).packets()})
+  }
+  try{
+    await output.start()
+    await Promise.all(jobs.map(async({source,base,config,packets},i)=>{
+      for await(const packet of packets){
+        signal.throwIfAborted()
+        const timestamp=Math.max(0,packet.timestamp-base)
+        await source.add(packet.clone({timestamp}),{decoderConfig:config})
+        if(!i) progress(Math.min(1,timestamp/length))
+      }
+      source.close()
+    }))
+    await output.finalize()
+  }catch(e){
+    await output.cancel().catch(()=>{})
+    throw e
+  }
+}

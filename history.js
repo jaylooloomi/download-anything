@@ -31,9 +31,15 @@ async function remember(id,{thumb,site,page}={}){
   const keys=Object.keys(await chrome.storage.local.get()).filter(key=>key.startsWith('download-'))
   await chrome.storage.local.remove(keys.sort((a,b)=>number(b)-number(a)).slice(200))
 }
-async function download(url,info) {
+// Streams are often just called "index.mp4" or a number. Such files get the page's title instead.
+function betterName(url,title){
+  const [,name,ext]=url.match(/^https?:[^?#]*\/([^/?#]*)\.(mp4|webm|mov|m4v|mp3|m4a|aac|ogg|opus|wav|flac)(?:[?#]|$)/i)||[]
+  if(title && ext && /^(index|video|videoplayback|source|stream|media|master|playlist|file|default|[\da-f-]{12,}|\d+)$/i.test(name))
+    return fileName(title)+'.'+ext.toLowerCase()
+}
+async function download(url,info,title) {
   if(!/^(https?:\/\/|data:(image|video|audio)\/)/i.test(url)) throw Error(t('badSource'))
-  const id = await chrome.downloads.download({url})
+  const id = await chrome.downloads.download({url,filename:betterName(url,title)})
   const [{mime}] = await chrome.downloads.search({id})
   if(/^(text\/html|application\/xhtml\+xml)/i.test(mime)){
     await chrome.downloads.cancel(id).catch(()=>{})
