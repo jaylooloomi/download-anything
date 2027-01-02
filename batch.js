@@ -146,13 +146,14 @@ async function runBatch(jobs,max){
       }
     }])
     try{
-      const {url,links,duration,advert,hero}=await askPage(job.item,'source')
+      const {url,links,duration,advert,hero,origin}=await askPage(job.item,'source')
+      const stream=find=>onBehalf(origin,async()=>batchStream(job,await find(),max,signal))
       if(advert&&!links.length) throw Error(t('adPlaying'))
-      if(advert) return queue.push([job,async()=>batchStream(job,await matchPlaylist(links,duration,signal),max,signal)])
+      if(advert) return queue.push([job,()=>stream(()=>matchPlaylist(links,duration,signal))])
       if(url.startsWith('blob:')&&job.item.mode==='download') queue.push([job,()=>batchBlob(job,signal)])
-      else if(/\.m3u8([?#]|$)/i.test(url)) queue.push([job,()=>batchStream(job,url,max,signal)])
+      else if(/\.m3u8([?#]|$)/i.test(url)) queue.push([job,()=>stream(()=>url)])
       else if(/^(https?|data):/.test(url)) files.push([job,async()=>{claimFile(url);await batchFile(job,await download(url,job.item,job.item.title),signal)}])
-      else queue.push([job,async()=>batchStream(job,await matchPlaylist(links,duration,signal,hero),max,signal)])
+      else queue.push([job,()=>stream(()=>matchPlaylist(links,duration,signal,hero))])
     }catch(e){mark(job,'failed',e.message)}
   }))
   queue.sort((a,b)=>jobs.indexOf(a[0])-jobs.indexOf(b[0]))

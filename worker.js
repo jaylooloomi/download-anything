@@ -82,7 +82,7 @@ chrome.downloads.onCreated.addListener(async item=>{
 chrome.commands.onCommand.addListener((name,tab)=>{if(name==='picker' && tab) run(tab)})
 chrome.contextMenus.onClicked.addListener((info,tab)=>{
   if(info.menuItemId==='center') return center()
-  if(info.menuItemId==='hls') return center(info.linkUrl,{site:new URL(tab.url).hostname,page:pageOf(tab)})
+  if(info.menuItemId==='hls') return center(info.linkUrl,{site:new URL(tab.url).hostname,page:pageOf(tab),origin:new URL(info.frameUrl||tab.url).origin})
   if(info.menuItemId==='save' && info.mediaType==='video' && pointSaveVideoId(info.frameUrl||info.pageUrl))
     return openVideo(info.frameUrl||info.pageUrl,tab.id)
   if(info.menuItemId==='save'&&info.srcUrl) return run(tab,info.srcUrl,info.frameId)
@@ -108,7 +108,7 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
     if(msg.newFolder) return {folder:folderName()}
     if(/^PointSave [\d -]+$/.test(msg.folder)) sortInto(msg.folder,msg.local||msg.url)
     if(msg.local) return chrome.storage.session.set({['local-'+msg.local]:info})
-    if(msg.center) return center(msg.url||msg.links,{...info,links:msg.links,duration:msg.duration,hero:msg.hero,title:msg.title})
+    if(msg.center) return center(msg.url||msg.links,{...info,origin:sender.origin,links:msg.links,duration:msg.duration,hero:msg.hero,title:msg.title})
     return {id:await download(msg.url,info,msg.name)}
   }
   task().then(result=>reply(result||{}),e=>reply({error:e.message}))

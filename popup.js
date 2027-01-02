@@ -98,9 +98,9 @@ async function visit(item){
   if(!reply?.ok) throw Error()
   window.close()
 }
-async function openStream(item,{links,duration,hero}){
+async function openStream(item,{links,duration,hero,origin}){
   const key=crypto.randomUUID()
-  await chrome.storage.session.set({[key]:{links,duration,hero,title:item.title,site:item.site,page:item.page,thumb:item.thumb}})
+  await chrome.storage.session.set({[key]:{links,duration,hero,origin,title:item.title,site:item.site,page:item.page,thumb:item.thumb}})
   await chrome.tabs.create({url:chrome.runtime.getURL('center.html')+'#'+key})
   window.close()
 }

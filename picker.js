@@ -417,8 +417,16 @@ globalThis.pointSave = function(src,quick){
   function box(x,y){
     return rect({left:Math.min(x,drag.x),top:Math.min(y,drag.y),right:Math.max(x,drag.x),bottom:Math.max(y,drag.y)})
   }
+  // The controls of a video keep presses and releases to themselves. Cover them while choosing.
+  const cover=document.createElement('div')
+  cover.style.cssText='all:initial!important;position:fixed!important;inset:0!important;z-index:2147483647!important'
+  events.signal.addEventListener('abort',()=>cover.remove())
   listen('pointermove',e=>{
     if(!menu.hidden||e.target===host&&!drag)return
+    if(!drag){
+      if(!document.elementsFromPoint(e.clientX,e.clientY).some(el=>el.tagName==='VIDEO'&&el.controls)) cover.remove()
+      else if(!cover.isConnected) host.before(cover)
+    }
     show(drag?box(e.clientX,e.clientY):rect(target(e.clientX,e.clientY).el.getBoundingClientRect()))
   })
   for(const name of ['pointerdown','pointerup','mousedown','mouseup','click','contextmenu','dragstart']){

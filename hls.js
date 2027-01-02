@@ -6,6 +6,21 @@ async function withoutTag(piece){
     piece=piece.slice(10+(b[6]<<21|b[7]<<14|b[8]<<7|b[9]))
   }
 }
+// Some servers only hand streams to the site that shows them. Names that site the way
+// its own page does, for requests of this tab and only while the work runs.
+async function onBehalf(origin,work){
+  if(!/^https?:\/\//.test(origin)) return work()
+  const {id:tab}=await chrome.tabs.getCurrent()
+  const id=1000+tab,rules=chrome.declarativeNetRequest
+  const set=(header,value)=>({header,operation:'set',value})
+  await rules.updateSessionRules({removeRuleIds:[id],addRules:[{
+    id,
+    action:{type:'modifyHeaders',requestHeaders:[set('referer',origin+'/'),set('origin',origin)]},
+    condition:{tabIds:[tab],initiatorDomains:[chrome.runtime.id],resourceTypes:['xmlhttprequest']}
+  }]})
+  try{return await work()}
+  finally{await rules.updateSessionRules({removeRuleIds:[id]})}
+}
 async function assemble(source, choose, progress, signal) {
   const fail = text => { throw Error(text) }
   function resolve(path,base){

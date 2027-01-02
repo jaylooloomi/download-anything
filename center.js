@@ -408,7 +408,7 @@ async function init(){
   const job=(await chrome.storage.session.get(key))[key]
   await chrome.storage.session.remove(key)
   if(job?.items) await startBatch(job)
-  else if(job) await start(job.url,job)
+  else if(job) await onBehalf(job.origin,()=>start(job.url,job))
 }
 init()
 // Lets the arrow keys scroll right away, as on any page.

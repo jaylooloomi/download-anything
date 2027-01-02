@@ -7,7 +7,7 @@ async function inspectVideos(action) {
   if(action){
     const sound=[...state.sounds].find(([,id])=>id===action.id)?.[0]
     if(sound){
-      if(action.type==='source') return {url:sound,links:[],duration:0}
+      if(action.type==='source') return {url:sound,links:[],duration:0,origin:location.origin}
       if(action.type==='save') globalThis.pointSave(sound)
       return true
     }
@@ -16,7 +16,7 @@ async function inspectVideos(action) {
     if(action.type==='source'){
       const links=[...video.querySelectorAll('source[src]')].map(s=>s.src).filter(url=>/^https?:.*\.m3u8([?#]|$)/i.test(url))
       const advert=page.advert(video)
-      return {url:source(video),links:[...new Set([...links,...page.playlists()])],duration:page.length(video),advert,hero:page.hero(video)}
+      return {url:source(video),links:[...new Set([...links,...page.playlists()])],duration:page.length(video),advert,hero:page.hero(video),origin:location.origin}
     }
     if(action.type==='keep'){
       const {blob,ext}=await page.readBlob(source(video))
