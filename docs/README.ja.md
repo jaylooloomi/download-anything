@@ -1,6 +1,16 @@
 # PointSave · Download Anything
 
-[English](../README.md) · [繁體中文](README.zh-TW.md) · **日本語** · [한국어](README.ko.md)
+<p align="center">
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="license: MIT"></a>
+  <a href="../CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.14.0-informational" alt="version: 2.14.0"></a>
+  <img src="https://img.shields.io/badge/platform-Chrome%20137%2B%20desktop-lightgrey" alt="platform: Chrome 137+ desktop">
+  <img src="https://img.shields.io/badge/JavaScript-Manifest%20V3-F7DF1E" alt="JavaScript: Manifest V3">
+  <a href="../README.md"><img src="https://img.shields.io/badge/lang-English-green" alt="lang: English"></a>
+  <a href="README.zh-TW.md"><img src="https://img.shields.io/badge/lang-%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-green" alt="lang: 繁體中文"></a>
+  <a href="README.ko.md"><img src="https://img.shields.io/badge/lang-%ED%95%9C%EA%B5%AD%EC%96%B4-green" alt="lang: 한국어"></a>
+</p>
+
+<img src="images/hero.webp" width="100%" alt="黒猫が見守るなか、写真と動画と音楽がブラウザーからフォルダーへ飛んでいく">
 
 ## 見えるものは、保存できる。
 
@@ -200,3 +210,9 @@ English、繁體中文、简体中文、日本語、한국어 に対応してい
 | `tests/`、`tools/`、`docs/` | テスト、ビルドとアニメーションのスクリプト、文書 |
 
 フォルダはそのまま読み込めます。固定したバージョンのパッケージから ZIP を作るには、Python 3.11 以降と Node.js 20 以降で `python tools/build.py` を実行します。テストは `node tests/<名前>.cjs` と `python tests/offline.py` です。FFmpeg が必要で、後者には Playwright も必要です。第三者のライセンスは [NOTICE.md](../NOTICE.md)、変更履歴は [CHANGELOG.md](../CHANGELOG.md)（中国語）にあります。
+
+## ライセンス
+
+PointSave 独自のコードは [MIT ライセンス](../LICENSE) です。作者名とこのプロジェクトへのリンクを残せば、自由に使用、改変、商用利用できます。
+
+MIT が適用されるのは PointSave 独自のコードだけです。同梱の yt-dlp、Mediabunny、Pyodide と CPython、フォント、NASA の画像はそれぞれのライセンスと条件に従います。[NOTICE.md](../NOTICE.md) と [licenses](../licenses) をご覧ください。
